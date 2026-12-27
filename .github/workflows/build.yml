@@ -127,8 +127,8 @@ jobs:
             --title "OpenLP $SETUPTOOLS_SCM_PRETEND_VERSION (unofficial)" --notes-file RELEASE.md
   release-macos:
     needs: [macos, release]
-    # One of the two systems is better than none
-    if: always() && needs.release.result == 'success' && needs.macos.result != 'skipped'
+    # One of the two systems is better than none. With only macOS, the images are added to the release which is there.
+    if: always() && (needs.release.result == 'success' || inputs.systems == 'macos') && needs.macos.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
