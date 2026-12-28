@@ -1,0 +1,47 @@
+name: check-macos
+# Uses a disk image of the releases on another version of macOS, without building it again
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, for example 4.0a9
+        required: true
+      system:
+        description: Where to check it
+        type: choice
+        options: [macos-26, macos-15]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ${{ inputs.system }}
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Get the disk image
+        run: |
+          sw_vers
+          tar xf source.tar.xz
+          gh release download "$VERSION" --pattern "*Darwin-$(uname -m).dmg" --dir dist
+          shasum -a 256 dist/*.dmg
+          hdiutil verify dist/*.dmg
+          hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/image" dist/*.dmg
+          codesign --verify --deep "$RUNNER_TEMP/image/OpenLP.app"
+          python -m pip install PySide6 websockets
+      - name: Check the components
+        run: |
+          "$RUNNER_TEMP/image/OpenLP.app/Contents/MacOS/OpenLP" --check-components "$RUNNER_TEMP/report.json"
+          cat "$RUNNER_TEMP/report.json"
+          python -c "import json, sys; bad = {k: v for k, v in json.load(open(sys.argv[1])).items() if v}; sys.exit(str(bad) if bad else 0)" "$RUNNER_TEMP/report.json"
+      - name: Check that the slides are drawn
+        if: always()
+        run: python scripts/check_projection.py "$RUNNER_TEMP/image/OpenLP.app/Contents/MacOS/OpenLP" "$RUNNER_TEMP/projection" --screen
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: projection, path: '${{ runner.temp }}/projection', retention-days: 7}
