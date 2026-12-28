@@ -33,6 +33,7 @@ jobs:
       - name: Unpack the sources, which are uploaded as archives
         shell: bash
         run: |
+          cat source.tar.xz.* > source.tar.xz
           tar xf source.tar.xz
           cat app.apk.* > openlp/core/api/pages/openlp-presenter.apk
           cp singers.apk openlp/core/api/pages/openlp-singers.apk
@@ -109,6 +110,7 @@ jobs:
       - name: Unpack the sources, which are uploaded as archives
         shell: bash
         run: |
+          cat source.tar.xz.* > source.tar.xz
           tar xf source.tar.xz
           cat app.apk.* > openlp/core/api/pages/openlp-presenter.apk
           cp singers.apk openlp/core/api/pages/openlp-singers.apk
