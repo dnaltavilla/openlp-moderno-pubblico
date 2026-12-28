@@ -9,7 +9,7 @@ on:
       system:
         description: Where to check it
         type: choice
-        options: [macos-26, macos-15]
+        options: [macos-26-intel, macos-26, macos-15]
 permissions:
   contents: read
 jobs:
