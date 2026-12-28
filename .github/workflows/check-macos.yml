@@ -51,7 +51,36 @@ jobs:
               size = len(icon.TIFFRepresentation())
               print(f'::notice::icon: {size} bytes after {time.monotonic() - start:.0f} s, without OpenLP', flush=True)
           END
-          perl -e 'alarm 240; exec @ARGV' python icon.py || echo "::notice::no icon after 240 s, without OpenLP"
+          perl -e 'alarm 240; exec @ARGV' python icon.py && exit 0
+          echo "::warning::no icon after 240 s, without OpenLP: the check goes on with an icon of its own"
+          # Only for this check: the service of this computer does not work, and everything else has to be looked at
+          cat > noicon.m <<'END'
+          #import <AppKit/AppKit.h>
+          #import <objc/runtime.h>
+          static NSImage *makeIcon(void) {
+              NSBitmapImageRep *rep = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:32 pixelsHigh:32
+                  bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace
+                  bytesPerRow:0 bitsPerPixel:0];
+              NSImage *image = [[NSImage alloc] initWithSize:NSMakeSize(32, 32)];
+              [image addRepresentation:rep];
+              return image;
+          }
+          static NSImage *(*originalNamed)(id, SEL, NSString *);
+          static NSImage *named(id self, SEL command, NSString *name) {
+              return [name isEqualToString:NSImageNameApplicationIcon] ? makeIcon() : originalNamed(self, command, name);
+          }
+          __attribute__((constructor)) static void replaceIcons(void) {
+              for (NSString *name in @[@"iconForContentType:", @"iconForFile:", @"iconForFileType:"]) {
+                  Method method = class_getInstanceMethod([NSWorkspace class], NSSelectorFromString(name));
+                  if (method) method_setImplementation(method,
+                      imp_implementationWithBlock(^NSImage *(id self, id argument) { return makeIcon(); }));
+              }
+              Method method = class_getClassMethod([NSImage class], @selector(imageNamed:));
+              originalNamed = (void *)method_setImplementation(method, (IMP)named);
+          }
+          END
+          clang -dynamiclib -fobjc-arc -framework AppKit noicon.m -o "$RUNNER_TEMP/noicon.dylib"
+          echo "INSERT=$RUNNER_TEMP/noicon.dylib" >> "$GITHUB_ENV"
       - name: Show an empty window
         timeout-minutes: 6
         continue-on-error: true
@@ -67,7 +96,16 @@ jobs:
           application.exec()
           print(f'::notice::empty window of Qt: {time.monotonic() - start:.0f} s, without OpenLP')
           END
-          perl -e 'alarm 240; exec @ARGV' python window.py || echo "::notice::empty window of Qt: not in 240 s"
+          python - <<'END'
+          import os, subprocess, sys
+          environment = dict(os.environ)
+          if os.environ.get('INSERT'):
+              environment['DYLD_INSERT_LIBRARIES'] = os.environ['INSERT']
+          try:
+              subprocess.run([sys.executable, 'window.py'], env=environment, timeout=100, check=True)
+          except subprocess.SubprocessError as error:
+              print(f'::notice::empty window of Qt: {error!r}'[:300])
+          END
       - name: Check the components
         run: |
           "$RUNNER_TEMP/image/OpenLP.app/Contents/MacOS/OpenLP" --check-components "$RUNNER_TEMP/report.json"
@@ -79,8 +117,8 @@ jobs:
         run: |
           sed -i '' "s/'-l', 'info'/'-l', 'debug'/" scripts/check_projection.py
           # When the service of the system is slow, OpenLP has to wait for it
-          sed -i '' "s/'core\/system'), 150)/'core\/system'), 400)/" scripts/check_projection.py
-          grep -c "400)" scripts/check_projection.py
+          sed -i '' "s/'core\/system'), 150)/'core\/system'), 200)/" scripts/check_projection.py
+          grep -c "200)" scripts/check_projection.py
           mkdir -p "$RUNNER_TEMP/checks"
           ls -d /Applications/Keynote* /Applications/Microsoft* /Applications/LibreOffice* || true
           result=1
@@ -91,9 +129,11 @@ jobs:
             (sleep 50; for number in 1 2; do
               sample OpenLP 3 -file "$RUNNER_TEMP/checks/sample-$attempt-$number.txt"
               screencapture -x "$RUNNER_TEMP/checks/screen-$attempt-$number.png"; sleep 40; done) > /dev/null 2>&1 &
+            if [ -n "$INSERT" ]; then export DYLD_INSERT_LIBRARIES="$INSERT"; fi
             python scripts/check_projection.py "$RUNNER_TEMP/image/OpenLP.app/Contents/MacOS/OpenLP" "$folder" --screen \
               && result=0 || result=1
-            echo "attempt $attempt: $result"
+            unset DYLD_INSERT_LIBRARIES
+            echo "attempt $attempt: $result, icons replaced: ${INSERT:-no}"
           done
           ps axo pid,etime,command | grep -i "osascript\|Keynote\|PowerPoint\|OpenLP\|CoreServices.*UI" | cut -c1-200 || true
           exit $result
