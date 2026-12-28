@@ -34,6 +34,22 @@ jobs:
           hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/image" dist/*.dmg
           codesign --verify --deep "$RUNNER_TEMP/image/OpenLP.app"
           python -m pip install PySide6 websockets
+      - name: Ask the system for an icon
+        run: |
+          # Without OpenLP: on some of these computers the service of the system never answers, and every window waits
+          cat > icon.js <<'END'
+          ObjC.import('AppKit'); ObjC.import('UniformTypeIdentifiers')
+          $.NSWorkspace.sharedWorkspace.iconForContentType($.UTType.typeWithIdentifier('public.data')).size.width
+          END
+          ask() { perl -e 'alarm 25; exec @ARGV' osascript -l JavaScript icon.js; }
+          for attempt in 1 2 3; do
+            start=$SECONDS
+            ask && echo "attempt $attempt: an icon after $((SECONDS - start)) s" && break
+            echo "::warning::attempt $attempt: no icon after $((SECONDS - start)) s, without OpenLP"
+            ps axo pid,etime,command | grep -i "[i]conservices" || true
+            sudo killall -9 iconservicesd iconservicesagent || true
+            sleep 5
+          done
       - name: Check the components
         run: |
           "$RUNNER_TEMP/image/OpenLP.app/Contents/MacOS/OpenLP" --check-components "$RUNNER_TEMP/report.json"
