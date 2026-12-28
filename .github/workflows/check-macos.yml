@@ -41,7 +41,24 @@ jobs:
           python -c "import json, sys; bad = {k: v for k, v in json.load(open(sys.argv[1])).items() if v}; sys.exit(str(bad) if bad else 0)" "$RUNNER_TEMP/report.json"
       - name: Check that the slides are drawn
         if: always()
-        run: python scripts/check_projection.py "$RUNNER_TEMP/image/OpenLP.app/Contents/MacOS/OpenLP" "$RUNNER_TEMP/projection" --screen
+        run: |
+          sed -i '' "s/'-l', 'info'/'-l', 'debug'/" scripts/check_projection.py
+          mkdir -p "$RUNNER_TEMP/checks"
+          ls -d /Applications/Keynote* /Applications/Microsoft* /Applications/LibreOffice* || true
+          result=1
+          # The first start of a program can differ from the next ones
+          for attempt in 1 2; do
+            folder="$RUNNER_TEMP/checks/$attempt"
+            # Where is it, when it is slow?
+            (sleep 50; for number in 1 2; do
+              sample OpenLP 3 -file "$RUNNER_TEMP/checks/sample-$attempt-$number.txt"
+              screencapture -x "$RUNNER_TEMP/checks/screen-$attempt-$number.png"; sleep 40; done) > /dev/null 2>&1 &
+            python scripts/check_projection.py "$RUNNER_TEMP/image/OpenLP.app/Contents/MacOS/OpenLP" "$folder" --screen \
+              && result=0 || result=1
+            echo "attempt $attempt: $result"
+          done
+          ps axo pid,etime,command | grep -i "osascript\|Keynote\|PowerPoint\|OpenLP\|CoreServices.*UI" | cut -c1-200 || true
+          exit $result
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: projection, path: '${{ runner.temp }}/projection', retention-days: 7}
+        with: {name: projection, path: '${{ runner.temp }}/checks', retention-days: 7}
