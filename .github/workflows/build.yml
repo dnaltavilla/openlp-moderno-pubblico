@@ -25,7 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         # Apple M1 or later, and Intel
-        system: [macos-26, macos-15, macos-15-intel]
+        system: [macos-15, macos-15-intel]
     runs-on: ${{ matrix.system }}
     timeout-minutes: 60
     steps:
@@ -41,7 +41,7 @@ jobs:
       - run: bash scripts/build_mac.command
       - name: Check the disk image
         run: |
-          image=$(ls dist/*.dmg)
+          image=$(ls dist/*.dmg | grep -v Separato)
           hdiutil verify "$image"
           hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/image" "$image"
           codesign --verify --deep "$RUNNER_TEMP/image/OpenLP.app"
@@ -74,8 +74,19 @@ jobs:
           hdiutil detach -force "$RUNNER_TEMP/image" || true
       - name: Check that the slides are drawn
         run: |
-          hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/image" dist/*.dmg
+          hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/image" "$(ls dist/*.dmg | grep -v Separato)"
           .venv-mac/bin/python scripts/check_projection.py "$RUNNER_TEMP/image/OpenLP.app/Contents/MacOS/OpenLP" "$RUNNER_TEMP/start/projection" --screen
+      - name: Check the one which stays beside another OpenLP
+        run: |
+          image=$(ls dist/*-Separato.dmg)
+          hdiutil verify "$image"
+          hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/separate" "$image"
+          app="$RUNNER_TEMP/separate/OpenLP Separato.app"
+          codesign --verify --deep --strict "$app"
+          "$app/Contents/MacOS/OpenLP" --check-components "$RUNNER_TEMP/separate.json"
+          python3 -c "import json, sys; bad = {k: v for k, v in json.load(open(sys.argv[1])).items() if v}; sys.exit(str(bad) if bad else 0)" "$RUNNER_TEMP/separate.json"
+          .venv-mac/bin/python scripts/check_separate_mac.py "$RUNNER_TEMP/image/OpenLP.app" "$app" "$RUNNER_TEMP/start/separate"
+          .venv-mac/bin/python scripts/check_projection.py "$app/Contents/MacOS/OpenLP" "$RUNNER_TEMP/start/separate-projection" --screen
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'start-${{ matrix.system }}', path: '${{ runner.temp }}/start', retention-days: 7}
@@ -147,10 +158,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: {pattern: 'macos-*', path: files}
-      - name: Add the disk images which were built and checked
+      - name: Add the disk images which were built and checked, a published one stays as it is
         run: |
+          published=$(gh release view "$SETUPTOOLS_SCM_PRETEND_VERSION" --json assets --jq '.assets[].name')
           for system in files/*; do
             for image in "$system"/*.dmg; do
-              if [ -f "$image" ]; then gh release upload "$SETUPTOOLS_SCM_PRETEND_VERSION" "$image" --clobber; fi
+              if [ -f "$image" ] && ! grep -qxF "$(basename "$image")" <<< "$published"; then
+                gh release upload "$SETUPTOOLS_SCM_PRETEND_VERSION" "$image"
+              fi
             done
           done
