@@ -85,8 +85,10 @@ jobs:
           codesign --verify --deep --strict "$app"
           "$app/Contents/MacOS/OpenLP" --check-components "$RUNNER_TEMP/separate.json"
           python3 -c "import json, sys; bad = {k: v for k, v in json.load(open(sys.argv[1])).items() if v}; sys.exit(str(bad) if bad else 0)" "$RUNNER_TEMP/separate.json"
-          .venv-mac/bin/python scripts/check_separate_mac.py "$RUNNER_TEMP/image/OpenLP.app" "$app" "$RUNNER_TEMP/start/separate"
-          .venv-mac/bin/python scripts/check_projection.py "$app/Contents/MacOS/OpenLP" "$RUNNER_TEMP/start/separate-projection" --screen
+          .venv-mac/bin/python scripts/check_separate_mac.py "$RUNNER_TEMP/image/OpenLP.app" "$app" "$RUNNER_TEMP/start/separate" || failed=1
+          .venv-mac/bin/python scripts/check_projection.py "$app/Contents/MacOS/OpenLP" "$RUNNER_TEMP/start/separate-projection" --screen || failed=1
+          cp ~/Library/Application\ Support/OpenLP\ Separato/*.log "$RUNNER_TEMP/start/separate/" || true
+          [ -z "$failed" ]
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'start-${{ matrix.system }}', path: '${{ runner.temp }}/start', retention-days: 7}
