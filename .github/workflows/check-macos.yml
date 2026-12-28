@@ -15,7 +15,7 @@ permissions:
 jobs:
   check:
     runs-on: ${{ inputs.system }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       VERSION: ${{ inputs.version }}
       GH_TOKEN: ${{ github.token }}
@@ -36,20 +36,41 @@ jobs:
           python -m pip install PySide6 websockets
       - name: Ask the system for an icon
         run: |
-          # Without OpenLP: on some of these computers the service of the system never answers, and every window waits
-          cat > icon.js <<'END'
-          ObjC.import('AppKit'); ObjC.import('UniformTypeIdentifiers')
-          $.NSWorkspace.sharedWorkspace.iconForContentType($.UTType.typeWithIdentifier('public.data')).size.width
+          # Without OpenLP. On a new virtual computer the service of the system which draws the icons can need minutes for
+          # the first answer, and every program made with Qt asks it for one when its first window gets the focus.
+          cat > icon.swift <<'END'
+          import AppKit
+          import UniformTypeIdentifiers
+          for type in [UTType.applicationBundle, UTType.data] {
+              let start = Date()
+              let icon = NSWorkspace.shared.icon(for: type)
+              let size = icon.tiffRepresentation?.count ?? 0
+              print(type.identifier, size, "bytes after", Int(Date().timeIntervalSince(start)), "s")
+              fflush(stdout)
+          }
           END
-          ask() { perl -e 'alarm 25; exec @ARGV' osascript -l JavaScript icon.js; }
-          for attempt in 1 2 3; do
+          swiftc icon.swift -o icon
+          for attempt in 1 2; do
             start=$SECONDS
-            ask && echo "attempt $attempt: an icon after $((SECONDS - start)) s" && break
-            echo "::warning::attempt $attempt: no icon after $((SECONDS - start)) s, without OpenLP"
-            ps axo pid,etime,command | grep -i "[i]conservices" || true
-            sudo killall -9 iconservicesd iconservicesagent || true
-            sleep 5
+            perl -e 'alarm 420; exec @ARGV' ./icon && answer=yes || answer=no
+            echo "::notice::icons, attempt $attempt: $answer after $((SECONDS - start)) s, without OpenLP"
           done
+          ps axo pid,etime,time,command | grep -i "[i]conservices" || true
+          uptime
+      - name: Show an empty window
+        run: |
+          cat > window.py <<'END'
+          import time
+          from PySide6 import QtCore, QtWidgets
+          application = QtWidgets.QApplication([])
+          window = QtWidgets.QWidget()
+          start = time.monotonic()
+          window.showFullScreen()
+          QtCore.QTimer.singleShot(1000, application.quit)
+          application.exec()
+          print(f'::notice::an empty window of Qt: {time.monotonic() - start:.0f} s, without OpenLP')
+          END
+          perl -e 'alarm 200; exec @ARGV' python window.py || echo "::notice::an empty window of Qt waits too"
       - name: Check the components
         run: |
           "$RUNNER_TEMP/image/OpenLP.app/Contents/MacOS/OpenLP" --check-components "$RUNNER_TEMP/report.json"
