@@ -34,30 +34,27 @@ jobs:
           hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/image" dist/*.dmg
           codesign --verify --deep "$RUNNER_TEMP/image/OpenLP.app"
           python -m pip install PySide6 websockets
+      # Without OpenLP. On a new virtual computer the service of the system which draws the icons can need minutes for the
+      # first answer, and every program made with Qt asks it for one when its first window gets the focus.
       - name: Ask the system for an icon
+        timeout-minutes: 6
+        continue-on-error: true
         run: |
-          # Without OpenLP. On a new virtual computer the service of the system which draws the icons can need minutes for
-          # the first answer, and every program made with Qt asks it for one when its first window gets the focus.
-          cat > icon.swift <<'END'
-          import AppKit
-          import UniformTypeIdentifiers
-          for type in [UTType.applicationBundle, UTType.data] {
-              let start = Date()
-              let icon = NSWorkspace.shared.icon(for: type)
-              let size = icon.tiffRepresentation?.count ?? 0
-              print(type.identifier, size, "bytes after", Int(Date().timeIntervalSince(start)), "s")
-              fflush(stdout)
-          }
+          python -m pip install -q pyobjc-framework-Cocoa pyobjc-framework-UniformTypeIdentifiers
+          cat > icon.py <<'END'
+          import time
+          from AppKit import NSWorkspace
+          from UniformTypeIdentifiers import UTTypeApplicationBundle, UTTypeData
+          for kind in (UTTypeApplicationBundle, UTTypeData):
+              start = time.monotonic()
+              icon = NSWorkspace.sharedWorkspace().iconForContentType_(kind)
+              size = len(icon.TIFFRepresentation())
+              print(f'::notice::icon: {size} bytes after {time.monotonic() - start:.0f} s, without OpenLP', flush=True)
           END
-          swiftc icon.swift -o icon
-          for attempt in 1 2; do
-            start=$SECONDS
-            perl -e 'alarm 420; exec @ARGV' ./icon && answer=yes || answer=no
-            echo "::notice::icons, attempt $attempt: $answer after $((SECONDS - start)) s, without OpenLP"
-          done
-          ps axo pid,etime,time,command | grep -i "[i]conservices" || true
-          uptime
+          perl -e 'alarm 240; exec @ARGV' python icon.py || echo "::notice::no icon after 240 s, without OpenLP"
       - name: Show an empty window
+        timeout-minutes: 6
+        continue-on-error: true
         run: |
           cat > window.py <<'END'
           import time
@@ -68,9 +65,9 @@ jobs:
           window.showFullScreen()
           QtCore.QTimer.singleShot(1000, application.quit)
           application.exec()
-          print(f'::notice::an empty window of Qt: {time.monotonic() - start:.0f} s, without OpenLP')
+          print(f'::notice::empty window of Qt: {time.monotonic() - start:.0f} s, without OpenLP')
           END
-          perl -e 'alarm 200; exec @ARGV' python window.py || echo "::notice::an empty window of Qt waits too"
+          perl -e 'alarm 240; exec @ARGV' python window.py || echo "::notice::empty window of Qt: not in 240 s"
       - name: Check the components
         run: |
           "$RUNNER_TEMP/image/OpenLP.app/Contents/MacOS/OpenLP" --check-components "$RUNNER_TEMP/report.json"
@@ -78,8 +75,12 @@ jobs:
           python -c "import json, sys; bad = {k: v for k, v in json.load(open(sys.argv[1])).items() if v}; sys.exit(str(bad) if bad else 0)" "$RUNNER_TEMP/report.json"
       - name: Check that the slides are drawn
         if: always()
+        timeout-minutes: 18
         run: |
           sed -i '' "s/'-l', 'info'/'-l', 'debug'/" scripts/check_projection.py
+          # When the service of the system is slow, OpenLP has to wait for it
+          sed -i '' "s/'core\/system'), 150)/'core\/system'), 400)/" scripts/check_projection.py
+          grep -c "400)" scripts/check_projection.py
           mkdir -p "$RUNNER_TEMP/checks"
           ls -d /Applications/Keynote* /Applications/Microsoft* /Applications/LibreOffice* || true
           result=1
