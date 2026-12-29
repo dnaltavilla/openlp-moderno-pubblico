@@ -174,7 +174,7 @@ jobs:
       - name: Publish the installers
         run: |
           cat app.apk.* > files/OpenLP-Android.apk
-          cp singers.apk files/OpenLP-Cantanti.apk
+          cp singers.apk files/OpenLP-Singers.apk
           (cd files && sha256sum * > SHA256.txt && cat SHA256.txt)
           if gh release view "$SETUPTOOLS_SCM_PRETEND_VERSION" > /dev/null 2>&1; then
             gh release upload "$SETUPTOOLS_SCM_PRETEND_VERSION" files/* --clobber
