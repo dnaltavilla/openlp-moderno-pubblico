@@ -27,7 +27,6 @@ jobs:
       - name: Get the disk image
         run: |
           sw_vers
-          tar xf source.tar.xz
           gh release download "$VERSION" --pattern "*Darwin-$(uname -m).dmg" --dir dist
           shasum -a 256 dist/*.dmg
           hdiutil verify dist/*.dmg

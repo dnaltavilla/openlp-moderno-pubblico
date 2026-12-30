@@ -1,0 +1,22 @@
+name: unpack
+# Used once: puts the sources, which were uploaded as an archive, into normal folders
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat upload.tar.xz.* > "$RUNNER_TEMP/all.tar.xz"
+          echo "81eee5948de41d8c1c478f1cd8eaa02c5dd9978adc2b62a3ab56019f5ed1b0df  $RUNNER_TEMP/all.tar.xz" | sha256sum --check
+          git ls-files -z | grep -zv '^\.github/' | xargs -0 rm -f
+          tar xf "$RUNNER_TEMP/all.tar.xz"
+          git add -A .
+          test "$(git ls-files | grep -vc '^\.github/')" = "1368"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "OpenLP 4.0 RC1: the sources in normal folders, with the tests and a guide"
+          git push
