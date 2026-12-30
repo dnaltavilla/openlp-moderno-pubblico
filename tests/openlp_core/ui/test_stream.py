@@ -317,6 +317,16 @@ def test_bible_is_divided_live(manager: StreamManager):
     assert ' '.join(row[1] for row in rows if row) == VERSE
 
 
+def test_step_when_switched_off(manager: StreamManager, settings: Settings):
+    """The slide does not tell the lines of an output which is no longer there"""
+    set_step = manager.live_controller.preview_widget.set_step
+    set_step.assert_called_with(0, 'NDI 1/2')
+    settings.setValue('core/ndi outputs', json.dumps([{'enabled': False, 'name': 'A'}]))
+    manager.on_config_changed()
+    assert manager.outputs == [] and manager.shown is None
+    set_step.assert_called_with(0, '')
+
+
 def test_step_at_the_beginning(manager: StreamManager):
     """Going back at the first slide does not jump to its end"""
     assert manager.previous_step() is False

@@ -1,4 +1,5 @@
 # flake8: noqa
+"""remote.py <repo> [seconds to go on for a browser] [folder with the language packages] [folder with the web remote]: a song is made and changed from a phone, only with a login, and a change which comes too late is refused"""
 import sys, threading, requests
 sys.path.insert(0, __file__.rsplit('\\',1)[0].rsplit('/',1)[0]); import boot
 # Usage: remote.py <repo> [seconds to go on for a browser] [folder with the language packages] [folder with the web remote]

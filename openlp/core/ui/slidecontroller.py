@@ -558,8 +558,15 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         self.controller_layout.setContentsMargins(0, 0, 0, 0)
         # These bars come and go with the items. The list gives them the room, so that the picture below never changes
         # its size, which could be seen.
-        for bar in (self.output_bar, self.hidden_bar, self.show_bar, self.edited_bar, self.pause_bar, self.fit_bar,
-                    self.verse_bar, self.media_bar):
+        self.notices_layout = QtWidgets.QVBoxLayout()
+        # Every notice stands alone. A margin would stay without any of them.
+        self.notices_layout.setSpacing(6)
+        self.notices_layout.setContentsMargins(0, 0, 0, 0)
+        self.controller_layout.addLayout(self.notices_layout)
+        for bar in (self.output_bar, self.hidden_bar, self.show_bar, self.edited_bar, self.pause_bar, self.fit_bar):
+            if bar is not None:
+                self.notices_layout.addWidget(bar)
+        for bar in (self.verse_bar, self.media_bar):
             if bar is not None:
                 self.controller_layout.addWidget(bar)
         # Controller list view

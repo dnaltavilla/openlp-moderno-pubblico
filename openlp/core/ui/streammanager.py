@@ -296,6 +296,9 @@ class StreamManager(QtCore.QObject, RegistryBase, LogMixin, RegistryProperties):
             output.deleteLater()
         self.outputs = []
         self.step, self.step_count, self.slide_key = 0, 1, None
+        if self.shown:
+            # The slide stays, and nothing else would take its mark away
+            self._show_step(self.shown['slide'], False)
         self._set_shown(None)
 
     def get_output(self, name):

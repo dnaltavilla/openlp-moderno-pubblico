@@ -1,4 +1,5 @@
 # flake8: noqa
+"""web.py <repo> <folder for pictures> [live]: the browser of OpenLP imports pictures and songs from a small site on this computer, or with "live" from the real one"""
 import sys, json; sys.path.insert(0, __file__.replace('\\','/').rsplit('/',1)[0]); import boot
 out = sys.argv[2]; live = 'live' in sys.argv
 def scenario(check, spin, root):

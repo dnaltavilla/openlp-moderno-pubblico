@@ -1,4 +1,5 @@
 # flake8: noqa
+"""stream.py <repo>: a video over the network, like the one of OBS, goes live, is interrupted and comes back"""
 import sys, subprocess, os; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import boot
 def scenario(check, spin, root):
     from PySide6 import QtCore, QtWidgets

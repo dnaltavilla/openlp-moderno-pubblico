@@ -22,5 +22,9 @@ def scenario(check, spin, root):
     c = []
     for _ in range(3): QtTest.QTest.keyClick(live.preview_widget, K.Key_Up); spin(120); c.append((proj(), out()))
     check('and back', c == b[:3][::-1], c)
+    mark = lambda: [live.preview_widget.item(n, 0).data(QtCore.Qt.ItemDataRole.UserRole + 21) or '' for n in range(live.preview_widget.rowCount())]
+    before = mark(); row = live.preview_widget.current_slide_number(); st.setValue('core/ndi outputs', json.dumps([{'enabled': False, 'name': 'Prova Righe', 'kind': 'text', 'style': {'max_lines': 2, 'fade': 0}}])); r.execute('config_stream_changed'); spin(300)
+    check('the mark goes when the output is switched off', any(before) and not any(mark()) and sm.shown is None, (before, mark())); check('the slide stays', live.preview_widget.current_slide_number() == row)
+    st.setValue('core/ndi outputs', json.dumps([{'enabled': True, 'name': 'Prova Righe', 'kind': 'text', 'style': {'max_lines': 2, 'fade': 0}}])); r.execute('config_stream_changed'); spin(300); check('and comes back', any(mark()), mark())
     from openlp.core.widgets.verseprogress import get_progress_text; check('only the parts', get_progress_text(1, 2) == '1/2')
 boot.run(sys.argv[1], scenario, {'core/display on monitor': True, 'advanced/slide limits': 1}, timeout=60)

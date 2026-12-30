@@ -1,4 +1,5 @@
 # flake8: noqa
+"""screen.py <repo>: another process shares a moving picture with sound, which is accepted on the computer and goes live"""
 import sys, subprocess, os; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import boot
 def scenario(check, spin, root):
     from PySide6 import QtCore, QtGui

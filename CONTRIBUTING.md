@@ -59,7 +59,7 @@ python -m flake8 openlp tests
 
 `test_exec` opens a window and waits for somebody to close it.
 
-The scripts in `scripts/e2e` start the real program with temporary data and use it like a person does. The first line of each one tells what it checks and which arguments it takes. For most of them it is the folder of the code:
+The scripts in `scripts/e2e` start the real program with temporary data and use it like a person does. What each one checks, and which arguments it takes, is in [documentation/checks.md](documentation/checks.md). For most of them it is the folder of the code:
 
 ```
 python scripts/e2e/duplicates.py .
@@ -97,6 +97,7 @@ The first time it makes a key of your own in `android/signing`. Keep it, and nev
 - Windows and web pages are only touched from the thread of the interface. See [the architecture](documentation/architecture.md).
 - Nothing which changes data may be open to a device without access. Sound and pictures of the users stay on the local network.
 - Use only libraries and pictures whose licence fits the GPL, version 3 or later. Do not add songs or Bibles which are protected by copyright.
+- After changing an address of the server or a script in `scripts/e2e`, run `python scripts/make_docs.py documentation`.
 - After changing `resources/images`, run `scripts/generate_resources.sh`, which makes `openlp/core/resources.py`.
 
 ## Propose it

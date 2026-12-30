@@ -1,4 +1,5 @@
 # flake8: noqa
+"""ocr.py <repo> <folder for pictures>: a song is read from a picture with two columns, and changed before it is saved"""
 import sys; sys.path.insert(0, __file__.replace('\\','/').rsplit('/',1)[0]); import boot
 out = sys.argv[2]
 def draw(path):

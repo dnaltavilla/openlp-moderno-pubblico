@@ -24,7 +24,11 @@ python run_openlp.py
 ```
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to start, test and build it, and how to propose a change.
-- [documentation/architecture.md](documentation/architecture.md): how the program is made, and where to look.
+- [documentation/architecture.md](documentation/architecture.md): how the program is made, and the rules which avoid problems.
+- [documentation/features.md](documentation/features.md): every function of this version, with its files and checks. Begin here to change one of them.
+- [documentation/api.md](documentation/api.md): the addresses which phones and other programs can use.
+- [documentation/checks.md](documentation/checks.md): the checks which use the real program.
+- [documentation/limits.md](documentation/limits.md): what does not work, what was never tried, and where help is welcome.
 
 | Folder | Content |
 |---|---|
