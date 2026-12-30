@@ -1,0 +1,80 @@
+/* The fonts which come with OpenLP. See openlp/core/lib/fonts.py */
+@font-face {
+  font-family: "Montserrat";
+  font-weight: normal;
+  font-style: normal;
+  src: url("fonts/Montserrat-Regular.ttf");
+}
+@font-face {
+  font-family: "Montserrat";
+  font-weight: bold;
+  font-style: normal;
+  src: url("fonts/Montserrat-Bold.ttf");
+}
+@font-face {
+  font-family: "Montserrat";
+  font-weight: normal;
+  font-style: italic;
+  src: url("fonts/Montserrat-Italic.ttf");
+}
+@font-face {
+  font-family: "Montserrat";
+  font-weight: bold;
+  font-style: italic;
+  src: url("fonts/Montserrat-BoldItalic.ttf");
+}
+@font-face {
+  font-family: "Bodoni Moda";
+  font-weight: normal;
+  font-style: normal;
+  src: url("fonts/BodoniModa-Regular.ttf");
+}
+@font-face {
+  font-family: "Bodoni Moda";
+  font-weight: bold;
+  font-style: normal;
+  src: url("fonts/BodoniModa-Bold.ttf");
+}
+@font-face {
+  font-family: "Bodoni Moda";
+  font-weight: normal;
+  font-style: italic;
+  src: url("fonts/BodoniModa-Italic.ttf");
+}
+@font-face {
+  font-family: "Bodoni Moda";
+  font-weight: bold;
+  font-style: italic;
+  src: url("fonts/BodoniModa-BoldItalic.ttf");
+}
+@font-face {
+  font-family: "Nunito Sans";
+  font-weight: normal;
+  font-style: normal;
+  src: url("fonts/NunitoSans-Regular.ttf");
+}
+@font-face {
+  font-family: "Nunito Sans";
+  font-weight: bold;
+  font-style: normal;
+  src: url("fonts/NunitoSans-Bold.ttf");
+}
+@font-face {
+  font-family: "Nunito Sans";
+  font-weight: normal;
+  font-style: italic;
+  src: url("fonts/NunitoSans-Italic.ttf");
+}
+@font-face {
+  font-family: "Nunito Sans";
+  font-weight: bold;
+  font-style: italic;
+  src: url("fonts/NunitoSans-BoldItalic.ttf");
+}
+
+/* A font is only read when something is written with it, and then the size of the first text would be wrong. The page is
+   ready when these letters are. */
+.fonts {
+  position: absolute;
+  visibility: hidden;
+}

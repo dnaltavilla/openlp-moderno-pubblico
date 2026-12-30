@@ -2,22 +2,43 @@
 
 This is a **modified, unofficial** version of [OpenLP](https://openlp.org), the free program to show songs, Bible verses, images and presentations in a church. It is not made, checked or supported by the OpenLP project: please do not report problems of this version there. The original source code is at <https://gitlab.com/openlp/openlp>.
 
-Changed since December 2026: remote control from the browser, translation of the songs, NDI, sharing of the screen and the sound, apps for Android, and more.
+Changed since December 2026: a new look, remote control and presenting from the browser, translation of the songs, NDI outputs, sharing of the screen and the sound, recognition of Bible verses and songs from the voice, management of duplicate songs, apps for Android, and more.
 
 ## Download
 
-The installers for Windows and the apps for Android are in the page of the [releases](../../releases).
+The installers for Windows, macOS and Linux and the apps for Android are in the page of the [releases](../../releases). The programs are not signed: Windows and macOS ask for a confirmation the first time.
 
-## Files
+What is new, with pictures: [English](documentation/OpenLP-4.0-News-English.pdf), [italiano](documentation/OpenLP-4.0-News.pdf).
 
-- `source.tar.xz`: the complete source code of the program. Unpack it with `tar xf source.tar.xz`.
-- `app.apk.00`, `app.apk.01`: the app for Android, in two parts. Its source code is in the folder `android` of the archive.
-- `singers.apk`: the app for the singers, for Android. Its source code is in the same folder.
-- `.github/workflows/build.yml`: builds the program for macOS and Windows, and publishes the installers.
-- `RELEASE.md`: the text of the releases.
+## Change it
 
-The programs for macOS are not signed by Apple. It is a test version, without any warranty.
+Everything which is needed is in this repository.
+
+```
+git clone <address of this repository>
+cd <its folder>
+python -m venv .venv
+.venv\Scripts\activate          (on macOS and Linux: source .venv/bin/activate)
+pip install -e ".[bundle,screen-sharing,test]"
+python run_openlp.py
+```
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to start, test and build it, and how to propose a change.
+- [documentation/architecture.md](documentation/architecture.md): how the program is made, and where to look.
+
+| Folder | Content |
+|---|---|
+| `openlp/core` | The program: windows, live, service, themes, server for the devices |
+| `openlp/plugins` | Songs, Bibles, presentations, images, media and the other plugins |
+| `openlp/core/api/pages` | The web pages for phones and tablets |
+| `android` | The two apps for Android, OpenLP Presenter and OpenLP Singers |
+| `resources` | Icons and translations |
+| `scripts` | Programs which build the installers and the apps |
+| `scripts/e2e` | Checks which start the real program and use it |
+| `tests` | Unit tests |
+
+It is a test version, without any warranty.
 
 ## Licence
 
-GNU General Public License, version 3 or later, like OpenLP: see [LICENSE](LICENSE).
+GNU General Public License, version 3 or later, like OpenLP: see [LICENSE](LICENSE). You can use, study, change and share it. If you share a changed version, share its source code under the same licence too. The authors are in [copyright.txt](copyright.txt).

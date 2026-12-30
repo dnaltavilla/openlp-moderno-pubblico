@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenLP</title>
+<style>
+:root { color-scheme: dark; --back: #101418; --text: #fff; --card: #1b2229; --button: #2a333c; --line: #52606d;
+  --soft: #b8c2cc; --current: #1f2c38; --accent: #8ec5ff; --on-accent: #10202f; --size: 1; }
+:root[data-look=light] { color-scheme: light; --back: #eceff6; --text: #1b1f27; --card: #fff; --button: #f4f6fa; --line: #aeb8c6;
+  --soft: #4f5967; --current: #dbe7fb; --accent: #2456a8; --on-accent: #fff; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--back); color: var(--text); display: flex; flex-direction: column; font: 16px/1.35 system-ui, sans-serif;
+  margin: 0; }
+main { align-items: center; display: flex; flex: 1; flex-direction: column; justify-content: safe center;
+  min-height: 0; overflow: auto; padding: 1.2rem; text-align: center; }
+#words { font-size: calc(clamp(1.5rem, 6.5vw, 3.2rem) * var(--size)); font-weight: 600; margin: 0; max-width: 100%;
+  overflow-wrap: anywhere; }
+#words p, #original p { margin: 0 0 .25em; }
+#original { color: var(--soft); font-size: calc(clamp(1rem, 4vw, 1.9rem) * var(--size)); margin: 1.2em 0 0; }
+#note { color: var(--soft); font-size: 1.1rem; }
+#from { color: var(--soft); font-size: 1rem; margin: .8em 0 0; }
+nav { align-items: center; background: var(--card); display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center;
+  padding: .6rem .6rem calc(.6rem + env(safe-area-inset-bottom)); }
+select, button { background: var(--button); border: 1px solid var(--line); border-radius: 10px; color: var(--text); font: inherit;
+  min-height: 44px; min-width: 44px; padding: .4rem .8rem; }
+select { flex: 1 0 11rem; max-width: 30rem; }
+#both { flex: 1 0 auto; }
+button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main aria-live="polite">
+  <div id="words"></div>
+  <p id="from" hidden></p>
+  <div id="original" hidden></div>
+  <p id="note"></p>
+</main>
+<nav>
+  <select id="language"></select>
+  <button id="both" aria-pressed="false"></button>
+  <button id="smaller">A−</button>
+  <button id="bigger">A+</button>
+  <button id="look"></button>
+</nav>
+<script>
+'use strict';
+const TEXTS = {
+  en: {original: 'Original text', both: 'Also the original', waiting: 'The text will appear here',
+    machine: 'Automatic translation',
+    lost: 'Connecting…', language: 'Language', smaller: 'Smaller', bigger: 'Bigger', look: 'Light or dark'},
+  it: {original: 'Testo originale', both: 'Anche l’originale', waiting: 'Il testo apparirà qui',
+    machine: 'Traduzione automatica',
+    lost: 'Connessione in corso…', language: 'Lingua', smaller: 'Più piccolo', bigger: 'Più grande', look: 'Chiaro o scuro'},
+  es: {original: 'Texto original', both: 'También el original', waiting: 'El texto aparecerá aquí',
+    machine: 'Traducción automática',
+    lost: 'Conectando…', language: 'Idioma', smaller: 'Más pequeño', bigger: 'Más grande', look: 'Claro u oscuro'},
+  fr: {original: 'Texte original', both: 'Aussi l’original', waiting: 'Le texte apparaîtra ici',
+    machine: 'Traduction automatique',
+    lost: 'Connexion…', language: 'Langue', smaller: 'Plus petit', bigger: 'Plus grand', look: 'Clair ou sombre'},
+  de: {original: 'Originaltext', both: 'Auch das Original', waiting: 'Der Text erscheint hier',
+    machine: 'Automatische Übersetzung',
+    lost: 'Verbinden…', language: 'Sprache', smaller: 'Kleiner', bigger: 'Größer', look: 'Hell oder dunkel'},
+  pt: {original: 'Texto original', both: 'Também o original', waiting: 'O texto aparecerá aqui',
+    machine: 'Tradução automática',
+    lost: 'Conectando…', language: 'Idioma', smaller: 'Menor', bigger: 'Maior', look: 'Claro ou escuro'},
+  ro: {original: 'Textul original', both: 'Și originalul', waiting: 'Textul va apărea aici',
+    machine: 'Traducere automată',
+    lost: 'Se conectează…', language: 'Limba', smaller: 'Mai mic', bigger: 'Mai mare', look: 'Luminos sau întunecat'}
+};
+const get = id => document.getElementById(id);
+const phone = (navigator.languages || [navigator.language || 'en']).map(name => name.slice(0, 2).toLowerCase());
+// Some browsers do not allow a page to remember anything
+const memory = {
+  get(name) { try { return localStorage.getItem('openlp-' + name); } catch (error) { return null; } },
+  set(name, value) { try { localStorage.setItem('openlp-' + name, value); } catch (error) { /* not remembered */ } }
+};
+let chosen = memory.get('language');
+let look = memory.get('look') === 'light' ? 'light' : 'dark';
+let hasBoth = memory.get('both') === '1';
+let size = Math.min(2, Math.max(.5, Number(memory.get('size')) || 1));
+let state = null, socket = null, told = null, offered = '';
+
+function t(name) {
+  const code = TEXTS[chosen] ? chosen : phone.find(item => TEXTS[item]);
+  return (TEXTS[code] || TEXTS.en)[name];
+}
+function fill(element, lines) {
+  element.replaceChildren(...lines.map(line => {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = line;
+    paragraph.dir = 'auto';
+    return paragraph;
+  }));
+}
+function getLanguage() {
+  if (chosen !== null) { return chosen; }
+  const codes = state.languages.map(item => item[0]);
+  // Whoever speaks the language of the song does not need anything
+  return phone.slice(0, 1).find(code => codes.includes(code)) || '';
+}
+function show() {
+  document.documentElement.style.setProperty('--size', size);
+  document.documentElement.dataset.look = look;
+  get('look').textContent = look === 'light' ? '☾' : '☀';
+  get('look').setAttribute('aria-label', t('look'));
+  get('both').textContent = t('both');
+  get('both').setAttribute('aria-pressed', hasBoth);
+  get('smaller').setAttribute('aria-label', t('smaller'));
+  get('bigger').setAttribute('aria-label', t('bigger'));
+  get('language').setAttribute('aria-label', t('language'));
+  const isConnected = socket && socket.readyState === WebSocket.OPEN;
+  if (!state) { get('note').textContent = t('lost'); return; }
+  const language = getLanguage();
+  const options = [['', t('original')], ...state.languages];
+  if (JSON.stringify(options) !== offered) {
+    offered = JSON.stringify(options);
+    get('language').replaceChildren(...options.map(([code, name]) => new Option(name, code)));
+  }
+  get('language').value = state.languages.some(item => item[0] === language) ? language : '';
+  if (isConnected && told !== get('language').value) {
+    told = get('language').value;
+    socket.send(told);
+  }
+  const translated = state.translations[get('language').value];
+  fill(get('words'), translated || state.lines);
+  get('words').lang = translated ? get('language').value : state.source;
+  const from = translated && (state.notes || {})[get('language').value];
+  get('from').textContent = from === '' ? t('machine') : from || '';
+  get('from').hidden = !get('from').textContent;
+  fill(get('original'), state.lines);
+  get('original').lang = state.source;
+  get('original').hidden = !(hasBoth && translated);
+  get('both').hidden = !get('language').value;
+  get('note').textContent = isConnected ? (state.lines.length ? '' : t('waiting')) : t('lost');
+}
+function connect() {
+  told = null;
+  socket = new WebSocket(`ws://${location.host}/live`);
+  socket.onopen = show;
+  socket.onmessage = event => { state = JSON.parse(event.data); show(); get('words').parentElement.scrollTop = 0; };
+  // Not all the phones at the same moment
+  socket.onclose = () => { show(); setTimeout(connect, 1500 + Math.random() * 2000); };
+}
+get('language').onchange = event => { chosen = event.target.value; memory.set('language', chosen); show(); };
+get('both').onclick = () => { hasBoth = !hasBoth; memory.set('both', hasBoth ? '1' : '0'); show(); };
+const resize = step => { size = Math.min(2, Math.max(.5, size + step)); memory.set('size', size); show(); };
+get('look').onclick = () => { look = look === 'light' ? 'dark' : 'light'; memory.set('look', look); show(); };
+get('smaller').onclick = () => resize(-.15);
+get('bigger').onclick = () => resize(.15);
+show();
+connect();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/background" android:orientation="vertical">
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:id="@+id/guide_scroll" android:layout_weight="1" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical" android:padding="28dp">
+            <ImageView android:layout_width="88dp" android:layout_height="88dp" android:id="@+id/guide_icon" android:importantForAccessibility="no"/>
+            <org.openlp.presenter.GuideScene android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/guide_scene" android:layout_gravity="center_horizontal"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/guide_hint" android:gravity="center" android:layout_marginTop="10dp" android:accessibilityLiveRegion="polite" android:textSize="16sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/guide_title" android:gravity="center" android:layout_marginTop="20dp" android:accessibilityLiveRegion="polite" android:textColor="@color/text" android:textSize="26sp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/guide_text" android:gravity="center" android:layout_marginTop="14dp" android:lineSpacingMultiplier="1.15" android:maxWidth="520dp" android:textColor="@color/tab_text" android:textSize="18sp"/>
+        </LinearLayout>
+    </ScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/tabs" android:gravity="center_vertical" android:orientation="horizontal" android:padding="8dp">
+        <Button style="@android:style/Widget.Material.Button.Borderless" android:layout_width="0dp" android:layout_height="wrap_content" android:id="@+id/guide_back" android:layout_weight="1" android:minHeight="52dp" android:textAllCaps="false" android:textColor="@color/tab_text" android:textSize="16sp"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/guide_step" android:paddingStart="8dp" android:paddingEnd="8dp" android:textColor="@color/tab_text" android:textSize="14sp"/>
+        <Button android:layout_width="0dp" android:layout_height="wrap_content" android:id="@+id/guide_next" android:layout_weight="1" android:backgroundTint="@color/tab_selected" android:minHeight="52dp" android:textAllCaps="false" android:textColor="@color/text" android:textSize="16sp"/>
+    </LinearLayout>
+</LinearLayout>

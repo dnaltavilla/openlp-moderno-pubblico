@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:descendantFocusability="blocksDescendants" android:gravity="center_vertical" android:minHeight="60dp" android:orientation="horizontal" android:paddingStart="16dp">
+    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:id="@+id/sheet_title" android:layout_weight="1" android:paddingTop="8dp" android:paddingBottom="8dp" android:textColor="@color/text" android:textSize="18sp"/>
+    <ImageButton android:layout_width="56dp" android:layout_height="56dp" android:id="@+id/sheet_menu" android:background="?android:attr/selectableItemBackground" android:contentDescription="@string/menu" android:src="@drawable/ic_menu"/>
+</LinearLayout>

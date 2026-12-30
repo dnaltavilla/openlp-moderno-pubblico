@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OpenLP</title>
+<style>
+html, body { background: #000; height: 100%; margin: 0; overflow: hidden; }
+canvas { display: block; height: 100vh; height: 100dvh; object-fit: contain; width: 100vw; }
+#note { background: #222d; border-radius: 12px; bottom: 24px; color: #fff; font: 16px/1.4 system-ui, sans-serif; left: 50%;
+  max-width: 90vw; padding: 10px 16px; position: fixed; transform: translateX(-50%); }
+[hidden] { display: none; }
+</style>
+<script src="/openlp-texts.js"></script>
+<script src="/openlp-connection.js" data-quiet></script>
+</head>
+<body>
+<canvas id="screen" width="1280" height="720"></canvas>
+<div id="note" role="status" hidden></div>
+<script>
+'use strict';
+const TEXTS = {
+  en: {offline: 'OpenLP cannot be reached.', full: 'Tap for the full screen'},
+  it: {offline: 'OpenLP non risponde.', full: 'Tocca per lo schermo intero'}
+};
+const language = openlpTexts.find(TEXTS), T = openlpTexts.get(TEXTS, language);
+const canvas = document.getElementById('screen'), note = document.getElementById('note');
+const context = canvas.getContext('2d', {alpha: false});
+let socket = null, timer = 0, noteTimer = 0;
+document.documentElement.lang = language;
+function tell(text, time) {
+  clearTimeout(noteTimer);
+  note.textContent = text;
+  note.hidden = !text;
+  if (time) { noteTimer = setTimeout(() => { note.hidden = true; }, time); }
+}
+async function show(own, data) {
+  try {
+    const picture = await createImageBitmap(new Blob([data], {type: 'image/jpeg'}));
+    if (canvas.width !== picture.width || canvas.height !== picture.height) {
+      canvas.width = picture.width;
+      canvas.height = picture.height;
+    }
+    context.drawImage(picture, 0, 0);
+    picture.close();
+  } finally {
+    // Now there is room for the next one
+    if (own.readyState === WebSocket.OPEN) { own.send('1'); }
+  }
+}
+function again() {
+  clearTimeout(timer);
+  timer = setTimeout(connect, 1500);
+}
+async function connect() {
+  clearTimeout(timer);
+  // Nobody looks at it now
+  if (document.hidden || socket) { return; }
+  let port = 0;
+  try {
+    port = (await (await fetch('/api/v2/core/system', {cache: 'no-store'})).json()).websocket_port;
+  } catch (error) { tell(T.offline); again(); return; }
+  if (document.hidden || socket) { return; }
+  const own = socket = new WebSocket(`ws://${location.hostname}:${port}/main`);
+  own.binaryType = 'arraybuffer';
+  own.onopen = () => { if (note.textContent === T.offline) { tell(''); } };
+  own.onmessage = event => show(own, event.data);
+  own.onclose = () => {
+    if (socket === own) { socket = null; }
+    if (!document.hidden) { tell(T.offline); again(); }
+  };
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { connect(); } else if (socket) { const own = socket; socket = null; own.close(); }
+});
+if (document.fullscreenEnabled) {
+  tell(T.full, 3500);
+  document.addEventListener('click', () => {
+    if (document.fullscreenElement) { document.exitFullscreen(); } else { document.documentElement.requestFullscreen().catch(() => {}); }
+  });
+}
+connect();
+</script>
+</body>
+</html>

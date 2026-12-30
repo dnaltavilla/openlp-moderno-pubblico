@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" data-usual-look="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OpenLP</title>
+<style>
+:root { color-scheme: dark; --back: #0b0e11; --text: #fff; --card: #1b2229; --button: #2a333c; --line: #52606d;
+  --soft: #a9b4bf; --accent: #8ec5ff; --on-accent: #10202f; --chord: #ff8a80; --size: 1; }
+:root[data-look=light] { color-scheme: light; --back: #eceff6; --text: #1b1f27; --card: #fff; --button: #f4f6fa; --line: #aeb8c6;
+  --soft: #4f5967; --accent: #2456a8; --on-accent: #fff; --chord: #b3261e; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--back); color: var(--text); display: flex; flex-direction: column; font: 16px/1.3 system-ui, sans-serif;
+  margin: 0; overflow: hidden; }
+header { align-items: center; background: var(--card); display: flex; gap: 1rem; padding: .5rem 1rem; }
+h1 { flex: 1; font-size: 1.15rem; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#clock { font-size: 1.5rem; font-variant-numeric: tabular-nums; font-weight: 600; }
+#order { display: flex; gap: .3rem; overflow-x: auto; padding: .5rem 1rem 0; scrollbar-width: none; }
+#order span { border: 1px solid var(--line); border-radius: 8px; color: var(--soft); flex: none; font-size: .95rem; padding: .15rem .6rem; }
+#order span[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+main { flex: 1; min-height: 0; overflow: auto; padding: .6rem 1rem 6rem; }
+main p { margin: 0; min-height: 1.3em; }
+#slide { font-size: calc(clamp(1.5rem, 3.2vw + 1.6vh, 6rem) * var(--size)); font-weight: 600; }
+#following { border-top: 1px solid var(--line); color: var(--soft); font-size: calc(clamp(1.15rem, 2.1vw + 1.1vh, 4rem) * var(--size));
+  margin-top: 1rem; padding-top: .6rem; }
+#progress { align-items: center; color: var(--soft); display: flex; gap: 1rem; margin-top: .6rem; }
+#progress span { background: linear-gradient(to right, color-mix(in srgb, var(--accent) 65%, var(--back)) var(--done), color-mix(in srgb, var(--line) 50%, transparent) var(--done)); border-radius: 3px; flex: 1; height: 5px; }
+#following > div { margin-bottom: .7em; }
+#slide img, #following img { border-radius: 6px; display: block; max-height: 52vh; max-width: 100%; }
+#following img { max-height: 26vh; }
+.word { display: inline-block; white-space: nowrap; }
+.part { display: inline-block; vertical-align: bottom; }
+.part b.free { overflow: visible; padding: 0; white-space: nowrap; width: 0; }
+.part b { color: var(--chord); display: block; font-size: .8em; line-height: 1.15; min-height: 1.15em; padding-inline-end: .35em; }
+#notes { background: var(--card); border-radius: 8px; font-size: calc(1.2rem * var(--size)); margin-top: .8rem; padding: .6rem .9rem;
+  white-space: pre-wrap; }
+#next-item { color: var(--accent); font-size: 1.2rem; margin-top: 1rem; }
+#note { color: var(--soft); font-size: 1.1rem; text-align: center; }
+nav { align-items: center; background: var(--card); bottom: 0; box-shadow: 0 -2px 12px #0006; display: flex; flex-wrap: wrap; gap: .5rem;
+  justify-content: center; left: 0; padding: .6rem .6rem calc(.6rem + env(safe-area-inset-bottom)); position: fixed; right: 0;
+  transition: opacity .25s; }
+.idle nav:not(:has(:focus-visible)) { opacity: 0; pointer-events: none; }
+nav a, button { align-items: center; background: var(--button); border: 1px solid var(--line); border-radius: 10px; color: var(--text);
+  cursor: pointer; display: inline-flex; font: inherit; justify-content: center; min-height: 44px; min-width: 44px; padding: .4rem .8rem;
+  text-decoration: none; }
+nav [aria-current] { background: var(--accent); color: var(--on-accent); }
+#transpose { align-items: center; display: inline-flex; gap: .3rem; }
+#key { min-width: 2.4em; text-align: center; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+[hidden] { display: none !important; }
+</style>
+<script src="/openlp-texts.js"></script>
+<script src="/openlp-connection.js" data-quiet></script>
+</head>
+<body>
+<header><h1 id="title">OpenLP</h1><time id="clock"></time></header>
+<div id="order" hidden></div>
+<main id="scroller">
+  <div id="slide"></div>
+  <div id="progress" hidden><span></span><b></b></div>
+  <div id="notes" hidden></div>
+  <div id="following" hidden></div>
+  <p id="next-item" hidden></p>
+  <p id="note" role="status"></p>
+</main>
+<nav>
+  <a id="remote" href="/"></a>
+  <a id="stage" href="/stage"></a>
+  <a id="chords" href="/chords"></a>
+  <span id="transpose" role="group" hidden><button id="down">−</button><button id="key">0</button><button id="up">+</button></span>
+  <button id="smaller">A−</button>
+  <button id="bigger">A+</button>
+  <button id="full" hidden></button>
+</nav>
+<script>
+'use strict';
+const TEXTS = {
+  en: {remote: 'Remote', stage: 'Stage view', chords: 'Chords', smaller: 'Smaller', bigger: 'Bigger', full: 'Full screen',
+    transpose: 'Transpose', down: 'One semitone lower', up: 'One semitone higher', key: 'Original key', then: 'Then: {title}',
+    lost: 'Connecting…', waiting: 'The words will appear here',
+    v: 'Verse', c: 'Chorus', b: 'Bridge', p: 'Pre-Chorus', i: 'Intro', e: 'Ending', o: 'Other'},
+  it: {remote: 'Remote', stage: 'Vista palco', chords: 'Accordi', smaller: 'Più piccolo', bigger: 'Più grande', full: 'Schermo intero',
+    transpose: 'Trasporto', down: 'Un semitono in meno', up: 'Un semitono in più', key: 'Tonalità originale', then: 'Poi: {title}',
+    lost: 'Connessione in corso…', waiting: 'Il testo apparirà qui',
+    v: 'Strofa', c: 'Coro', b: 'Ponte', p: 'Pre-Coro', i: 'Introduzione', e: 'Finale', o: 'Altro'}
+};
+const language = openlpTexts.find(TEXTS);
+const T = openlpTexts.get(TEXTS, language);
+const get = id => document.getElementById(id);
+const hasChords = location.pathname.startsWith('/chords');
+// What is between brackets can also be a remark, like [x2]
+const CHORD = /^[=(|]*(?:do|re|ré|mi|fa|sol|la|si|[a-h])(?:b|#|x|\+|-|maj|min|m|sus|dim|add|aug|dom|no|omit|[0-9()])*(?:\/(?:do|re|ré|mi|fa|sol|la|si|[a-h])(?:b|#|[0-9])*)?\)?$/i;
+// Some browsers do not allow a page to remember anything
+const memory = {
+  get(name) { try { return localStorage.getItem('openlp-stage-' + name); } catch (error) { return null; } },
+  set(name, value) { try { localStorage.setItem('openlp-stage-' + name, value); } catch (error) { /* forgotten */ } }
+};
+let size = Math.min(2.5, Math.max(.5, Number(memory.get('size')) || 1));
+let item = null, row = 0, isLost = true, isLoading = false, isStale = false, live = {}, nextTitle = '', isTwelve = false;
+const steps = new Map();
+
+document.documentElement.lang = language;
+document.title = (hasChords ? T.chords : T.stage) + ' - OpenLP';
+for (const id of ['remote', 'stage', 'chords', 'full']) { get(id).textContent = T[id]; }
+for (const id of ['smaller', 'bigger', 'down', 'up', 'key']) { get(id).title = T[id]; get(id).setAttribute('aria-label', T[id]); }
+get('transpose').setAttribute('aria-label', T.transpose);
+get(hasChords ? 'chords' : 'stage').setAttribute('aria-current', 'page');
+
+const getStep = () => item ? steps.get(item.id) || 0 : 0;
+function clean(html) {
+  return new DOMParser().parseFromString(html.replace(/<br\s*\/?>/gi, '\n'), 'text/html').body.textContent;
+}
+function makeLine(text) {
+  const line = document.createElement('p');
+  line.dir = /[\u0590-\u08ff]/.test(text) ? 'rtl' : 'ltr';
+  // Every second piece is what was between brackets
+  const pieces = text.split(/\[([^[\]]{1,24})\]/);
+  if (!hasChords || !pieces.some((piece, index) => index % 2 && CHORD.test(piece))) {
+    line.textContent = text;
+    return line;
+  }
+  let word = null, chord = '';
+  const add = letters => {
+    if (!word) { word = document.createElement('span'); word.className = 'word'; line.append(word); }
+    const part = document.createElement('span'), name = document.createElement('b');
+    part.className = 'part';
+    name.textContent = chord;
+    part.append(name, letters || '\u00a0');
+    word.append(part);
+    chord = '';
+  };
+  pieces.forEach((piece, index) => {
+    if (index % 2 && CHORD.test(piece)) {
+      if (chord) { add(''); }
+      chord = piece.replace(/^=/, '');
+      return;
+    }
+    (index % 2 ? `[${piece}]` : piece).split(/(\s+)/).forEach(letters => {
+      if (!letters) { return; }
+      if (letters.trim()) { add(letters); return; }
+      if (chord) { add(''); }
+      word = null;
+      line.append(' ');
+    });
+  });
+  if (chord) { add(''); }
+  // A long name above a short syllable only makes room when another chord follows at once
+  const parts = [...line.querySelectorAll('.part')];
+  parts.forEach((part, index) => {
+    const name = part.firstChild;
+    let room = 0, next = index;
+    do { room += parts[next].textContent.length - parts[next].firstChild.textContent.length + 1; next += 1; } while (parts[next] && !parts[next].firstChild.textContent);
+    if (!parts[next] || room > name.textContent.length + 1) { name.className = 'free'; }
+  });
+  return line;
+}
+function fill(box, slide) {
+  const text = hasChords && slide.chords ? clean(slide.chords) : slide.text || slide.title || '';
+  const parts = text.trim().split('\n').map(line => makeLine(line.trim()));
+  if (slide.img) {
+    const picture = document.createElement('img');
+    picture.src = slide.img;
+    picture.alt = text;
+    box.replaceChildren(picture);
+  } else { box.replaceChildren(...parts); }
+}
+function getName(tag) {
+  const text = String(tag);
+  return item.name === 'songs' && /^[a-z]/i.test(text) ? openlpTexts.getVerseName(T, text) : text;
+}
+function showOrder() {
+  // A verse which does not fit has more slides than one, and one name
+  const groups = [];
+  item.slides.forEach((slide, index) => {
+    const last = groups[groups.length - 1];
+    if (item.name === 'songs' && last && last.tag === slide.tag && (slide.part > 1 || !slide.part && !item.slides.slice(last.first, index).some(other =>
+      other.text === slide.text))) { last.end = index; } else { groups.push({tag: slide.tag, first: index, end: index}); }
+  });
+  get('order').hidden = groups.length < 2;
+  get('order').replaceChildren(...groups.map(group => {
+    const name = document.createElement('span');
+    name.textContent = getName(group.tag);
+    if (row >= group.first && row <= group.end) { name.setAttribute('aria-current', 'true'); }
+    return name;
+  }));
+  const current = get('order').querySelector('[aria-current]');
+  if (current) { get('order').scrollLeft = current.offsetLeft - get('order').clientWidth / 2 + current.offsetWidth / 2; }
+}
+function show() {
+  const slides = item && item.slides || [];
+  row = Math.min(Math.max(0, row), Math.max(0, slides.length - 1));
+  get('title').textContent = slides.length ? item.title : 'OpenLP';
+  get('note').textContent = isLost ? T.lost : slides.length ? '' : T.waiting;
+  get('transpose').hidden = !hasChords || !item || item.name !== 'songs';
+  get('key').textContent = (getStep() > 0 ? '+' : '') + getStep();
+  get('following').hidden = row + 1 >= slides.length;
+  get('next-item').hidden = !nextTitle || row + 1 < slides.length;
+  get('next-item').textContent = T.then.replace('{title}', nextTitle);
+  if (!slides.length) {
+    get('order').hidden = get('notes').hidden = get('progress').hidden = true;
+    get('slide').replaceChildren();
+    return;
+  }
+  fill(get('slide'), slides[row]);
+  get('progress').hidden = !slides[row].parts;
+  if (slides[row].parts) {
+    get('progress').style.setProperty('--done', slides[row].progress + '%');
+    get('progress').lastChild.textContent = `${slides[row].part}/${slides[row].parts}`;
+  }
+  const notes = [slides[row].slide_notes, item.notes].filter(Boolean).join('\n\n');
+  get('notes').hidden = !notes;
+  get('notes').textContent = notes;
+  // The pictures are large, and one is enough to know what comes
+  const count = slides[row + 1] && slides[row + 1].img ? 1 : slides.length;
+  get('following').replaceChildren(...slides.slice(row + 1, row + 1 + count).map(slide => {
+    const box = document.createElement('div');
+    fill(box, slide);
+    return box;
+  }));
+  showOrder();
+}
+async function load() {
+  if (isLoading) { isStale = true; return; }
+  isLoading = true;
+  try {
+    const ask = async path => {
+      const response = await fetch('/api/v2/' + path, {cache: 'no-store'});
+      if (!response.ok) { throw new Error(response.status); }
+      return response.json();
+    };
+    const oldId = item && item.id, oldRow = row, before = JSON.stringify([item, nextTitle, isLost]);
+    let data = await ask('controller/live-items');
+    const step = data.name === 'songs' && hasChords ? steps.get(data.id) || 0 : 0;
+    if (step) {
+      const id = data.id;
+      // A chord which OpenLP does not know is no reason to show nothing
+      data = await ask(`plugins/songs/transpose-live-item/${step}?response_format=service_item`).catch(() => data);
+      // Another song came in the meantime
+      if (data.id !== id) { isStale = true; }
+    }
+    item = data.slides ? data : null;
+    row = item ? Math.max(0, item.slides.findIndex(slide => slide.selected)) : 0;
+    try {
+      const items = await ask('service/items');
+      const place = items.findIndex(other => other.selected);
+      nextTitle = place >= 0 && items[place + 1] ? items[place + 1].title : '';
+    } catch (error) { nextTitle = ''; }
+    isLost = false;
+    if (before !== JSON.stringify([item, nextTitle, isLost]) || oldRow !== row) { show(); }
+    if (!item || oldId !== item.id || oldRow !== row) { get('scroller').scrollTop = 0; }
+  } catch (error) {
+    isLost = true;
+    get('note').textContent = T.lost;
+  }
+  isLoading = false;
+  if (isStale) { isStale = false; load(); }
+}
+function onState(state) {
+  live = state;
+  isTwelve = Boolean(state.twelve);
+  showClock();
+  if (item && item.id === state.item && item.slides[state.slide] && state.slide !== row) {
+    // At once, and what could have changed comes a moment later
+    item.slides.forEach((slide, index) => { slide.selected = index === state.slide; });
+    row = state.slide;
+    show();
+    get('scroller').scrollTop = 0;
+  }
+  load();
+}
+window.addEventListener('openlp-back', () => load());
+async function connect() {
+  const again = () => window.openlpConnection.wait(1500 + Math.random() * 1500).then(connect);
+  try {
+    const system = await (await fetch('/api/v2/core/system')).json();
+    const socket = new WebSocket(`ws://${location.hostname}:${system.websocket_port}`);
+    socket.onmessage = async event => {
+      const text = typeof event.data === 'string' ? event.data : await event.data.text();
+      onState(JSON.parse(text).results);
+    };
+    socket.onclose = again;
+  } catch (error) { again(); }
+}
+function showClock() {
+  get('clock').textContent = new Date().toLocaleTimeString(isTwelve ? 'en-US' : language,
+    {hour: isTwelve ? 'numeric' : '2-digit', minute: '2-digit', hour12: isTwelve});
+}
+function transpose(step) {
+  if (!item) { return; }
+  steps.set(item.id, step === 0 ? 0 : (getStep() + step) % 12);
+  get('key').textContent = (getStep() > 0 ? '+' : '') + getStep();
+  load();
+}
+function resize(step) {
+  size = Math.min(2.5, Math.max(.5, size + step));
+  memory.set('size', size);
+  document.documentElement.style.setProperty('--size', size);
+}
+get('down').onclick = () => transpose(-1);
+get('up').onclick = () => transpose(1);
+get('key').onclick = () => transpose(0);
+get('smaller').onclick = () => resize(-.1);
+get('bigger').onclick = () => resize(.1);
+get('full').hidden = !document.fullscreenEnabled;
+get('full').onclick = () => {
+  if (document.fullscreenElement) { document.exitFullscreen(); } else { document.documentElement.requestFullscreen().catch(() => {}); }
+};
+// On the screen of the stage there are only the words, until somebody touches it
+let idle = 0;
+function wake() {
+  clearTimeout(idle);
+  document.body.classList.remove('idle');
+  idle = setTimeout(() => document.body.classList.add('idle'), 6000);
+}
+for (const name of ['pointermove', 'pointerup', 'keydown', 'wheel']) { addEventListener(name, wake, {passive: true}); }
+wake();
+resize(0);
+showClock();
+setInterval(showClock, 1000);
+show();
+load();
+connect();
+// If the other connection does not work, this is enough
+setInterval(load, 5000);
+</script>
+</body>
+</html>

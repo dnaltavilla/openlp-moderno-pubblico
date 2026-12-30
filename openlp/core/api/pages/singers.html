@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" data-usual-look="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenLP</title>
+<style>
+:root { color-scheme: dark; --back: #101418; --text: #fff; --card: #1b2229; --button: #2a333c; --line: #52606d;
+  --soft: #b8c2cc; --current: #1f2c38; --accent: #8ec5ff; --on-accent: #10202f; --size: 1; }
+:root[data-look=light] { color-scheme: light; --back: #eceff6; --text: #1b1f27; --card: #fff; --button: #f4f6fa; --line: #aeb8c6;
+  --soft: #4f5967; --current: #dbe7fb; --accent: #2456a8; --on-accent: #fff; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--back); color: var(--text); display: flex; flex-direction: column; font: 16px/1.35 system-ui, sans-serif;
+  margin: 0; }
+header { background: var(--card); padding: .6rem 1rem; }
+h1 { font-size: 1.15rem; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+main { flex: 1; min-height: 0; overflow: auto; padding: 1rem; position: relative; }
+#song { margin: 0 auto; max-width: 50rem; padding-bottom: 40vh; }
+section { border-left: 5px solid transparent; border-radius: 6px; margin: 0 0 .8rem; padding: .4rem .8rem;
+  scroll-margin: 1rem; }
+section.goes-on { margin-bottom: 0; }
+section[aria-current] { background: var(--current); border-left-color: var(--accent); }
+h2 { color: var(--accent); font-size: .85rem; font-weight: 600; letter-spacing: .04em; margin: 0 0 .2rem; }
+section p { font-size: calc(1.35rem * var(--size)); margin: 0; }
+section p.translation { color: var(--soft); font-size: calc(1.05rem * var(--size)); }
+section p.translation:first-of-type { margin-top: .3rem; }
+#note { color: var(--soft); font-size: 1.1rem; text-align: center; }
+nav { align-items: center; background: var(--card); display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center;
+  padding: .6rem .6rem calc(.6rem + env(safe-area-inset-bottom)); }
+button { background: var(--button); border: 1px solid var(--line); border-radius: 10px; color: var(--text); cursor: pointer;
+  font: inherit; min-height: 44px; min-width: 44px; padding: .4rem .8rem; }
+button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+#app { align-items: center; background: #23513a; color: #fff; display: flex; flex-wrap: wrap; gap: .5rem; padding: .5rem 1rem; }
+#app span { flex: 1 1 14rem; }
+#app a, #app button { background: #fff; border: 0; border-radius: 10px; color: #12301f; font-weight: 600; min-height: 44px;
+  padding: .6rem 1rem; text-decoration: none; }
+#app button { background: transparent; box-shadow: inset 0 0 0 1px #fff; color: #fff; }
+[hidden] { display: none !important; }
+</style>
+<script src="/openlp-texts.js"></script>
+<script src="/openlp-connection.js"></script>
+</head>
+<body>
+<header><h1 id="title">OpenLP</h1></header>
+<aside id="app" hidden><span></span> <a href="/openlp-singers.apk"></a> <button></button></aside>
+<main id="scroller">
+  <div id="song"></div>
+  <p id="note" role="status"></p>
+</main>
+<nav>
+  <button id="follow"></button>
+  <button id="now" hidden></button>
+  <button id="translation" hidden></button>
+  <button id="smaller">A−</button>
+  <button id="bigger">A+</button>
+</nav>
+<script>
+'use strict';
+const TEXTS = {
+  en: {follow: 'Follow the slides', now: 'Go to the current verse', translation: 'Translation', smaller: 'Smaller',
+    bigger: 'Bigger', waiting: 'The words will appear here', lost: 'Connecting…', noWords: 'There are no words to show', app: 'With the app you can also open your own PDF of each song.',
+    update: 'There is a new version of this app.', how: 'Open this address in the browser:', updateNow: 'Update', copy: 'Copy the address',
+    copied: 'Copied. Paste it into the browser.',
+    install: 'Install the app', notNow: 'Not now',
+    v: 'Verse', c: 'Chorus', b: 'Bridge', p: 'Pre-Chorus', i: 'Intro', e: 'Ending', o: 'Other'},
+  it: {follow: 'Segui le slide', now: 'Vai alla strofa in diretta', translation: 'Traduzione',
+    smaller: 'Più piccolo', bigger: 'Più grande', waiting: 'Il testo apparirà qui', lost: 'Connessione in corso…',
+    noWords: 'Non c’è testo da mostrare', app: 'Con l’app si può aprire anche il proprio PDF di ogni brano.',
+    update: 'È disponibile una nuova versione dell’app.', how: 'Aprire questo indirizzo nel browser:', updateNow: 'Aggiorna', copy: 'Copia l’indirizzo',
+    copied: 'Copiato. Incollarlo nel browser.',
+    install: 'Installa l’app', notNow: 'Non ora',
+    v: 'Strofa', c: 'Coro', b: 'Ponte', p: 'Pre-Coro', i: 'Introduzione', e: 'Finale', o: 'Altro'}
+};
+const language = openlpTexts.find(TEXTS);
+const T = openlpTexts.get(TEXTS, language);
+const get = id => document.getElementById(id);
+// Some browsers do not allow a page to remember anything
+const memory = {
+  get(name) { try { return localStorage.getItem('openlp-singers-' + name); } catch (error) { return null; } },
+  set(name, value) { try { localStorage.setItem('openlp-singers-' + name, value); } catch (error) { /* forgotten */ } }
+};
+let follows = memory.get('follow') !== '0';
+let hasTranslation = memory.get('translation') !== '0';
+let size = Math.min(2.5, Math.max(.6, Number(memory.get('size')) || 1));
+let song = null, shown = '', row = -1, isLost = true, isLoading = false, isStale = false, live = {};
+
+document.documentElement.lang = language;
+for (const id of ['follow', 'now', 'translation']) { get(id).textContent = T[id]; }
+for (const id of ['smaller', 'bigger']) { get(id).setAttribute('aria-label', T[id]); }
+
+function getName(slide, index) {
+  // A verse which does not fit has more slides than one, and one title
+  const previous = song.slides[index - 1];
+  if (song.plugin !== 'songs' || !slide.tag || slide.part > 1 || (previous && previous.tag === slide.tag &&
+      previous.lines.join() !== slide.lines.join())) { return ''; }
+  return openlpTexts.getVerseName(T, slide.tag);
+}
+function showSettings() {
+  document.documentElement.style.setProperty('--size', size);
+  get('follow').setAttribute('aria-pressed', follows);
+  get('translation').setAttribute('aria-pressed', hasTranslation);
+  get('translation').hidden = !song || !song.slides.some(slide => slide.translation.length);
+  get('now').hidden = follows || !song || !song.slides.length;
+  document.querySelectorAll('.translation').forEach(line => { line.hidden = !hasTranslation; });
+}
+function showSong() {
+  const content = JSON.stringify([song.id, song.title, song.slides]);
+  if (content === shown) { return false; }
+  shown = content;
+  get('title').textContent = song.title || 'OpenLP';
+  get('song').replaceChildren(...song.slides.map((slide, index) => {
+    const section = document.createElement('section');
+    // The lines of a verse stay together, also when they are shown one after the other
+    if (slide.parts && slide.part < slide.parts) { section.className = 'goes-on'; }
+    const name = getName(slide, index);
+    if (name) {
+      const title = document.createElement('h2');
+      title.textContent = name;
+      section.append(title);
+    }
+    for (const [lines, kind] of [[slide.lines, ''], [slide.translation, 'translation']]) {
+      for (const line of lines) {
+        const paragraph = document.createElement('p');
+        paragraph.textContent = line;
+        paragraph.dir = 'auto';
+        paragraph.className = kind;
+        section.append(paragraph);
+      }
+    }
+    return section;
+  }));
+  showSettings();
+  return true;
+}
+function showRow(newRow, mustScroll) {
+  const sections = [...get('song').children];
+  const hasMoved = newRow !== row;
+  row = newRow;
+  sections.forEach((section, index) => {
+    if (index === row) { section.setAttribute('aria-current', 'true'); } else { section.removeAttribute('aria-current'); }
+  });
+  if (sections[row] && (mustScroll || (follows && hasMoved))) {
+    const scroller = get('scroller');
+    const space = Math.max(16, (scroller.clientHeight - sections[row].offsetHeight) / 3);
+    const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scroller.scrollTo({top: sections[row].offsetTop - space, behavior: isCalm ? 'auto' : 'smooth'});
+  }
+}
+function showNote() {
+  get('note').textContent = isLost ? T.lost : !song || !song.id ? T.waiting : song.slides.length ? '' : T.noWords;
+}
+async function load() {
+  if (isLoading) { isStale = true; return; }
+  isLoading = true;
+  try {
+    const response = await fetch('/api/v2/controller/live-text', {cache: 'no-store'});
+    if (!response.ok) { throw new Error(response.status); }
+    const isOther = !song;
+    const oldId = song && song.id;
+    song = await response.json();
+    isLost = false;
+    const hasChanged = showSong();
+    if (hasChanged && oldId !== song.id) {
+      // Another song always comes, also for whoever scrolls alone
+      get('scroller').scrollTop = 0;
+      row = -1;
+    }
+    showRow(song.selected, isOther && follows);
+    tellApp();
+  } catch (error) {
+    isLost = true;
+  }
+  showNote();
+  isLoading = false;
+  if (isStale) { isStale = false; load(); }
+}
+// The app for the singers opens their own sheet of the song. What is not a song has no name for it.
+function tellApp() {
+  const app = window.OpenLPSingers;
+  if (!app || !song) { return; }
+  const isSong = song.plugin === 'songs';
+  app.onSong(JSON.stringify({id: song.id, title: song.title, isSong,
+    names: isSong ? [song.title, ...(song.alternate_title || '').split('@')].filter(Boolean) : [], version: song.version || ''}));
+}
+let soon = 0;
+function onState(state) {
+  const hasOther = state.item !== live.item;
+  live = state;
+  if (song && !hasOther && song.id === state.item) { showRow(state.slide, false); }
+  clearTimeout(soon);
+  // The words could have been changed. There is no hurry, so not all the phones ask at the same moment.
+  soon = setTimeout(load, hasOther ? 0 : 200 + Math.random() * 800);
+}
+window.addEventListener('openlp-back', () => load());
+async function connect() {
+  const again = () => window.openlpConnection.wait(1500 + Math.random() * 2000).then(connect);
+  try {
+    const system = await (await fetch('/api/v2/core/system')).json();
+    const socket = new WebSocket(`ws://${location.hostname}:${system.websocket_port}`);
+    socket.onmessage = async event => {
+      const text = typeof event.data === 'string' ? event.data : await event.data.text();
+      onState(JSON.parse(text).results);
+    };
+    socket.onclose = again;
+  } catch (error) {
+    again();
+  }
+}
+get('follow').onclick = () => {
+  follows = !follows;
+  memory.set('follow', follows ? '1' : '0');
+  showSettings();
+  if (follows) { showRow(row, true); }
+};
+get('now').onclick = () => showRow(row, true);
+get('translation').onclick = () => {
+  hasTranslation = !hasTranslation;
+  memory.set('translation', hasTranslation ? '1' : '0');
+  showSettings();
+  if (follows) { showRow(row, true); }
+};
+const resize = step => {
+  size = Math.min(2.5, Math.max(.6, size + step));
+  memory.set('size', size);
+  showSettings();
+  if (follows) { showRow(row, true); }
+};
+get('smaller').onclick = () => resize(-.15);
+get('bigger').onclick = () => resize(.15);
+// The app is only for Android, and a copy of OpenLP can be without it
+// The same number as versionCode in android/singers/build.gradle
+const APP_VERSION = 5;
+async function invite() {
+  const app = window.OpenLPSingers, version = app && app.getVersion ? app.getVersion() : 1, later = app ? `no-app-${APP_VERSION}` : 'no-app';
+  if (app ? version >= APP_VERSION : !/Android/i.test(navigator.userAgent)) { return; }
+  if (memory.get(later)) { return; }
+  try {
+    if (!(await fetch('/openlp-singers.apk', {method: 'HEAD'})).ok) { return; }
+  } catch (error) { return; }
+  const bar = get('app');
+  const file = `${location.host}/openlp-singers.apk`, link = bar.querySelector('a');
+  // The first app does not open a link, so that its address has to be copied
+  bar.querySelector('span').textContent = !app ? T.app : version > 1 ? T.update : `${T.update} ${T.how} ${file}`;
+  link.textContent = !app ? T.install : version > 1 ? T.updateNow : T.copy;
+  if (app && version === 1) {
+    link.onclick = event => {
+      event.preventDefault();
+      const field = Object.assign(document.createElement('textarea'), {value: `http://${file}`, readOnly: true});
+      bar.append(field);
+      field.select();
+      // The newer way to copy only works with https
+      if (document.execCommand('copy')) { bar.querySelector('span').textContent = `${T.copied} ${file}`; }
+      field.remove();
+    };
+  } else if (window.OpenLPApp) {
+    // This page is open in the other app, which gives every other address to the browser. With a name it is another one.
+    link.href = `http://app@${file}`;
+  }
+  bar.querySelector('button').textContent = T.notNow;
+  bar.querySelector('button').onclick = () => { memory.set(later, '1'); bar.hidden = true; };
+  bar.hidden = false;
+}
+showSettings();
+showNote();
+invite();
+load();
+connect();
+// If the other connection does not work, this is enough
+setInterval(load, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,1007 @@
+# The dictionary which helps to translate Hebrew with our letters. It is made for songs: read by lib/hebrewwords.py.
+# Small words before another one (ve, ha, be, le, mi, she, ke) and the possessives (-i, -cha, -o, -enu) are added there.
+#
+# w | how it sounds, other ways | Hebrew | Italian | English        a word or an expression as it is
+# r | ...                                                           a preposition, which joins with the next article
+# p | sounds | Hebrew | Italian, gender or - | English              a name, or somebody of whom there is only one
+# a | masculine, feminine, plurals | Hebrew of them | Italian of them | English
+# n | word=Hebrew, +before a possessive=Hebrew, *plural=Hebrew, *+plural before a possessive=Hebrew | gender | Italian,
+#     its plural | English, its plural           (gender "mf" and "ff": family, "mio padre" without an article)
+# ---- Names
+p | adonai, hashem, yahweh, yahveh | יהוה | Signore, m | Lord
+p | elohim | אלהים | Dio, - | God
+p | el | אל | Dio, - | God
+p | elohei | אלהי | Dio, - | God of
+p | yeshua, yeshu | ישוע | Gesù, - | Jesus
+p | mashiach | משיח | Messia, m | Messiah
+p | yisrael, israel | ישראל | Israele, - | Israel
+p | yerushalayim, yerushalaim, jerusalem | ירושלים | Gerusalemme, - | Jerusalem
+p | tzion, zion | ציון | Sion, - | Zion
+p | david | דוד | Davide, - | David
+p | avraham | אברהם | Abramo, - | Abraham
+p | yitzchak | יצחק | Isacco, - | Isaac
+p | yaakov | יעקב | Giacobbe, - | Jacob
+p | moshe | משה | Mosè, - | Moses
+p | aharon | אהרן | Aronne, - | Aaron
+p | yehuda, yehudah | יהודה | Giuda, - | Judah
+p | yosef | יוסף | Giuseppe, - | Joseph
+p | miriam, miryam | מרים | Miriam, - | Miriam
+p | mitzrayim | מצרים | Egitto, m | Egypt
+p | sinai | סיני | Sinai, m | Sinai
+p | eliyahu | אליהו | Elia, - | Elijah
+p | shabbat | שבת | sabato, m | Sabbath
+p | shaddai, el shaddai | שדי | Onnipotente, m | Almighty
+p | tzvaot, tzevaot | צבאות | eserciti, mp | hosts
+p | elyon | עליון | Altissimo, m | Most High
+p | shechinah | שכינה | Presenza divina, f | divine Presence
+w | lashem, ladonai | ליהוה | al Signore | to the Lord
+w | bashem, badonai | ביהוה | nel Signore | in the Lord
+w | eloheinu, elohenu | אלהינו | il nostro Dio | our God
+w | elohai | אלהי | il mio Dio | my God
+w | elohecha | אלהיך | il tuo Dio | your God
+w | eloheichem | אלהיכם | il vostro Dio | your God
+w | elohav | אלהיו | il suo Dio | his God
+w | eli | אלי | mio Dio | my God
+w | adonai tzidkenu, adonai tzikenu | יהוה צדקנו | il Signore, nostra giustizia | the Lord our righteousness
+w | adonai nissi | יהוה נסי | il Signore, mia bandiera | the Lord my banner
+w | adonai yireh | יהוה יראה | il Signore provvederà | the Lord will provide
+w | adonai echad | יהוה אחד | il Signore è uno | the Lord is one
+w | adonai rofecha | יהוה רפאך | il Signore che ti guarisce | the Lord who heals you
+w | adonai roi | יהוה רעי | il Signore è il mio pastore | the Lord is my shepherd
+w | ruach hakodesh, ruach kodesh | רוח הקודש | lo Spirito Santo | the Holy Spirit
+w | ruach elohim | רוח אלהים | lo Spirito di Dio | the Spirit of God
+w | hakadosh baruch hu | הקדוש ברוך הוא | il Santo, benedetto egli sia | the Holy One, blessed be he
+w | kadosh kadosh kadosh | קדוש קדוש קדוש | santo, santo, santo | holy, holy, holy
+w | hallelu yah, halleluyah | הללויה | alleluia | hallelujah
+w | yah | יה | il Signore | the Lord
+w | amen | אמן | amen | amen
+w | maran ata, maranatha | מרן אתא | vieni, Signore | come, Lord
+w | hoshia na, hoshana | הושיעה נא | salvaci, ti preghiamo | save us, we pray
+w | bli mah, beli mah | בלי מה | senza nulla | without anything
+# ---- Persons and small words
+w | ani, anochi | אני | io | I
+w | ata, atah | אתה | tu | you
+w | at | את | tu | you
+w | hu | הוא | egli | he
+w | hi | היא | ella | she
+w | anachnu, anu | אנחנו | noi | we
+w | atem | אתם | voi | you
+w | hem, hemah | הם | essi | they
+w | zeh, ze | זה | questo | this
+w | zot | זאת | questa | this
+w | eleh, eile | אלה | questi | these
+w | mi | מי | chi | who
+w | mah, ma | מה | che cosa | what
+w | mi kamocha | מי כמוך | chi è come te | who is like you
+w | mi kamocha baelim | מי כמכה באלים | chi è come te fra gli dèi | who is like you among the gods
+w | lamah, lama | למה | perché | why
+w | eich, eichah | איך | come | how
+w | eifo, ayeh | איפה | dove | where
+w | matai | מתי | quando | when
+w | ad matai | עד מתי | fino a quando | how long
+w | lo | לא | non | not
+w | ken | כן | sì | yes
+w | ki | כי | perché | for
+w | asher | אשר | che | who
+w | im | אם | se | if
+w | gam | גם | anche | also
+w | od | עוד | ancora | still
+w | lo od | לא עוד | non più | no more
+w | rak | רק | solo | only
+w | po, kan | כאן | qui | here
+w | sham | שם | là | there
+w | hineh, hine | הנה | ecco | behold
+w | hineni | הנני | eccomi | here I am
+w | hinei mah tov | הנה מה טוב | ecco, quanto è buono | behold, how good
+w | yesh | יש | c'è | there is
+w | yesh li | יש לי | ho | I have
+w | yesh lanu | יש לנו | abbiamo | we have
+w | ein, eyn | אין | non c'è | there is no
+w | ein od | אין עוד | non c'è nessun altro | there is no other
+w | ein od milvado | אין עוד מלבדו | non c'è altri all'infuori di lui | there is none besides him
+w | ein kamocha | אין כמוך | nessuno è come te | there is none like you
+w | ein keloheinu | אין כאלהינו | nessuno è come il nostro Dio | there is none like our God
+w | ein sof | אין סוף | senza fine | without end
+w | ulay | אולי | forse | perhaps
+w | meod, me'od | מאד | molto | very
+w | yachad, beyachad | יחד | insieme | together
+w | gam yachad | גם יחד | insieme | together
+w | tamid | תמיד | sempre | always
+w | hayom | היום | oggi | today
+w | machar | מחר | domani | tomorrow
+w | achshav, atah kan | עכשיו | ora | now
+w | leolam, l'olam | לעולם | per sempre | forever
+w | leolam vaed, l'olam va'ed | לעולם ועד | per sempre, in eterno | forever and ever
+w | leolmei ad | לעולמי עד | per tutta l'eternità | for all eternity
+w | ad olam | עד עולם | in eterno | forever
+w | meolam | מעולם | da sempre | from everlasting
+w | meolam ve ad olam, min haolam vead haolam | מעולם ועד עולם | di eternità in eternità | from everlasting to everlasting
+w | selah | סלה | Sela | Selah
+w | ledor vador, l'dor vador | לדור ודור | di generazione in generazione | from generation to generation
+w | mikol dor vador | מכל דור ודור | da ogni generazione | from every generation
+w | lanetzach | לנצח | per sempre | forever
+w | bimheirah, bimherah | במהרה | presto | soon
+w | beyameinu | בימינו | ai nostri giorni | in our days
+w | bimheirah beyameinu | במהרה בימינו | presto, ai nostri giorni | soon, in our days
+w | veimru | ואמרו | e dite | and say
+w | imru | אמרו | dite | say
+w | na | נא | |
+w | keseh, kaseh | כשה | come un agnello | like a lamb
+w | vaaleh | ועלה | e salì | and he went up
+w | ana, anna | אנא | ti prego | please
+w | lechaim, l'chaim | לחיים | alla vita | to life
+w | todah, toda | תודה | grazie | thank you
+w | todah lecha | תודה לך | grazie a te | thank you
+w | todah raba | תודה רבה | grazie infinite | thank you very much
+w | bevakashah | בבקשה | per favore | please
+w | shabbat shalom | שבת שלום | sabato di pace | a peaceful Sabbath
+w | chag sameach | חג שמח | buona festa | happy feast
+w | mazal tov | מזל טוב | auguri | congratulations
+w | hava nagila | הבה נגילה | orsù, esultiamo | come, let us be glad
+w | hava neranena | הבה נרננה | orsù, cantiamo di gioia | come, let us sing for joy
+w | havenu shalom aleichem | הבאנו שלום עליכם | vi abbiamo portato la pace | we have brought you peace
+w | shalom aleichem | שלום עליכם | la pace sia con voi | peace be with you
+w | baruch haba | ברוך הבא | benedetto colui che viene | blessed is he who comes
+w | baruch haba beshem adonai | ברוך הבא בשם יהוה | benedetto colui che viene nel nome del Signore | blessed is he who comes in the name of the Lord
+w | bruchim habaim | ברוכים הבאים | benvenuti | welcome
+w | am yisrael chai | עם ישראל חי | il popolo d'Israele vive | the people of Israel live
+w | bechol levavcha | בכל לבבך | con tutto il tuo cuore | with all your heart
+w | bechol nafshecha | בכל נפשך | con tutta la tua anima | with all your soul
+w | bechol libi | בכל לבי | con tutto il mio cuore | with all my heart
+w | bechol meodecha | בכל מאדך | con tutte le tue forze | with all your might
+w | leshanah habaah birushalayim, lashanah habaah birushalayim | לשנה הבאה בירושלים | l'anno prossimo a Gerusalemme | next year in Jerusalem
+w | leshanah habaah birushalayim habnuyah | לשנה הבאה בירושלים הבנויה | l'anno prossimo a Gerusalemme ricostruita | next year in rebuilt Jerusalem
+w | habnuyah, habenuyah | הבנויה | ricostruita | rebuilt
+w | yehi ratzon | יהי רצון | sia la volontà | may it be the will
+w | yehi shem adonai mevorach | יהי שם יהוה מברך | sia benedetto il nome del Signore | blessed be the name of the Lord
+w | bishvil | בשביל | per | for
+w | biglal | בגלל | a causa di | because of
+w | bizchut | בזכות | grazie a | thanks to
+w | keilu | כאילו | come se | as if
+w | kmo, kemo | כמו | come | like
+w | kshe, kaasher | כאשר | quando | when
+w | ksheata | כשאתה | quando tu | when you
+w | kach, kacha | כך | così | so
+w | aval | אבל | ma | but
+w | gam ki | גם כי | anche se | even though
+w | et | את | |
+w | oti | אותי | me | me
+w | otcha, otach | אותך | te | you
+w | oto | אותו | lui | him
+w | otah | אותה | lei | her
+w | otanu | אותנו | noi | us
+w | etchem | אתכם | voi | you
+w | otam | אותם | loro | them
+w | li | לי | a me | to me
+w | lecha, lach | לך | a te | to you
+w | lanu | לנו | a noi | to us
+w | lachem | לכם | a voi | to you
+w | lahem | להם | a loro | to them
+w | bi | בי | in me | in me
+w | becha, bach | בך | in te | in you
+w | banu | בנו | in noi | in us
+w | bahem | בהם | in loro | in them
+w | imi | עמי | con me | with me
+w | iti | איתי | con me | with me
+w | imcha, itcha, imach, itach | עמך | con te | with you
+w | imo, ito | עמו | con lui | with him
+w | imanu, itanu | עמנו | con noi | with us
+w | imanu el, immanuel | עמנואל | Dio con noi | God with us
+w | alai | עלי | su di me | upon me
+w | alecha, alayich, alecho | עליך | su di te | upon you
+w | alav | עליו | su di lui | upon him
+w | aleinu, alenu | עלינו | su di noi | upon us
+w | aleichem | עליכם | su di voi | upon you
+w | aleihem | עליהם | su di loro | upon them
+w | elai | אלי | a me | to me
+w | elecha | אליך | a te | to you
+w | elav | אליו | a lui | to him
+w | eleinu | אלינו | a noi | to us
+w | mimeni | ממני | da me | from me
+w | mimcha | ממך | da te | from you
+w | mimenu | ממנו | da lui | from him
+w | lefanai | לפני | davanti a me | before me
+w | lefanecha | לפניך | davanti a te | before you
+w | lefanav | לפניו | davanti a lui | before him
+w | lefaneinu | לפנינו | davanti a noi | before us
+w | lefaneihem | לפניהם | davanti a loro | before them
+w | sheli | שלי | mio | my
+w | shelcha, shelach | שלך | tuo | your
+w | shelo | שלו | suo | his
+w | shelanu | שלנו | nostro | our
+w | shelachem | שלכם | vostro | your
+w | biladecha, biladeicha | בלעדיך | senza di te | without you
+w | bishvili | בשבילי | per me | for me
+w | bishvilcha | בשבילך | per te | for you
+w | baavuri, avuri | עבורי | per me | for me
+w | avurenu | עבורנו | per noi | for us
+w | kamocha | כמוך | come te | like you
+w | levadcha | לבדך | tu solo | you alone
+w | levado | לבדו | lui solo | he alone
+w | milvadcha | מלבדך | all'infuori di te | besides you
+r | shel | של | di | of
+r | el | אל | a | to
+r | al | על | su | on
+r | im | עם | con | with
+r | min | מן | da | from
+r | ad | עד | fino a | until
+r | bein | בין | tra | between
+r | tachat | תחת | sotto | under
+r | lifnei, lifney | לפני | davanti a | before
+r | acharei | אחרי | dopo di | after
+r | betoch, betokh | בתוך | in mezzo a | within
+r | lemaan | למען | per amore di | for the sake of
+r | mitoch | מתוך | da | from within
+r | leyad | ליד | accanto a | beside
+r | lichvod | לכבוד | in onore di | in honour of
+r | meever | מעבר | al di là di | beyond
+w | mul | מול | di fronte a | facing
+w | kol | כל | ogni | all
+w | hakol | הכל | tutto | everything
+w | kulanu | כולנו | tutti noi | all of us
+w | kulam | כולם | tutti | everyone
+# ---- Adjectives
+a | kadosh, kdoshah, kdoshim, kdoshot | קדוש, קדושה, קדושים, קדושות | santo, santa, santi, sante | holy
+a | gadol, gdolah, gdolim, gdolot | גדול, גדולה, גדולים, גדולות | grande, grande, grandi, grandi | great
+a | tov, tovah, tovim, tovot | טוב, טובה, טובים, טובות | buono, buona, buoni, buone | good
+a | baruch, bruchah, bruchim, bruchot | ברוך, ברוכה, ברוכים, ברוכות | benedetto, benedetta, benedetti, benedette | blessed
+a | mevorach, mevorechet, mevorachim, mevorachot | מבורך, מבורכת, מבורכים, מבורכות | benedetto, benedetta, benedetti, benedette | blessed
+a | chai, chayah, chayim, chayot | חי, חיה, חיים, חיות | vivente, vivente, viventi, viventi | living
+a | chazak, chazakah, chazakim, chazakot | חזק, חזקה, חזקים, חזקות | forte, forte, forti, forti | strong
+a | gibor, giborah, giborim, giborot | גיבור, גיבורה, גיבורים, גיבורות | potente, potente, potenti, potenti | mighty
+a | rachum, rachumah, rachumim, rachumot | רחום, רחומה, רחומים, רחומות | misericordioso, misericordiosa, misericordiosi, misericordiose | merciful
+a | chanun, chanunah, chanunim, chanunot | חנון, חנונה, חנונים, חנונות | clemente, clemente, clementi, clementi | gracious
+a | neeman, neemanah, neemanim, neemanot | נאמן, נאמנה, נאמנים, נאמנות | fedele, fedele, fedeli, fedeli | faithful
+a | tzadik, tzadikah, tzadikim, tzadikot | צדיק, צדיקה, צדיקים, צדיקות | giusto, giusta, giusti, giuste | righteous
+a | yafeh, yafah, yafim, yafot | יפה, יפה, יפים, יפות | bello, bella, belli, belle | beautiful
+a | naim, neimah, neimim, neimot | נעים, נעימה, נעימים, נעימות | piacevole, piacevole, piacevoli, piacevoli | pleasant
+a | nora, noraah, noraim, noraot | נורא, נוראה, נוראים, נוראות | tremendo, tremenda, tremendi, tremende | awesome
+a | nifla, niflaah, niflaim, niflaot | נפלא, נפלאה, נפלאים, נפלאות | meraviglioso, meravigliosa, meravigliosi, meravigliose | wonderful
+a | ram, ramah, ramim, ramot | רם, רמה, רמים, רמות | alto, alta, alti, alte | high
+a | nisa, nisaah, nisaim, nisaot | נישא, נישאה, נישאים, נישאות | elevato, elevata, elevati, elevate | exalted
+a | chadash, chadashah, chadashim, chadashot | חדש, חדשה, חדשים, חדשות | nuovo, nuova, nuovi, nuove | new
+a | tahor, tehorah, tehorim, tehorot | טהור, טהורה, טהורים, טהורות | puro, pura, puri, pure | pure
+a | echad, achat, achadim, achadot | אחד, אחת, אחדים, אחדות | uno, una, alcuni, alcune | one
+a | rishon, rishonah, rishonim, rishonot | ראשון, ראשונה, ראשונים, ראשונות | primo, prima, primi, prime | first
+a | acharon, acharonah, acharonim, acharonot | אחרון, אחרונה, אחרונים, אחרונות | ultimo, ultima, ultimi, ultime | last
+a | rav, rabah, rabim, rabot | רב, רבה, רבים, רבות | grande, grande, molti, molte | great
+a | matok, metukah, metukim, metukot | מתוק, מתוקה, מתוקים, מתוקות | dolce, dolce, dolci, dolci | sweet
+a | sameach, smechah, smechim, smechot | שמח, שמחה, שמחים, שמחות | gioioso, gioiosa, gioiosi, gioiose | joyful
+a | chofshi, chofshiyah, chofshiyim, chofshiyot | חופשי, חופשיה, חופשיים, חופשיות | libero, libera, liberi, libere | free
+a | nitzchi, nitzchit, nitzchiyim, nitzchiyot | נצחי, נצחית, נצחיים, נצחיות | eterno, eterna, eterni, eterne | eternal
+a | shalem, shlemah, shlemim, shlemot | שלם, שלמה, שלמים, שלמות | completo, completa, completi, complete | whole
+a | rachok, rechokah, rechokim, rechokot | רחוק, רחוקה, רחוקים, רחוקות | lontano, lontana, lontani, lontane | far
+a | karov, krovah, krovim, krovot | קרוב, קרובה, קרובים, קרובות | vicino, vicina, vicini, vicine | near
+a | katan, ktanah, ktanim, ktanot | קטן, קטנה, קטנים, קטנות | piccolo, piccola, piccoli, piccole | small
+a | ahuv, ahuvah, ahuvim, ahuvot | אהוב, אהובה, אהובים, אהובות | amato, amata, amati, amate | beloved
+a | adir, adirah, adirim, adirot | אדיר, אדירה, אדירים, אדירות | maestoso, maestosa, maestosi, maestose | majestic
+a | nichbad, nichbadah, nichbadim, nichbadot | נכבד, נכבדה, נכבדים, נכבדות | glorioso, gloriosa, gloriosi, gloriose | glorious
+# ---- Nouns
+n | melech=מלך, +malk=מלכ, *melachim=מלכים, *+malch=מלכ | m | re, re | king, kings
+n | malkah=מלכה, +malkat=מלכת, *melachot=מלכות | f | regina, regine | queen, queens
+n | malchut=מלכות, +malchut=מלכות, *malchuyot=מלכויות | m | regno, regni | kingdom, kingdoms
+n | mamlachah=ממלכה, +mamlacht=ממלכת, *mamlachot=ממלכות | m | regno, regni | kingdom, kingdoms
+n | shem=שם, +shm=שמ, +shim=שמ, *shemot=שמות | m | nome, nomi | name, names
+n | lev=לב, +lib=לב, *levavot=לבבות | m | cuore, cuori | heart, hearts
+n | levav=לבב, +levav=לבב | m | cuore, cuori | heart, hearts
+n | nefesh=נפש, +nafsh=נפש, *nefashot=נפשות | f | anima, anime | soul, souls
+n | neshamah=נשמה, +nishmat=נשמת, *neshamot=נשמות | f | anima, anime | soul, souls
+n | ruach=רוח, +ruch=רוח, *ruchot=רוחות | m | spirito, spiriti | spirit, spirits
+n | av=אב, +avi=אבי, *avot=אבות, *+avot=אבות | mf | padre, padri | father, fathers
+n | abba=אבא | mf | padre, padri | Father, fathers
+n | em=אם, +im=אמ, *imahot=אמהות | ff | madre, madri | mother, mothers
+n | ben=בן, +bn=בנ, *banim=בנים, *+ban=בנ, *+bn=בנ | mf | figlio, figli | son, sons
+n | bat=בת, +bit=בת, *banot=בנות | ff | figlia, figlie | daughter, daughters
+n | ach=אח, +achi=אחי, *achim=אחים, *+ach=אח | mf | fratello, fratelli | brother, brothers
+n | achot=אחות, +achot=אחות, *achayot=אחיות | ff | sorella, sorelle | sister, sisters
+n | yeled=ילד, +yald=ילד, *yeladim=ילדים, *+yelad=ילד | m | bambino, bambini | child, children
+n | ish=איש, *anashim=אנשים, *+ansh=אנש | m | uomo, uomini | man, men
+n | adam=אדם | m | uomo, uomini | man, men
+n | ishah=אשה, *nashim=נשים | f | donna, donne | woman, women
+n | am=עם, +am=עמ, *amim=עמים | m | popolo, popoli | people, peoples
+n | goy=גוי, *goyim=גויים, *+goy=גוי | f | nazione, nazioni | nation, nations
+n | leom=לאום, *leumim=לאומים | f | nazione, nazioni | nation, nations
+n | bayit=בית, +beit=בית, *batim=בתים | f | casa, case | house, houses
+n | heichal=היכל, +heichal=היכל, *heichalot=היכלות | m | tempio, templi | temple, temples
+n | mikdash=מקדש, +mikdash=מקדש | m | santuario, santuari | sanctuary, sanctuaries
+n | mishkan=משכן, +mishkan=משכנ, *mishkanot=משכנות, *+mishkenot=משכנות | f | dimora, dimore | dwelling, dwellings
+n | mizbeach=מזבח, +mizbech=מזבח, *mizbechot=מזבחות | m | altare, altari | altar, altars
+n | kise=כסא, +kis=כסא | m | trono, troni | throne, thrones
+n | kes=כס | m | trono, troni | throne, thrones
+n | kodesh=קודש, +kodsh=קדש, *kodashim=קדשים | f | santità, santità | holiness, holiness
+n | kedushah=קדושה, +kedushat=קדושת | f | santità, santità | holiness, holiness
+n | kavod=כבוד, +kvod=כבוד | f | gloria, glorie | glory, glories
+n | tiferet=תפארת, +tifart=תפארת | m | splendore, splendori | splendour, splendours
+n | hod=הוד, +hod=הוד | f | maestà, maestà | majesty, majesties
+n | hadar=הדר, +hadar=הדר | m | splendore, splendori | splendour, splendours
+n | oz=עוז, +uz=עוז | f | forza, forze | strength, strengths
+n | koach=כוח, +koch=כוח, *kochot=כוחות | f | forza, forze | strength, strengths
+n | gvurah=גבורה, +gvurat=גבורת, *gvurot=גבורות, *+gvurot=גבורות | f | potenza, potenze | might, mighty deeds
+n | yeshuah=ישועה, +yeshuat=ישועת, *yeshuot=ישועות | f | salvezza, salvezze | salvation, salvations
+n | yesha=ישע, +yish=ישע | f | salvezza, salvezze | salvation, salvations
+n | teshuah=תשועה, +teshuat=תשועת | f | salvezza, salvezze | salvation, salvations
+n | geulah=גאולה, +geulat=גאולת | f | redenzione, redenzioni | redemption, redemptions
+n | goel=גואל, +goal=גואל | m | redentore, redentori | redeemer, redeemers
+n | moshia=מושיע, +moshi=מושיע | m | salvatore, salvatori | saviour, saviours
+n | adon=אדון, +adon=אדונ, *adonim=אדונים | m | signore, signori | lord, lords
+n | boreh=בורא, +bor=בורא | m | creatore, creatori | creator, creators
+n | yotzer=יוצר, +yotzr=יוצר | m | creatore, creatori | maker, makers
+n | tzur=צור, +tzur=צור | f | roccia, rocce | rock, rocks
+n | sela=סלע, +sal=סלע | f | rupe, rupi | rock, rocks
+n | magen=מגן, +magin=מגנ | m | scudo, scudi | shield, shields
+n | migdal=מגדל, +migdal=מגדל | f | torre, torri | tower, towers
+n | machseh=מחסה, +machs=מחס | m | rifugio, rifugi | refuge, refuges
+n | misgav=משגב, +misgab=משגב | f | fortezza, fortezze | stronghold, strongholds
+n | ezer=עזר, +ezr=עזר | m | aiuto, aiuti | help, helps
+n | ezrah=עזרה, +ezrat=עזרת | m | aiuto, aiuti | help, helps
+n | roeh=רועה, +ro=רוע, *roim=רועים | m | pastore, pastori | shepherd, shepherds
+n | seh=שה | m | agnello, agnelli | lamb, lambs
+n | tzon=צאן, +tzon=צאנ | m | gregge, greggi | flock, flocks
+n | aryeh=אריה | m | leone, leoni | lion, lions
+n | derech=דרך, +dark=דרכ, *drachim=דרכים, *+drach=דרכ | f | via, vie | way, ways
+n | emet=אמת, +amit=אמת | f | verità, verità | truth, truths
+n | emunah=אמונה, +emunat=אמונת | f | fedeltà, fedeltà | faithfulness, faithfulness
+n | chayim=חיים, *+chay=חי | f | vita, vite | life, lives
+n | or=אור, +or=אור, *orot=אורות | f | luce, luci | light, lights
+n | ner=נר, +ner=נר, *nerot=נרות | f | lampada, lampade | lamp, lamps
+n | choshech=חושך | f | tenebra, tenebre | darkness, darkness
+n | esh=אש, +esh=אש | m | fuoco, fuochi | fire, fires
+n | mayim=מים, *+meim=מימ | f | acqua, acque | water, waters
+n | yam=ים | m | mare, mari | sea, seas
+n | nahar=נהר, *neharot=נהרות | m | fiume, fiumi | river, rivers
+n | nachal=נחל, *nechalim=נחלים | m | torrente, torrenti | stream, streams
+n | geshem=גשם, *gshamim=גשמים | f | pioggia, piogge | rain, rains
+n | har=הר, *harim=הרים, *+har=הר | m | monte, monti | mountain, mountains
+n | givah=גבעה, *gvaot=גבעות | f | collina, colline | hill, hills
+n | midbar=מדבר | m | deserto, deserti | desert, deserts
+n | eretz=ארץ, aretz=ארץ, +artz=ארצ, *aratzot=ארצות | f | terra, terre | earth, lands
+n | adamah=אדמה, +admat=אדמת | f | terra, terre | ground, grounds
+n | shamayim=שמים, *+shm=שמ | m | cielo, cieli | heaven, heavens
+n | marom=מרום, *meromim=מרומים, *+merom=מרומ | m | alto, cieli altissimi | height, heights
+n | shemesh=שמש | m | sole, soli | sun, suns
+n | yareach=ירח | f | luna, lune | moon, moons
+n | kochav=כוכב, *kochavim=כוכבים | f | stella, stelle | star, stars
+n | olam=עולם, +olam=עולמ, *olamim=עולמים | m | mondo, mondi | world, worlds
+n | tevel=תבל | m | mondo, mondi | world, worlds
+n | yom=יום, +yom=יומ, *yamim=ימים, *+yam=ימ | m | giorno, giorni | day, days
+n | laylah=לילה, *leilot=לילות | f | notte, notti | night, nights
+n | boker=בוקר | f | mattina, mattine | morning, mornings
+n | erev=ערב | f | sera, sere | evening, evenings
+n | shachar=שחר | f | alba, albe | dawn, dawns
+n | et=עת, *itim=עתים | m | tempo, tempi | time, times
+n | zman=זמן, *zmanim=זמנים | m | tempo, tempi | time, times
+n | shanah=שנה, +shnat=שנת, *shanim=שנים, *+shnot=שנות | m | anno, anni | year, years
+n | dor=דור, +dor=דור, *dorot=דורות | f | generazione, generazioni | generation, generations
+n | chag=חג, *chagim=חגים | f | festa, feste | feast, feasts
+n | yad=יד, +yad=יד, *yadayim=ידים, *+yad=יד | f | mano, mani | hand, hands
+n | kaf=כף, +kap=כפ, *kapayim=כפיים, *+kap=כפ | f | mano, mani | hand, hands
+n | yamin=ימין, +yemin=ימינ | f | destra, destre | right hand, right hands
+n | zroa=זרוע, +zro=זרוע, *zroot=זרועות | m | braccio, braccia | arm, arms
+n | ayin=עין, +ein=עינ, *einayim=עיניים, *+ein=עינ | m | occhio, occhi | eye, eyes
+n | ozen=אוזן, +ozn=אוזנ, *oznayim=אוזניים, *+ozn=אוזנ | m | orecchio, orecchi | ear, ears
+n | peh=פה, +pi=פי | f | bocca, bocche | mouth, mouths
+n | safah=שפה, +sfat=שפת, *sfatayim=שפתיים, *+sfat=שפת | m | labbro, labbra | lip, lips
+n | lashon=לשון, +leshon=לשונ, *leshonot=לשונות | f | lingua, lingue | tongue, tongues
+n | panim=פנים, *+pan=פנ | m | volto, volti | face, faces
+n | rosh=ראש, +rosh=ראש, *rashim=ראשים | m | capo, capi | head, heads
+n | regel=רגל, +ragl=רגל, *raglayim=רגליים, *+ragl=רגל | m | piede, piedi | foot, feet
+n | berech=ברך, *birkayim=ברכיים, *+birk=ברכ | m | ginocchio, ginocchia | knee, knees
+n | dam=דם, +dam=דמ | m | sangue, sangue | blood, blood
+n | basar=בשר, +bsar=בשר | f | carne, carni | flesh, flesh
+n | kol=קול, +kol=קול, *kolot=קולות | f | voce, voci | voice, voices
+n | davar=דבר, +dvar=דבר, *dvarim=דברים, *+dvar=דבר | f | parola, parole | word, words
+n | milah=מילה, *milim=מילים | f | parola, parole | word, words
+n | torah=תורה, +torat=תורת | f | Torà, Torà | Torah, Torahs
+n | mitzvah=מצוה, *mitzvot=מצוות, *+mitzvot=מצוות | m | comandamento, comandamenti | commandment, commandments
+n | brit=ברית, +brit=ברית | m | patto, patti | covenant, covenants
+n | shalom=שלום, +shlom=שלומ | f | pace, paci | peace, peace
+n | chesed=חסד, +chasd=חסד, *chasadim=חסדים, *+chasad=חסד, *+chasd=חסד | f | bontà, grazie | lovingkindness, mercies
+n | chen=חן, +chin=חנ | f | grazia, grazie | grace, graces
+n | rachamim=רחמים, *+racham=רחמ | f | misericordia, misericordie | mercy, mercies
+n | ahavah=אהבה, +ahavat=אהבת | m | amore, amori | love, loves
+n | simchah=שמחה, +simchat=שמחת | f | gioia, gioie | joy, joys
+n | sason=ששון, +seson=ששונ | f | esultanza, esultanze | gladness, gladness
+n | rinah=רינה, +rinat=רינת | m | canto di gioia, canti di gioia | joyful song, joyful songs
+n | shir=שיר, +shir=שיר, *shirim=שירים, *+shir=שיר | m | canto, canti | song, songs
+n | shirah=שירה, +shirat=שירת | m | canto, canti | song, songs
+n | neimah=נעימה, *neimot=נעימות | f | melodia, melodie | melody, melodies
+n | zemer=זמר, *zmirot=זמירות | f | melodia, melodie | melody, melodies
+n | mizmor=מזמור, *mizmorim=מזמורים | m | salmo, salmi | psalm, psalms
+n | tehilah=תהילה, +tehilat=תהילת, *tehilot=תהילות | f | lode, lodi | praise, praises
+n | todot=תודות | m | ringraziamento, ringraziamenti | thanksgiving, thanksgivings
+n | brachah=ברכה, +birkat=ברכת, *brachot=ברכות | f | benedizione, benedizioni | blessing, blessings
+n | tefilah=תפילה, +tefilat=תפילת, *tefilot=תפילות | f | preghiera, preghiere | prayer, prayers
+n | tikvah=תקוה, +tikvat=תקות | f | speranza, speranze | hope, hopes
+n | bitachon=ביטחון | f | fiducia, fiducie | trust, trusts
+n | tzedakah=צדקה, +tzidkat=צדקת | f | giustizia, giustizie | righteousness, righteousness
+n | tzedek=צדק, +tzidk=צדק | f | giustizia, giustizie | righteousness, righteousness
+n | mishpat=משפט, *mishpatim=משפטים, *+mishpat=משפט | m | giudizio, giudizi | judgement, judgements
+n | chochmah=חכמה, +chochmat=חכמת | f | sapienza, sapienze | wisdom, wisdom
+n | binah=בינה | f | intelligenza, intelligenze | understanding, understanding
+n | nes=נס, *nisim=ניסים, *+nis=ניס | m | miracolo, miracoli | miracle, miracles
+n | peleh=פלא, *pelaot=פלאות | f | meraviglia, meraviglie | wonder, wonders
+n | niflaot=נפלאות, *niflaot=נפלאות, *+niflaot=נפלאות | f | meraviglia, meraviglie | wonder, wonders
+n | maaseh=מעשה, +maas=מעש, *maasim=מעשים, *+maas=מעש | f | opera, opere | work, works
+n | ratzon=רצון, +retzon=רצונ | f | volontà, volontà | will, wills
+n | chet=חטא, *chataim=חטאים, *+chata=חטא | m | peccato, peccati | sin, sins
+n | avon=עוון, *avonot=עוונות, *+avonot=עוונות | f | colpa, colpe | guilt, sins
+n | pesha=פשע, *pshaim=פשעים, *+psha=פשע | f | trasgressione, trasgressioni | transgression, transgressions
+n | mavet=מוות, +mot=מות | f | morte, morti | death, deaths
+n | keev=כאב, *keevim=כאבים, *+keev=כאב | m | dolore, dolori | pain, pains
+n | tzarah=צרה, *tzarot=צרות | f | angoscia, angosce | trouble, troubles
+n | tzaakah=צעקה, *tzeakot=צעקות | m | grido, grida | cry, cries
+n | zeakah=זעקה | m | grido, grida | cry, cries
+n | dimah=דמעה, *dmaot=דמעות, *+dimot=דמעות | f | lacrima, lacrime | tear, tears
+n | milchamah=מלחמה, *milchamot=מלחמות | f | guerra, guerre | war, wars
+n | cherev=חרב, *charavot=חרבות | f | spada, spade | sword, swords
+n | oyev=אויב, *oyvim=אויבים, *+oyv=אויב | m | nemico, nemici | enemy, enemies
+n | sus=סוס, *susim=סוסים | m | cavallo, cavalli | horse, horses
+n | shofar=שופר, *shofarot=שופרות | m | corno, corni | shofar, shofars
+n | kinor=כינור | f | cetra, cetre | harp, harps
+n | tof=תוף, *tupim=תופים | m | tamburo, tamburi | drum, drums
+n | machol=מחול, *mecholot=מחולות | f | danza, danze | dance, dances
+n | nevel=נבל | f | arpa, arpe | lyre, lyres
+n | lechem=לחם, +lachm=לחמ | m | pane, pani | bread, breads
+n | yayin=יין | m | vino, vini | wine, wines
+n | gefen=גפן | f | vite, viti | vine, vines
+n | kos=כוס, +kos=כוס | m | calice, calici | cup, cups
+n | shemen=שמן | m | olio, oli | oil, oils
+n | pri=פרי, +pri=פרי, *perot=פירות | m | frutto, frutti | fruit, fruits
+n | etz=עץ, *etzim=עצים | m | albero, alberi | tree, trees
+n | perach=פרח, *prachim=פרחים | m | fiore, fiori | flower, flowers
+n | shoshanah=שושנה, *shoshanim=שושנים | f | rosa, rose | rose, roses
+n | zahav=זהב | m | oro, ori | gold, gold
+n | eved=עבד, +avd=עבד, *avadim=עבדים, *+avad=עבד | m | servo, servi | servant, servants
+n | kohen=כהן, *kohanim=כהנים, *+kohan=כהנ | m | sacerdote, sacerdoti | priest, priests
+n | navi=נביא, *neviim=נביאים | m | profeta, profeti | prophet, prophets
+n | malach=מלאך, *malachim=מלאכים, *+malach=מלאכ | m | angelo, angeli | angel, angels
+n | chaver=חבר, *chaverim=חברים, *+chaver=חבר | m | amico, amici | friend, friends
+n | dod=דוד, +dod=דוד | m | amato, amati | beloved, beloved
+n | chatan=חתן | m | sposo, sposi | bridegroom, bridegrooms
+n | kallah=כלה, +kalat=כלת | f | sposa, spose | bride, brides
+n | zera=זרע, +zar=זרע | f | discendenza, discendenze | offspring, offspring
+n | nachalah=נחלה, +nachalat=נחלת | f | eredità, eredità | inheritance, inheritances
+n | ir=עיר, +ir=עיר, *arim=ערים | f | città, città | city, cities
+n | shaar=שער, *shearim=שערים, *+shear=שער | f | porta, porte | gate, gates
+n | delet=דלת, *dlatot=דלתות | f | porta, porte | door, doors
+n | chomah=חומה, *chomot=חומות | m | muro, muri | wall, walls
+n | chatzer=חצר, *chatzerot=חצרות, *+chatzrot=חצרות | m | cortile, cortili | court, courts
+n | makom=מקום, +mekom=מקומ | m | luogo, luoghi | place, places
+n | sefer=ספר | m | libro, libri | book, books
+n | aron=ארון | f | arca, arche | ark, arks
+n | ketoret=קטורת | m | incenso, incensi | incense, incense
+n | korban=קורבן, *korbanot=קורבנות | m | sacrificio, sacrifici | sacrifice, sacrifices
+n | ketz=קץ | f | fine, fini | end, ends
+n | reshit=ראשית | m | principio, principi | beginning, beginnings
+n | sod=סוד, *sodot=סודות | m | segreto, segreti | secret, secrets
+n | matanah=מתנה, *matanot=מתנות | m | dono, doni | gift, gifts
+n | menuchah=מנוחה, +menuchat=מנוחת | m | riposo, riposi | rest, rests
+n | nechamah=נחמה | f | consolazione, consolazioni | comfort, comforts
+n | nachat=נחת | f | quiete, quiete | rest, rest
+n | cherut=חירות | f | libertà, libertà | freedom, freedoms
+n | shevach=שבח, *shvachim=שבחים | f | lode, lodi | praise, praises
+n | yitron=יתרון, yitaron=יתרון | m | vantaggio, vantaggi | advantage, advantages
+n | rikmah=רקמה, *rekamot=רקמות | f | veste ricamata, vesti ricamate | embroidered garment, embroidered garments
+n | kerev=קרב, +kirb=קרב | m | intimo, intimi | inmost being, inmost beings
+n | tzel=צל, +tzil=צל | f | ombra, ombre | shadow, shadows
+n | kanaf=כנף, *knafayim=כנפיים, *+knaf=כנפ | f | ala, ali | wing, wings
+# ---- Verbs. Songs are mostly about I, you, he and we.
+w | ohev | אוהב | ama | loves
+w | ani ohev, ani ohevet, ahavti | אני אוהב | io amo | I love
+w | ohev otcha | אוהב אותך | ti amo | love you
+w | ani ohev otcha, ani ohevet otcha | אני אוהב אותך | io ti amo | I love you
+w | ahavtanu | אהבתנו | ci hai amati | you have loved us
+w | veahavta | ואהבת | amerai | you shall love
+w | ohavai, ohavecha | אוהביך | quelli che ti amano | those who love you
+w | avarech, avarcha | אברך | benedirò | I will bless
+w | nevarech | נברך | benediremo | we will bless
+w | barchu, barechu | ברכו | benedite | bless
+w | barchi | ברכי | benedici | bless
+w | barchi nafshi | ברכי נפשי | benedici, anima mia | bless, my soul
+w | barech | ברך | benedici | bless
+w | mevarech | מברך | benedice | blesses
+w | yevarechecha | יברכך | ti benedica | may he bless you
+w | veyishmerecha | וישמרך | e ti protegga | and keep you
+w | ashir, ashirah | אשיר | canterò | I will sing
+w | nashir, nashirah | נשיר | canteremo | we will sing
+w | shiru | שירו | cantate | sing
+w | shiri | שירי | canta | sing
+w | yashir | ישיר | canterà | will sing
+w | yashiru | ישירו | canteranno | they will sing
+w | shar | שר | canta | sings
+w | sharim | שרים | cantano | sing
+w | azamer, azamrah | אזמר | inneggerò | I will sing praises
+w | zamru | זמרו | inneggiate | sing praises
+w | nezamer, nezamrah | נזמר | inneggeremo | we will sing praises
+w | leshabeach | לשבח | lodare | to praise
+w | shabchu | שבחו | celebrate | praise
+w | ahalel, ahalelah | אהלל | loderò | I will praise
+w | nehalel | נהלל | loderemo | we will praise
+w | hallelu | הללו | lodate | praise
+w | hallelu hu, halleluhu | הללוהו | lodatelo | praise him
+w | halleli | הללי | loda | praise
+w | yehalelu | יהללו | loderanno | they will praise
+w | tehalel | תהלל | loderà | will praise
+w | odeh, odecha | אודה | renderò grazie | I will give thanks
+w | nodeh | נודה | ringrazieremo | we will give thanks
+w | hodu | הודו | rendete grazie | give thanks
+w | hodu ladonai ki tov | הודו ליהוה כי טוב | rendete grazie al Signore, perché è buono | give thanks to the Lord, for he is good
+w | modeh ani, modah ani | מודה אני | ti ringrazio | I thank you
+w | modim anachnu | מודים אנחנו | noi ti ringraziamo | we thank you
+w | aromem, aromimcha | ארומם | esalterò | I will exalt
+w | aromimcha elohai | ארוממך אלהי | ti esalterò, mio Dio | I will exalt you, my God
+w | neromem, neromemah | נרומם | esalteremo | we will exalt
+w | romemu | רוממו | esaltate | exalt
+w | agadel | אגדל | magnificherò | I will magnify
+w | gadlu | גדלו | magnificate | magnify
+w | eshtachaveh | אשתחווה | mi prostrerò | I will bow down
+w | nishtachaveh | נשתחווה | ci prostreremo | we will bow down
+w | hishtachavu | השתחוו | prostratevi | bow down
+w | mishtachaveh | משתחווה | si prostra | bows down
+w | mishtachavim | משתחווים | si prostrano | bow down
+w | tichra | תכרע | si piegherà | will bow
+w | nichra | נכרע | ci inginocchieremo | we will kneel
+w | egil, agilah, agil | אגיל | esulterò | I will rejoice
+w | nagil, nagilah | נגיל | esulteremo | we will rejoice
+w | gili | גילי | esulta | rejoice
+w | gilu | גילו | esultate | rejoice
+w | esmach | אשמח | gioirò | I will be glad
+w | nismach, nismechah | נשמח | gioiremo | we will be glad
+w | simchu | שמחו | rallegratevi | be glad
+w | simchi | שמחי | rallegrati | be glad
+w | yismechu | ישמחו | si rallegreranno | they will be glad
+w | yismach | ישמח | si rallegrerà | will be glad
+w | aranen | ארנן | canterò di gioia | I will sing for joy
+w | neranenah | נרננה | cantiamo di gioia | let us sing for joy
+w | ranenu, ranu | רננו | cantate di gioia | sing for joy
+w | rani | רני | canta di gioia | sing for joy
+w | yeranenu | ירננו | canteranno di gioia | they will sing for joy
+w | hariu | הריעו | acclamate | shout for joy
+w | nariah | נריעה | acclamiamo | let us shout for joy
+w | rikdu | רקדו | danzate | dance
+w | nirkod | נרקוד | danzeremo | we will dance
+w | erkod | ארקוד | danzerò | I will dance
+w | avo | אבוא | verrò | I will come
+w | bati | באתי | sono venuto | I have come
+w | banu | באנו | siamo venuti | we have come
+w | bo, boi | בוא | vieni | come
+w | bou | בואו | venite | come
+w | bo ruach elohim | בוא רוח אלהים | vieni, Spirito di Dio | come, Spirit of God
+w | yavo | יבוא | verrà | will come
+w | yavou | יבואו | verranno | they will come
+w | navo | נבוא | verremo | we will come
+w | tavo | תבוא | verrà | will come
+w | baim | באים | vengono | come
+w | lech | לך | va' | go
+w | lechu | לכו | venite | come
+w | elech | אלך | andrò | I will go
+w | nelech | נלך | andremo | we will go
+w | holech | הולך | cammina | walks
+w | yetze | יצא | uscirà | will go out
+w | shuv, shuvah | שובה | ritorna | return
+w | shuvu | שובו | ritornate | return
+w | nashuv | נשוב | ritorneremo | we will return
+w | yashuv | ישוב | ritornerà | will return
+w | hashivenu | השיבנו | facci ritornare | bring us back
+w | shma, shema | שמע | ascolta | hear
+w | shimu | שמעו | ascoltate | hear
+w | shomea | שומע | ascolta | hears
+w | eshma | אשמע | ascolterò | I will hear
+w | yishma, yishama | ישמע | udrà | will hear
+w | od yishama | עוד ישמע | si udrà ancora | there will be heard again
+w | shamati | שמעתי | ho udito | I have heard
+w | ani shomea | אני שומע | io ascolto | I hear
+w | koreh | קורא | chiama | calls
+w | ma koreh, mah koreh | מה קורה | che cosa succede | what is happening
+w | ekra | אקרא | invocherò | I will call
+w | karati | קראתי | ho invocato | I have called
+w | kiru | קראו | invocate | call
+w | yikra | יקרא | invocherà | will call
+w | aneni, aneinu | עננו | rispondici | answer us
+w | yaaneh | יענה | risponderà | will answer
+w | omer | אומר | dice | says
+w | omar | אומר | dirò | I will say
+w | amar | אמר | ha detto | said
+w | yomru | יאמרו | diranno | they will say
+w | nomar | נאמר | diremo | we will say
+w | asaper | אספר | racconterò | I will tell
+w | sapru | ספרו | raccontate | tell
+w | nesaper | נספר | racconteremo | we will tell
+w | agid | אגיד | annuncerò | I will tell
+w | roeh | רואה | vede | sees
+w | ani roeh | אני רואה | io vedo | I see
+w | rainu | ראינו | abbiamo visto | we have seen
+w | raiti | ראיתי | ho visto | I have seen
+w | reu | ראו | guardate | see
+w | ereh | אראה | vedrò | I will see
+w | nireh | נראה | vedremo | we will see
+w | tireh | תראה | vedrà | will see
+w | yireh | יראה | vedrà | will see
+w | yiru | יראו | vedranno | they will see
+w | lirot | לראות | vedere | to see
+w | esa einai | אשא עיני | alzerò i miei occhi | I will lift up my eyes
+w | esa | אשא | alzerò | I will lift up
+w | seu | שאו | alzate | lift up
+w | nisa yadayim | נישא ידיים | alzeremo le mani | we will lift up our hands
+w | yisa | ישא | alzerà | will lift up
+w | pitchu | פתחו | aprite | open
+w | ptach | פתח | apri | open
+w | tiftach | תפתח | aprirai | you will open
+w | oseh | עושה | fa | makes
+w | oseh shalom | עושה שלום | colui che fa la pace | he who makes peace
+w | oseh pele, oseh feleh | עושה פלא | che fa meraviglie | who does wonders
+w | yaaseh | יעשה | farà | will make
+w | yaaseh shalom | יעשה שלום | farà la pace | will make peace
+w | asah | עשה | ha fatto | has made
+w | asita | עשית | hai fatto | you have done
+w | asu | עשו | hanno fatto | they have made
+w | naaseh | נעשה | faremo | we will do
+w | barata | בראת | hai creato | you have created
+w | bara | ברא | ha creato | has created
+w | nivra | נברא | è stato creato | was created
+w | hivased | היווסד | la fondazione | the foundation
+w | shochen | שוכן | che dimora | who dwells
+w | shochen ad | שוכן עד | che dimora in eterno | who dwells in eternity
+w | eshkon | אשכון | dimorerò | I will dwell
+w | yoshev | יושב | siede | sits
+w | hayoshev | היושב | colui che siede | he who sits
+w | shevet | שבת | abitare | to dwell
+w | shevet achim | שבת אחים | che i fratelli vivano | for brothers to dwell
+w | eshev | אשב | abiterò | I will dwell
+w | omed | עומד | sta | stands
+w | omdim | עומדים | stanno | stand
+w | kum, kumah | קומה | sorgi | arise
+w | kumi | קומי | sorgi | arise
+w | kumi ori | קומי אורי | sorgi, risplendi | arise, shine
+w | kumu | קומו | sorgete | arise
+w | yakum | יקום | si leverà | will arise
+w | kam | קם | è risorto | has risen
+w | uri | עורי | svegliati | awake
+w | uru | עורו | svegliatevi | awake
+w | uru achim | עורו אחים | svegliatevi, fratelli | awake, brothers
+w | natan | נתן | ha dato | has given
+w | noten | נותן | dà | gives
+w | natata | נתת | hai dato | you have given
+w | ten | תן | dà | give
+w | ten li, ten lanu | תן לנו | donaci | give us
+w | etein | אתן | darò | I will give
+w | yiten | יתן | darà | will give
+w | tnu | תנו | date | give
+w | lakachta | לקחת | hai preso | you have taken
+w | akriv | אקריב | offrirò | I will offer
+w | ezkor | אזכור | ricorderò | I will remember
+w | zachor | זכור | ricorda | remember
+w | zochrim | זוכרים | ricordano | remember
+w | eda | אדע | saprò | I will know
+w | yodea | יודע | conosce | knows
+w | ani yodea | אני יודע | io so | I know
+w | yadati | ידעתי | so | I know
+w | deu | דעו | sappiate | know
+w | teda | תדע | saprà | will know
+w | ani maamin, ani maaminah | אני מאמין | io credo | I believe
+w | maaminim | מאמינים | credono | believe
+w | hemanti, heemanti | האמנתי | ho creduto | I believed
+w | botech | בוטח | confida | trusts
+w | ani botech | אני בוטח | io confido | I trust
+w | batachti | בטחתי | ho confidato | I have trusted
+w | evtach | אבטח | confiderò | I will trust
+w | bitchu | בטחו | confidate | trust
+w | ekaveh, kiviti | אקווה | spererò | I will hope
+w | kaveh | קווה | spera | hope
+w | lo ira | לא אירא | non temerò | I will not fear
+w | ira | אירא | temerò | I will fear
+w | al tira, al tirah | אל תירא | non temere | do not fear
+w | al tirau | אל תיראו | non temete | do not fear
+w | yirat | יראת | il timore di | the fear of
+w | efchad | אפחד | avrò paura | I will be afraid
+w | chazak veematz | חזק ואמץ | sii forte e coraggioso | be strong and courageous
+w | hoshia | הושיע | ha salvato | has saved
+w | hoshianu, hoshienu | הושיענו | salvaci | save us
+w | hoshieni | הושיעני | salvami | save me
+w | yoshia, yoshienu | יושיענו | ci salverà | will save us
+w | moshi'i, moshiyi | מושיעי | il mio salvatore | my saviour
+w | gaal | גאל | ha redento | has redeemed
+w | gaalta | גאלת | hai redento | you have redeemed
+w | gealanu | גאלנו | ci ha redenti | he has redeemed us
+w | gaalti, gealticha | גאלתיך | ti ho redento | I have redeemed you
+w | padah, pada | פדה | ha riscattato | has ransomed
+w | slach lanu | סלח לנו | perdonaci | forgive us
+w | slach li | סלח לי | perdonami | forgive me
+w | salachta | סלחת | hai perdonato | you have forgiven
+w | solach, soleach | סולח | perdona | forgives
+w | selichah | סליחה | perdono | forgiveness
+w | rachem | רחם | abbi pietà | have mercy
+w | rachem aleinu | רחם עלינו | abbi pietà di noi | have mercy on us
+w | chonenu, choneinu | חננו | facci grazia | be gracious to us
+w | rofeh | רופא | guarisce | heals
+w | refaenu | רפאנו | guariscici | heal us
+w | refa | רפא | guarisci | heal
+w | nirpa | נרפא | siamo guariti | we are healed
+w | shomer | שומר | custode | keeper
+w | shomrenu | שומרנו | il nostro custode | our keeper
+w | shomer yisrael | שומר ישראל | custode d'Israele | keeper of Israel
+w | shmor | שמור | custodisci | keep
+w | yishmor | ישמור | custodirà | will keep
+w | yishmorcha, yishmorecha | ישמרך | ti custodirà | will keep you
+w | yanum | ינום | sonnecchierà | will slumber
+w | yishan | ישן | dormirà | will sleep
+w | menachem | מנחם | consola | comforts
+w | nachamu | נחמו | consolate | comfort
+w | nachamu nachamu ami | נחמו נחמו עמי | consolate, consolate il mio popolo | comfort, comfort my people
+w | nacheni | נחני | guidami | lead me
+w | yanchem, yanchuni | ינחוני | mi guideranno | they will lead me
+w | lamdeni | למדני | insegnami | teach me
+w | horeni | הורני | insegnami | teach me
+w | taher | טהר | purifica | purify
+w | kadshenu | קדשנו | santificaci | sanctify us
+w | asher kideshanu | אשר קידשנו | che ci ha santificati | who has sanctified us
+w | nekadesh | נקדש | santificheremo | we will sanctify
+w | nitkadesh | נתקדש | è santificato | is sanctified
+w | yitgadal veyitkadash | יתגדל ויתקדש | sia magnificato e santificato | magnified and sanctified be
+w | yitgadal | יתגדל | sia magnificato | magnified be
+w | yitkadash | יתקדש | sia santificato | sanctified be
+w | yitbarach | יתברך | sia benedetto | blessed be
+w | malach | מלך | ha regnato | has reigned
+w | yimloch | ימלוך | regnerà | will reign
+w | molech | מולך | regna | reigns
+w | adonai melech | יהוה מלך | il Signore è re | the Lord is king
+w | adonai malach | יהוה מלך | il Signore regna | the Lord reigns
+w | adonai yimloch leolam vaed | יהוה ימלוך לעולם ועד | il Signore regnerà per sempre | the Lord will reign forever and ever
+w | hayah, haya | היה | era | was
+w | hayita, haita | היית | tu eri | you were
+w | hoveh | הווה | è | is
+w | yihyeh, yihye | יהיה | sarà | will be
+w | yihyu, yihuyu | יהיו | saranno | they will be
+w | tihyeh | תהיה | sarai | you will be
+w | nihyeh | נהיה | saremo | we will be
+w | vehayah | והיה | e avverrà | and it shall be
+w | lo yihyeh od | לא יהיה עוד | non ci sarà più | there will be no more
+w | lo yihyu od | לא יהיו עוד | non ci saranno più | there will be no more
+w | lo leam | לו לעם | per lui un popolo | a people to him
+w | lifnei hivased tevel | לפני היווסד תבל | prima della fondazione del mondo | before the foundation of the world
+w | hu yaaseh shalom aleinu | הוא יעשה שלום עלינו | egli farà la pace su di noi | he will make peace upon us
+w | hu yaaseh shalom aleichem | הוא יעשה שלום עליכם | egli farà la pace su di voi | he will make peace upon you
+w | yehi | יהי | sia | let there be
+w | yehi shalom | יהי שלום | sia pace | let there be peace
+w | haster | הסתר | nascondi | hide
+w | mechakeh | מחכה | aspetta | waits
+w | achakeh | אחכה | aspetterò | I will wait
+w | ani mechakeh | אני מחכה | io aspetto | I wait
+w | mevakesh | מבקש | cerca | seeks
+w | avakesh | אבקש | cercherò | I will seek
+w | bakshu | בקשו | cercate | seek
+w | dirshu | דרשו | cercate | seek
+w | matzati | מצאתי | ho trovato | I have found
+w | chaveh | חווה | annuncia | declare
+w | rotzeh, ani rotzeh | רוצה | voglio | want
+w | yachol | יכול | può | can
+w | tzameah | צמאה | ha sete | thirsts
+w | tzameah nafshi | צמאה נפשי | l'anima mia ha sete | my soul thirsts
+w | chasah, chasiti | חסיתי | mi sono rifugiato | I have taken refuge
+w | hiskanta | הסכנת | conosci bene | you know well
+w | gavru | גברו | hanno prevalso | have prevailed
+w | nafal | נפל | è caduto | has fallen
+w | nitzach, nitzachta | ניצח | ha vinto | has overcome
+w | nitzachon | ניצחון | vittoria | victory
+w | goveret | גוברת | prevale | prevails
+w | yafutzu | יפוצו | si disperderanno | will be scattered
+w | binsoa | בנסוע | quando partiva | when it set out
+w | uvenuchah, uvnuchoh, uvnuha | ובנוחה | e quando si posava | and when it rested
+w | yaron | ירון | canterà di gioia | will sing for joy
+w | yilbeshu, yilbashu | ילבשו | si vestiranno di | will be clothed with
+w | urim vetumim | אורים ותומים | Urim e Tummim | Urim and Thummim
+w | kevarishonah | כבראשונה | come in principio | as at the first
+w | samim | סמים | aromi | spices
+w | shchelet vechelbenah | שחלת וחלבנה | onice e galbano | onycha and galbanum
+w | tzofiyah | צופיה | guarda | looks
+w | ayin letzion tzofiyah | עין לציון צופיה | l'occhio guarda verso Sion | the eye looks toward Zion
+w | shivato | שיבתו | il suo ritorno | his return
+w | bechirav | בחיריו | i suoi eletti | his chosen ones
+w | livchirav | לבחיריו | per i suoi eletti | for his chosen ones
+w | mitarev | מתערב | intervieni | intervene
+w | taaleh | תעלה | salirà | will go up
+w | alah | עלה | è salito | has gone up
+w | naaleh | נעלה | saliremo | we will go up
+w | aliyah | עליה | salita | ascent
+w | menatzeach | מנצח | vittorioso | victorious
+w | neurim, neurecha | נעוריך | la tua giovinezza | your youth
+w | mizrach | מזרח | oriente | east
+w | maarav | מערב | occidente | west
+# ---- More words and expressions
+w | atah hu | אתה הוא | tu sei | you are
+w | ani hu | אני הוא | io sono | I am
+w | ein kamohu | אין כמוהו | nessuno è come lui | there is none like him
+w | ein acher | אין אחר | non c'è nessun altro | there is no other
+w | kol yemei | כל ימי | tutti i giorni | all the days
+w | kol yemei chayai | כל ימי חיי | tutti i giorni della mia vita | all the days of my life
+w | kol yemei chayecha | כל ימי חייך | tutti i giorni della tua vita | all the days of your life
+w | yemei | ימי | i giorni | the days
+w | kol lashon todeh, kol lashon ken todeh | כל לשון תודה | ogni lingua confesserà | every tongue will confess
+w | todeh | תודה | confesserà | will confess
+w | kol hayom | כל היום | tutto il giorno | all day long
+w | kol halailah | כל הלילה | tutta la notte | all night long
+w | kol haneshamah | כל הנשמה | ogni respiro | everything that has breath
+w | kol haolam | כל העולם | tutto il mondo | the whole world
+w | kol haaretz | כל הארץ | tutta la terra | all the earth
+w | kol hagoyim | כל הגויים | tutte le nazioni | all the nations
+w | kol echad | כל אחד | ciascuno | everyone
+w | kooli, kuli | כולי | tutto me stesso | all of me
+w | vekayam, vekayyam | וקיים | ed eterno | and everlasting
+w | chai vekayam | חי וקיים | vivente ed eterno | living and everlasting
+w | naeh | נאה | è bello | it is fitting
+w | ashrei | אשרי | beato chi | blessed are those who
+w | ashrei ha'ish | אשרי האיש | beato l'uomo | blessed is the man
+w | ohavei, ohaveha | אוהביה | quelli che l'amano | those who love her
+w | yoshvei | יושבי | gli abitanti di | those who dwell in
+w | yirei | יראי | quelli che temono | those who fear
+w | hayinu | היינו | eravamo | we were
+w | hayu | היו | erano | they were
+w | az | אז | allora | then
+w | ilu | אילו | se | if
+w | ela | אלא | ma | but
+w | dayenu | דיינו | ci sarebbe bastato | it would have been enough for us
+w | konenu | כוננו | hanno fondato | have established
+w | konen | כונן | ha fondato | has established
+w | berach, barach | בירך | ha benedetto | has blessed
+w | barchenu, barchuni | ברכנו | benedicici | bless us
+w | yevarech | יברך | benedirà | will bless
+w | beorcha | באורך | nella tua luce | in your light
+w | nivrechu | נברכו | saranno benedetti | will be blessed
+w | nachon | נכון | saldo | steadfast
+w | nachon libi | נכון לבי | il mio cuore è saldo | my heart is steadfast
+w | ozi vezimrat yah | עזי וזמרת יה | il Signore è la mia forza e il mio canto | the Lord is my strength and my song
+w | vayehi li lishuah | ויהי לי לישועה | ed è diventato la mia salvezza | and he has become my salvation
+w | lishuah | לישועה | per la salvezza | for salvation
+w | hitoreri | התעוררי | svegliati | awake
+w | hitoreru | התעוררו | svegliatevi | awake
+w | likrat | לקראת | incontro a | to meet
+w | mekor | מקור | la sorgente | the source
+w | mekor chayim | מקור חיים | la sorgente della vita | the source of life
+w | maoz | מעוז | fortezza | stronghold
+w | metzudati | מצודתי | la mia fortezza | my fortress
+w | nekabelah | נקבלה | accogliamo | let us welcome
+w | gaah, gao gaah | גאה גאה | si è innalzato in gloria | he is highly exalted
+w | geut lavesh | גאות לבש | si è vestito di maestà | he is robed in majesty
+w | lavesh | לבש | si è vestito | is robed
+w | pitzchu | פצחו | prorompete in grida | break forth
+w | mevaser | מבשר | annuncia la buona notizia | brings good news
+w | mashmia | משמיע | fa udire | proclaims
+w | taarog, kaayal taarog | תערוג | anela | longs
+w | marito | מרעיתו | del suo pascolo | of his pasture
+w | teruah | תרועה | acclamazione | shout of joy
+w | yaer | יאר | faccia risplendere | may he make shine
+w | yaer panav | יאר פניו | faccia risplendere il suo volto | may he make his face shine
+w | noam | נועם | la bellezza | the beauty
+w | chaf | חפץ | desidera | desires
+w | saviv | סביב | intorno | around
+w | laasot | לעשות | fare | to do
+w | latet | לתת | dare | to give
+w | likro | לקרוא | chiamare | to call
+w | lavo | לבוא | venire | to come
+w | lashuv | לשוב | tornare | to return
+w | lashir | לשיר | cantare | to sing
+w | lehalel | להלל | lodare | to praise
+w | lehodot | להודות | rendere grazie | to give thanks
+w | leromem | לרומם | esaltare | to exalt
+w | leovdecha | לעבדך | servirti | to serve you
+w | laavod | לעבוד | servire | to serve
+w | leehov | לאהוב | amare | to love
+w | lishmoa | לשמוע | ascoltare | to hear
+w | lihyot | להיות | essere | to be
+w | lichyot | לחיות | vivere | to live
+w | lada'at | לדעת | conoscere | to know
+w | lalechet | ללכת | camminare | to walk
+w | laamod | לעמוד | stare | to stand
+w | lehishtachavot | להשתחוות | prostrarsi | to bow down
+w | lehoshia | להושיע | salvare | to save
+w | lignoz, lishon | לישון | dormire | to sleep
+w | echyeh | אחיה | vivrò | I will live
+w | yichyeh | יחיה | vivrà | will live
+w | nichyeh | נחיה | vivremo | we will live
+w | ehyeh | אהיה | sarò | I will be
+w | ehyeh asher ehyeh | אהיה אשר אהיה | io sono colui che sono | I am who I am
+w | ohav | אוהב | amerò | I will love
+w | nohav | נאהב | ameremo | we will love
+w | ahavat olam | אהבת עולם | amore eterno | everlasting love
+w | chasdei adonai | חסדי יהוה | le grazie del Signore | the mercies of the Lord
+w | ki leolam chasdo | כי לעולם חסדו | perché la sua bontà dura per sempre | for his love endures forever
+w | leolam chasdo | לעולם חסדו | la sua bontà dura per sempre | his love endures forever
+w | eshtachaveh lefanecha | אשתחווה לפניך | mi prostrerò davanti a te | I will bow down before you
+w | eved adonai | עבד יהוה | il servo del Signore | the servant of the Lord
+w | ben david | בן דוד | figlio di Davide | son of David
+w | ben elohim | בן אלהים | Figlio di Dio | Son of God
+w | ben haadam | בן האדם | Figlio dell'uomo | Son of man
+w | sar shalom | שר שלום | Principe della pace | Prince of peace
+w | sar | שר | principe | prince
+w | avi ad | אבי עד | Padre eterno | everlasting Father
+w | el gibor | אל גיבור | Dio potente | mighty God
+w | pele yoetz | פלא יועץ | Consigliere meraviglioso | wonderful Counsellor
+w | aryeh yehudah | אריה יהודה | il leone di Giuda | the lion of Judah
+w | seh haelohim | שה האלהים | l'agnello di Dio | the lamb of God
+w | or haolam | אור העולם | la luce del mondo | the light of the world
+w | even pinah | אבן פינה | pietra angolare | cornerstone
+w | even | אבן | pietra | stone
+w | kodesh hakodashim, kodesh kodashim | קודש הקדשים | il Santo dei santi | the Holy of holies
+w | melech hamelachim | מלך המלכים | il Re dei re | the King of kings
+w | malchei hamelachim | מלכי המלכים | i re dei re | the kings of kings
+w | adon haadonim | אדון האדונים | il Signore dei signori | the Lord of lords
+w | adon olam | אדון עולם | Signore del mondo | Lord of the world
+w | ribono shel olam | ריבונו של עולם | Signore del mondo | Master of the world
+w | melech haolam | מלך העולם | Re del mondo | King of the world
+w | elohei yisrael | אלהי ישראל | il Dio d'Israele | the God of Israel
+w | kedosh yisrael | קדוש ישראל | il Santo d'Israele | the Holy One of Israel
+w | eretz yisrael | ארץ ישראל | la terra d'Israele | the land of Israel
+w | beshem yeshua | בשם ישוע | nel nome di Gesù | in the name of Jesus
+w | haskivenu | השכיבנו | fa' che riposiamo | let us lie down
+w | shalach | שלח | ha mandato | has sent
+w | shlach | שלח | manda | send
+w | bachar, bacharta | בחר | ha scelto | has chosen
+w | hotzianu, hotzi | הוציאנו | ci ha fatti uscire | he brought us out
+w | higia | הגיע | è arrivato | has arrived
+w | nigash, nigashti | ניגש | ci avviciniamo | we draw near
+w | patach | פתח | ha aperto | has opened
+w | shafach | שפך | ha versato | has poured out
+w | shfoch | שפוך | versa | pour out
+w | male, maleh | מלא | pieno | full
+w | male et libi | מלא את לבי | riempi il mio cuore | fill my heart
+w | melo chol haaretz kevodo | מלא כל הארץ כבודו | tutta la terra è piena della sua gloria | the whole earth is full of his glory
+w | gaaguim | געגועים | nostalgia | longing
+w | nitzchiyut | נצחיות | eternità | eternity
+w | leolmei olamim, lenetzach netzachim | לעולמי עולמים | nei secoli dei secoli | forever and ever
+w | ad bli dai | עד בלי די | senza misura | without measure
+w | al kapav | על כפיו | sulle sue mani | on his hands
+w | ra | רע | male | evil
+w | mikedem | מקדם | dall'antichità | from of old
+w | besimchah | בשמחה | con gioia | with joy
+w | beemunah | באמונה | con fede | with faith
+w | beahavah | באהבה | con amore | with love
+w | beshalom | בשלום | in pace | in peace
+w | berinah | ברינה | con canti di gioia | with songs of joy
+w | leat | לאט | piano | slowly
+w | kol od | כל עוד | finché | as long as
+w | mitachat, mimaal | ממעל | lassù | above
+w | lemaalah | למעלה | in alto | above
+w | atah hayita | אתה היית | tu eri | you were
+w | asher malach | אשר מלך | che ha regnato | who has reigned
+w | chadesh | חדש | rinnova | renew
+w | mah gdolot asita | מה גדולות עשית | quali grandi cose hai fatto | what great things you have done
+n | umah=אומה, *umot=אומות | f | nazione, nazioni | nation, nations
+n | chasid=חסיד, +chasid=חסיד, *chasidim=חסידים, *+chasid=חסיד | m | fedele, fedeli | faithful one, faithful ones
+n | regesh=רגש | m | sentimento, sentimenti | feeling, feelings
+n | dvash=דבש | m | miele, mieli | honey, honeys
+n | chalav=חלב | m | latte, latti | milk, milks
+n | sadeh=שדה, *sadot=שדות | m | campo, campi | field, fields
+n | matzah=מצה, *matzot=מצות | f | azzima, azzime | unleavened bread, unleavened breads
+n | pesach=פסח | f | Pasqua, Pasque | Passover, Passovers
+n | shulchan=שולחן | f | tavola, tavole | table, tables
+n | mashal=משל | m | proverbio, proverbi | proverb, proverbs
+n | chazon=חזון | f | visione, visioni | vision, visions
+n | chalom=חלום, *chalomot=חלומות | m | sogno, sogni | dream, dreams
+n | sheket=שקט | m | silenzio, silenzi | silence, silences
+n | mayan=מעין, *maayanot=מעינות | f | sorgente, sorgenti | spring, springs
+n | mishpachah=משפחה, +mishpacht=משפחת, *mishpachot=משפחות | f | famiglia, famiglie | family, families
+n | chatimah=חתימה | m | sigillo, sigilli | seal, seals
+w | higdil | הגדיל | ha fatto grande | has done great things
+w | higdil laasot | הגדיל לעשות | ha fatto grandi cose | has done great things
+w | im lo achshav | אם לא עכשיו | se non ora | if not now
+w | eimatai | אימתי | quando | when
+w | mah navu | מה נאוו | come sono belli | how beautiful
+w | maasu | מאסו | hanno rifiutato | have rejected
+n | boneh=בונה, *bonim=בונים | m | costruttore, costruttori | builder, builders
+w | tiku chaf, tiku kaf | תקעו כף | battete le mani | clap your hands
+w | tiku | תקעו | suonate | blow
+w | bal emot | בל אמוט | non vacillerò | I will not be shaken
+w | hanerot halalu | הנרות הללו | queste luci | these lights
+w | madlikin, madlikim | מדליקים | accendiamo | we light
+w | yirdefuni | ירדפוני | mi seguiranno | will follow me
+w | ki va orech | כי בא אורך | perché è venuta la tua luce | for your light has come
+w | ori | אורי | risplendi | shine
+w | yirei adonai | יראי יהוה | quelli che temono il Signore | those who fear the Lord
+w | yaan | יען | perché | because
+w | mashach | משח | ha unto | has anointed
+w | yagilu, yagel | יגילו | esulteranno | will rejoice
+w | veit | בית | la casa di | the house of
+w | tashlicheni | תשליכני | respingermi | cast me away
+w | shalechet | שולחת | manda | sends
+w | leorecha | לאורך | alla tua luce | in your light
+w | umah naim | ומה נעים | e quanto è piacevole | and how pleasant

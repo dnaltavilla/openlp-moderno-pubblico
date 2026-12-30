@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenLP</title>
+<style>
+:root { color-scheme: light dark; --accent: #2f6fde; --line: #8886; }
+* { box-sizing: border-box; }
+body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 640px; padding: 20px 16px; }
+h1 { font-size: 1.4rem; margin: 0 0 12px; }
+label { display: block; margin: 12px 0 4px; }
+input { width: 100%; padding: 10px 12px; font: inherit; border: 1px solid var(--line); border-radius: 8px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 4px 12px 8px; }
+.kind { align-items: start; display: flex; gap: 10px; margin: 0; min-height: 44px; padding: 6px 0; } .kind input { flex: none; height: 20px; margin: 2px 0 0; width: 20px; } .kind small { display: block; opacity: .8; }
+button { min-height: 44px; padding: 8px 18px; margin: 16px 8px 0 0; font: inherit; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+button.main { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#status { min-height: 1.5em; margin-top: 16px; font-weight: 600; }
+video { width: 100%; margin-top: 12px; border-radius: 8px; background: #000; }
+.hint { opacity: .8; font-size: .92rem; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1 data-t="title"></h1>
+<form id="join">
+  <label for="name" data-t="name"></label><input id="name" maxlength="40" autocomplete="name">
+  <label for="code" data-t="code"></label><input id="code" inputmode="numeric" maxlength="6" autocomplete="off" required>
+  <button class="main" data-t="ask"></button>
+</form>
+<div id="share" hidden>
+  <p data-t="how"></p>
+  <fieldset id="kinds"><legend data-t="kind"></legend>
+    <label class="kind"><input type="radio" name="kind" value="video" checked> <span><b data-t="kindVideo"></b> <small data-t="kindVideoHelp"></small></span></label>
+    <label class="kind"><input type="radio" name="kind" value="slides"> <span><b data-t="kindSlides"></b> <small data-t="kindSlidesHelp"></small></span></label>
+    <label class="kind"><input type="radio" name="kind" value="audio"> <span><b data-t="kindAudio"></b> <small data-t="kindAudioHelp"></small></span></label>
+  </fieldset>
+  <button class="main" id="choose" data-t="choose"></button>
+  <button id="pause" data-t="pause" hidden></button>
+  <button id="stop" data-t="stop"></button>
+  <video id="preview" autoplay muted playsinline hidden></video>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<p class="hint" data-t="hint"></p>
+<script src="/openlp-texts.js"></script>
+<script>
+'use strict';
+const T = {
+  en: { title: 'Show my screen', name: 'Your name', code: 'Code shown by OpenLP', ask: 'Ask to share', choose: 'Choose what to share', pause: 'Pause', resume: 'Continue', stop: 'Stop',
+    how: 'For PowerPoint, start the slide show in a window or on the second screen, and choose that window or screen. The presenter view with your notes stays only on your computer.',
+    hint: 'The video goes directly to the OpenLP computer and never leaves the local network. To send the sound too, choose the audio option in the window of the browser: which sources can have sound depends on the browser and on the system.',
+    kind: 'What do you want to share?', kindVideo: 'Video', kindVideoHelp: 'Smooth. If the network is slow the picture is less sharp.', kindSlides: 'Slides and texts', kindSlidesHelp: 'Always sharp. If the network is slow a video can jerk.', kindAudio: 'Only the sound', kindAudioHelp: 'Only the sound is sent. The browser still asks to confirm a source: keep its sound switched on. The picture is not sent.', noSound: 'This source has no sound. Choose another one, and switch on the sound in the window of the browser.', audio: 'OpenLP receives your sound.',
+    waiting: 'Waiting to be accepted...', accepted: 'Accepted. Now choose what to share.', rejected: 'The request was not accepted.', stopped: 'The sharing has ended.', replaced: 'The sharing was interrupted: {name} is sharing now.', connecting: 'Connecting...', connected: 'You are sharing your screen with OpenLP.', paused: 'Paused: the last picture stays.', lost: 'Connection lost, trying again...',
+    badCode: 'The code is not correct.', blocked: 'Too many attempts. Try again in a minute.', busy: 'There are already too many requests.', error: 'OpenLP does not answer.', cancelled: 'Nothing was shared.', unsupported: 'This browser cannot share its screen. Phones and tablets do not allow it: use Chrome, Edge, Firefox or Safari on a computer.' },
+  it: { title: 'Mostra il mio schermo', name: 'Il tuo nome', code: 'Codice mostrato da OpenLP', ask: 'Chiedi di condividere', choose: 'Scegli cosa condividere', pause: 'Pausa', resume: 'Continua', stop: 'Interrompi',
+    how: 'Per PowerPoint, avviare la presentazione in una finestra o sul secondo schermo e condividere solo quella sorgente: la visualizzazione relatore resta privata.',
+    hint: 'Il video resta nella rete locale. Per includere l\u2019audio, attivare l\u2019opzione nella finestra del browser. Le sorgenti con audio dipendono dal browser e dal sistema.',
+    kind: 'Cosa vuoi condividere?', kindVideo: 'Video', kindVideoHelp: 'Privilegia la fluidit\u00e0.', kindSlides: 'Slide e testi', kindSlidesHelp: 'Privilegia la nitidezza.', kindAudio: 'Solo audio', kindAudioHelp: 'Trasmette solo l\u2019audio. Il browser richiede comunque di confermare una sorgente: mantenere attiva l\u2019opzione audio. L\u2019immagine non viene inviata.', noSound: 'La sorgente selezionata non include l\u2019audio. Ripetere la scelta e attivare l\u2019opzione audio.', audio: 'Trasmissione dell\u2019audio in corso.',
+    waiting: 'In attesa di approvazione...', accepted: 'Richiesta approvata. Selezionare il contenuto da condividere.', rejected: 'La richiesta non \u00e8 stata accettata.', stopped: 'La condivisione \u00e8 terminata.', replaced: 'Condivisione interrotta: ora condivide {name}.', connecting: 'Connessione...', connected: 'Condivisione dello schermo in corso.', paused: 'Condivisione in pausa.', lost: 'Connessione interrotta. Nuovo tentativo in corso...',
+    badCode: 'Il codice non \u00e8 corretto.', blocked: 'Troppi tentativi. Riprovare tra un minuto.', busy: 'Numero massimo di richieste raggiunto.', error: 'OpenLP non risponde.', cancelled: 'Condivisione annullata.', unsupported: 'Condivisione dello schermo non supportata. Utilizzare Chrome, Edge, Firefox o Safari su un computer.' } };
+const lang = openlpTexts.find(T), t = openlpTexts.get(T, lang), $ = id => document.getElementById(id);
+document.documentElement.lang = lang;
+document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t[e.dataset.t]; });
+let token = '', state = '', stream = null, peer = null, offerId = 0, answered = 0, timer = 0, errors = 0;
+const say = key => { $('status').textContent = key ? t[key] : ''; };
+async function post(action, data) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await fetch('/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      return Object.assign({ status: response.status }, await response.json());
+    } catch (error) {
+      if (attempt >= 3) { throw error; }
+      await new Promise(done => setTimeout(done, 300));
+    }
+  }
+}
+function finish(key) {
+  clearTimeout(timer); token = ''; state = '';
+  if (peer) { peer.close(); peer = null; }
+  if (stream) { stream.getTracks().forEach(track => track.stop()); stream = null; }
+  $('preview').srcObject = null; $('preview').hidden = $('share').hidden = $('pause').hidden = true; $('choose').hidden = $('kinds').hidden = false; $('join').hidden = false; $('pause').textContent = t.pause; isPaused = false; say(key);
+}
+// OpenLP keeps the last picture, without the sound. It can be paused there too.
+let isPaused = false;
+function showPause(paused) {
+  if (paused === isPaused) { return; }
+  isPaused = paused;
+  $('pause').textContent = isPaused ? t.resume : t.pause;
+  say(isPaused ? 'paused' : kind === 'audio' ? 'audio' : 'connected');
+}
+async function poll() {
+  const current = token;
+  try {
+    const result = await post('status', { token });
+    if (current !== token) { return; }
+    errors = 0;
+    if (result.state === 'accepted') {
+      if (stream && !isPausing) { showPause(Boolean(result.paused)); }
+      if (state !== 'accepted') { state = 'accepted'; $('share').hidden = false; $('choose').focus(); say('accepted'); }
+      if (peer && result.answer && result.answer.id === offerId && answered !== offerId) {
+        answered = offerId; await peer.setRemoteDescription({ type: 'answer', sdp: result.answer.sdp });
+      }
+    } else if (result.state !== 'waiting') { finish(result.state === 'rejected' ? 'rejected' : 'stopped');
+      if (result.by) { $('status').textContent = t.replaced.replace('{name}', () => result.by); }
+      return;
+    }
+  } catch (error) {
+    if (current !== token) { return; }
+    if (++errors > 5) { say('error'); }
+  }
+  timer = setTimeout(poll, stream && answered === offerId ? 3000 : 700);
+}
+// When the network is too slow for all the pictures, a smaller size looks better than a video which jerks. The text of a
+// slide which stands still needs the full size, and little of the network.
+const SCALES = [1, 1.5, 2];
+function chooseSize(now, before) {
+  const isMoving = now.source >= 15, isSlow = now.isLimited && now.speed < 5e6 && now.pictures < now.source * .75;
+  const next = { place: before.place, slow: isMoving && isSlow ? before.slow + 1 : 0, good: now.speed > 9e6 ? before.good + 1 : 0 };
+  if (!isMoving) { next.place = 0; } else if (next.slow >= 2) { next.place = Math.min(before.place + 1, SCALES.length - 1); next.slow = 0; } else if (next.good >= 5) { next.place = Math.max(before.place - 1, 0); next.good = 0; }
+  return next;
+}
+let kind = 'video', size = { place: 0, slow: 0, good: 0 };
+async function adapt() {
+  const mine = peer;
+  if (!mine || mine.connectionState !== 'connected' || kind === 'audio') { return; }
+  const now = { source: 0, pictures: 0, speed: 0, isLimited: false };
+  (await mine.getStats()).forEach(one => {
+    if (one.type === 'media-source' && one.kind === 'video') { now.source = one.framesPerSecond || 0; }
+    if (one.type === 'outbound-rtp' && one.kind === 'video') { now.pictures = one.framesPerSecond || 0; now.isLimited = one.qualityLimitationReason === 'bandwidth'; }
+    if (one.type === 'candidate-pair' && one.availableOutgoingBitrate) { now.speed = one.availableOutgoingBitrate; }
+  });
+  const place = size.place;
+  size = chooseSize(now, size);
+  if (size.place === place || mine !== peer) { return; }
+  const sender = mine.getSenders().find(one => one.track && one.track.kind === 'video'), settings = sender.getParameters();
+  settings.encodings.forEach(one => { one.scaleResolutionDownBy = SCALES[size.place]; });
+  await sender.setParameters(settings);
+}
+setInterval(() => { adapt().catch(() => {}); }, 2000);
+async function connect() {
+  size = { place: 0, slow: 0, good: 0 };
+  if (peer) { peer.close(); }
+  const mine = peer = new RTCPeerConnection({ iceServers: [] });
+  stream.getTracks().filter(track => kind !== 'audio' || track.kind === 'audio').forEach(track => mine.addTrack(track, stream));
+  mine.onconnectionstatechange = () => {
+    if (mine !== peer) { return; }
+    if (mine.connectionState === 'connected') { say(isPaused ? 'paused' : kind === 'audio' ? 'audio' : 'connected'); }
+    if (mine.connectionState === 'failed') { say('lost'); setTimeout(() => { if (mine === peer) { connect().catch(() => say('error')); } }, 2000); }
+  };
+  // Without this browsers send a screen with about 2 Mbit/s, which is not enough for a video
+  const sender = mine.getSenders().find(one => one.track.kind === 'video');
+  if (sender) {
+    const settings = sender.getParameters();
+    settings.degradationPreference = kind === 'video' ? 'maintain-framerate' : 'maintain-resolution';
+    (settings.encodings || []).forEach(one => { one.maxBitrate = 30000000; one.maxFramerate = 60; });
+    await sender.setParameters(settings).catch(() => {});
+  }
+  await mine.setLocalDescription(await mine.createOffer());
+  if (mine.iceGatheringState !== 'complete') {
+    await Promise.race([new Promise(done => { mine.onicegatheringstatechange = () => { if (mine.iceGatheringState === 'complete') { done(); } }; }), new Promise(done => setTimeout(done, 3000))]);
+  }
+  if (mine !== peer) { return; }
+  const result = await post('offer', { token, kind, sdp: mine.localDescription.sdp });
+  if (result.status !== 200) { finish('stopped'); return; }
+  offerId = result.id;
+  clearTimeout(timer); poll();
+}
+$('join').addEventListener('submit', async event => {
+  event.preventDefault();
+  try {
+    const result = await post('request', { name: $('name').value, code: $('code').value });
+    if (!result.token) { say({ code: 'badCode', blocked: 'blocked', busy: 'busy' }[result.error] || 'error'); return; }
+    token = result.token; state = 'waiting'; offerId = answered = 0; $('join').hidden = true; say('waiting'); poll();
+  } catch (error) { say('error'); }
+});
+$('choose').addEventListener('click', async () => {
+  kind = document.querySelector('[name=kind]:checked').value;
+  // For the sound alone browsers want a source too. The whole computer is proposed at once, with its sound switched on.
+  const wanted = kind === 'audio' ? { video: { displaySurface: 'monitor', frameRate: { max: 1 } }, audio: true, systemAudio: 'include', monitorTypeSurfaces: 'include' }
+    : { video: { width: { max: 1920 }, height: { max: 1080 }, frameRate: { ideal: 60, max: 60 } }, audio: true };
+  try { stream = await navigator.mediaDevices.getDisplayMedia(wanted); } catch (error) { say('cancelled'); return; }
+  if (kind === 'audio' && !stream.getAudioTracks().length) { stream.getTracks().forEach(track => track.stop()); stream = null; say('noSound'); return; }
+  const video = stream.getVideoTracks()[0]; video.contentHint = kind === 'slides' ? 'detail' : 'motion';
+  video.onended = () => { if (token) { post('stop', { token }).catch(() => {}); } finish('stopped'); };
+  $('choose').hidden = $('kinds').hidden = true; $('pause').hidden = false; $('preview').hidden = kind === 'audio'; $('preview').srcObject = stream; say('connecting');
+  connect().catch(() => say('error'));
+});
+let isPausing = false;
+$('pause').addEventListener('click', async () => {
+  isPausing = true;
+  try {
+    const result = await post('status', { token, paused: !isPaused });
+    if (stream && result.state === 'accepted') { showPause(result.paused); }
+  } catch (error) { say('error'); } finally { isPausing = false; }
+});
+$('stop').addEventListener('click', () => { post('stop', { token }).catch(() => {}); finish('stopped'); });
+// Who comes from the page of the presenter has already logged in
+const ticket = new URLSearchParams(location.hash.slice(1)).get('ticket');
+if (ticket) {
+  history.replaceState(null, '', '/');
+  $('join').hidden = true;
+  post('request', { ticket, name: '' }).then(result => {
+    if (!result.token) { $('join').hidden = false; say('stopped'); return; }
+    token = result.token; state = 'waiting'; offerId = answered = 0; poll();
+  }).catch(() => say('error'));
+}
+// Browsers of phones may have the function, but it always fails. "Desktop site" makes Android look like Linux.
+const agent = navigator.userAgent;
+const isMobile = /Android|iPhone|iPad/i.test(agent) || navigator.maxTouchPoints > 1 && navigator.platform === 'MacIntel' ||
+  /Linux/i.test(agent) && !/CrOS/.test(agent) && navigator.maxTouchPoints > 0 && (/arm|aarch/i.test(navigator.platform) || matchMedia('(pointer: coarse)').matches);
+if (isMobile || !navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { $('join').hidden = true; say('unsupported'); }
+</script>
+</body>
+</html>

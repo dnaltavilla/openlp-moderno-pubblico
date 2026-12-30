@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenLP</title>
+<style>
+:root { color-scheme: light; --back: #eceff6; --card: #fff; --line: #cfd6e2; --text: #1b1f27; --soft: #5a6474;
+  --main: #2456a8; --on-main: #fff; --bad: #a3261c; --bad-back: #fbe3e0; --good: #1f7a3a; --good-back: #d5f0dc; }
+:root[data-look=dark] { color-scheme: dark; --back: #12161b; --card: #1d232b; --line: #38424e; --text: #f1f4f8;
+  --soft: #a9b4c2; --main: #8ab8ff; --on-main: #0d2038; --bad: #ff9d92; --bad-back: #47201c; --good: #5fd184;
+  --good-back: #1c3d28; }
+* { box-sizing: border-box; }
+body { background: var(--back); color: var(--text); font: 16px/1.4 system-ui, sans-serif; margin: 0;
+  -webkit-tap-highlight-color: transparent; }
+header { align-items: center; background: var(--card); border-bottom: 1px solid var(--line); display: flex; gap: 10px;
+  min-height: 56px; padding: 4px 8px; position: sticky; top: 0; z-index: 3; }
+#remote { align-items: center; border-radius: 12px; color: var(--main); display: flex; flex: none; font-weight: 600; gap: 2px;
+  min-height: 48px; padding: 6px 12px 6px 4px; text-decoration: none; }
+#remote:active { background: var(--back); }
+svg { fill: none; height: 26px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2;
+  width: 26px; }
+h1 { flex: 1; font-size: 1.1rem; margin: 0; min-width: 0; overflow: hidden; padding-right: 12px; text-align: end;
+  text-overflow: ellipsis; white-space: nowrap; }
+main { margin: 0 auto; max-width: 46rem; padding: 12px 14px; }
+label { color: var(--soft); display: block; font-size: .9rem; font-weight: 600; margin: 14px 4px 4px; }
+input, textarea, select, button { background: var(--card); border: 1px solid var(--line); border-radius: 12px; color: inherit;
+  font: inherit; min-height: 48px; padding: 8px 14px; }
+input, textarea { width: 100%; }
+.check { align-items: center; color: inherit; display: flex; font-size: 1rem; font-weight: 400; gap: 10px; min-height: 44px; }
+.check input { flex: none; height: 24px; min-height: 0; width: 24px; }
+textarea { min-height: 8rem; resize: vertical; }
+button { cursor: pointer; touch-action: manipulation; }
+button.main { background: var(--main); border-color: var(--main); color: var(--on-main); font-weight: 600; }
+button:disabled { cursor: default; opacity: .5; }
+:focus-visible { outline: 3px solid #e39a2d; outline-offset: 2px; }
+.row { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.row input[type=search] { flex: 1 1 100%; }
+#search button { flex: 1 1 auto; }
+#songs, .songs { list-style: none; margin: 0; padding: 0; }
+#innari_row input { flex: 1 1 12rem; width: auto; }
+#innari_state, #photo_state, #photo_help { color: var(--soft); margin: 4px; }
+#innari_songs { max-height: 60vh; overflow-y: auto; }
+#songs button, .songs button { border-radius: 14px; font-size: 1.08rem; font-weight: 600; margin-bottom: 8px; min-height: 60px;
+  overflow-wrap: anywhere; text-align: start; width: 100%; }
+#songs .versions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+#songs .versions button { border-radius: 22px; font-size: .95rem; margin: 0; min-height: 44px; padding: 6px 14px; width: auto; }
+#songs small, .songs small { color: var(--soft); display: block; font-size: .9rem; font-weight: 400; }
+summary { background: var(--card); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; margin: 14px 0 8px;
+  padding: 12px 14px; }
+dialog { background: var(--card); border: 1px solid var(--line); border-radius: 16px; color: inherit; max-width: 26rem;
+  padding: 16px; width: calc(100% - 28px); }
+dialog::backdrop { background: rgb(0 0 0 / 55%); }
+dialog p { margin: 4px 0 14px; overflow-wrap: anywhere; }
+dialog button { flex: 1 1 auto; min-height: 54px; }
+.verse { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin: 12px 0; padding: 12px; }
+.verse .row { flex-wrap: nowrap; margin-top: 0; }
+.verse select { flex: 1; min-width: 0; }
+.verse input { flex: none; width: 4.5rem; }
+.verse button { color: var(--bad); }
+.verse input, .verse select, .verse button, .verse textarea { background: var(--back); }
+.bar { background: var(--back); border-top: 1px solid var(--line); bottom: 0; margin: 12px -14px -12px;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); position: sticky; }
+.bar button { flex: 1; min-height: 54px; }
+#live { background: var(--good-back); border: 1px solid var(--good); border-radius: 12px; margin: 0; padding: 10px 14px; }
+#message { border-radius: 12px; margin: 0 0 12px; padding: 10px 14px; scroll-margin-top: 70px; white-space: pre-line; }
+#message.error { background: var(--bad-back); border: 1px solid var(--bad); }
+#message.ok { background: var(--good-back); border: 1px solid var(--good); }
+#message:empty, [hidden] { display: none !important; }
+</style>
+<script src="/openlp-login.js"></script>
+<script src="/openlp-texts.js"></script>
+<script src="/openlp-connection.js"></script>
+</head>
+<body>
+<header>
+  <a id="remote" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-t="remote"></span></a>
+  <h1 data-t="heading"></h1>
+</header>
+<main>
+<div id="message" role="status" aria-live="polite"></div>
+
+<form id="login" hidden>
+  <div id="ask"></div>
+  <p data-t="lanWarning"></p>
+  <label for="code" data-t="code"></label>
+  <input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="8">
+  <p data-t="codeHelp"></p>
+  <details><summary data-t="withPassword"></summary>
+  <label for="username" data-t="username"></label><input id="username" autocomplete="username">
+  <label for="password" data-t="password"></label>
+  <input id="password" type="password" autocomplete="current-password">
+  </details>
+  <label class="check"><input id="remember" type="checkbox" checked> <span data-t="remember"></span></label>
+  <div class="row"><button class="main" data-t="login"></button></div>
+</form>
+
+<section id="list" hidden>
+  <form id="search" class="row">
+    <input id="text" type="search" data-p="search" data-a="search">
+    <button data-t="searchButton"></button>
+    <button type="button" class="main" id="new" data-t="newSong"></button>
+    <button type="button" id="open_live" data-t="editLive"></button>
+  </form>
+  <ul id="songs"></ul>
+</section>
+
+<form id="editor" hidden>
+  <p id="live" data-t="isLive" hidden></p>
+  <label for="title" data-t="title"></label><input id="title" maxlength="255" required>
+  <label for="authors" data-t="authors"></label><input id="authors" data-p="authorsHint">
+  <details id="paste"><summary data-t="pasteText"></summary>
+    <textarea id="pasted" data-p="pasteHint" data-a="pasteText"></textarea>
+    <div class="row"><button type="button" id="parse" data-t="recognise"></button></div>
+  </details>
+  <details id="photo" hidden><summary data-t="photo"></summary>
+    <p id="photo_help" data-t="photoHelp"></p>
+    <input id="photo_files" type="file" accept="image/*" multiple hidden>
+    <div class="row"><button type="button" class="main" id="photo_choose" data-t="photoChoose"></button></div>
+    <p id="photo_state" role="status" aria-live="polite"></p>
+  </details>
+  <details id="innari" hidden><summary data-t="innari"></summary>
+    <div class="row" id="innari_row">
+      <input id="innari_text" type="search" enterkeyhint="search" data-p="innariHint" data-a="innariHint">
+      <button type="button" class="main" id="innari_find" data-t="searchButton"></button>
+    </div>
+    <label class="check"><input id="innari_chords" type="checkbox" checked> <span data-t="innariChords"></span></label>
+    <p id="innari_state" role="status" aria-live="polite"></p>
+    <ul id="innari_songs" class="songs"></ul>
+  </details>
+  <div id="verses"></div>
+  <div class="row"><button type="button" id="add" data-t="addVerse"></button></div>
+  <label for="verse_order" data-t="order"></label><input id="verse_order" placeholder="v1 c1 v2 c1" autocapitalize="off">
+  <label for="copyright" data-t="copyright"></label><input id="copyright" maxlength="255">
+  <div class="row bar">
+    <button class="main" id="save" data-t="save"></button><button type="button" id="back" data-t="back"></button>
+  </div>
+</form>
+</main>
+<dialog id="ask_live" aria-labelledby="ask_live_text">
+  <p id="ask_live_text"></p>
+  <div class="row"><button id="live_no" data-t="notNow"></button><button class="main" id="live_yes" data-t="goLive"></button></div>
+</dialog>
+
+<script>
+'use strict';
+const TEXTS = {
+  en: {
+    heading: 'Songs', username: 'User name', password: 'Password', login: 'Log in', remember: 'Remember this device', search: 'Search a song',
+    code: 'Code shown by OpenLP', codeHelp: 'On the computer: Present, below the QR code.', withPassword: 'Log in with user name and password',
+    photo: 'Take it from a photo', photoHelp: 'The words are read on the computer with OpenLP. Hold the phone straight above the page, with good light.',
+    photoChoose: 'Choose or take photos', photoSending: 'Sending the photo {n} of {count}…', photoReading: 'Reading the photo {n} of {count}…',
+    photoNone: 'No words were found in the photo.', photoDoubtful: 'Hard to read: ',
+    askLive: '“{title}” is saved. Send it live now?', goLive: 'Send live', notNow: 'Not now',
+    notLive: 'The song is saved, but it could not be sent live.',
+    lanWarning: 'Use this page on a network you trust: the connection is not encrypted.',
+    searchButton: 'Search', newSong: 'New song', editLive: 'Change the live song',
+    remote: 'Remote', title: 'Title', authors: 'Authors',
+    authorsHint: 'Separated by commas', pasteText: 'Paste a whole text',
+    pasteHint: '1) First verse…\n\nChorus: …', recognise: 'Find the verses', addVerse: 'Add a verse',
+    order: 'Verse order (optional)', copyright: 'Copyright', save: 'Save', back: 'Back to the list', backLive: 'Back to the live song',
+    saveLive: 'Save and go back',
+    isLive: 'This song is live now: the projected text changes as soon as you save.',
+    remove: 'Remove', number: 'Number', kind: 'Kind', words: 'Words', saved: 'Song saved.', none: 'No songs found.',
+    discard: 'Discard the changes that are not saved?', replace: 'Replace the verses that are already there?',
+    duplicate: 'There is already a song with this title. Create another one?',
+    checkVerses: 'Verses found: {n}. Check them before you save.', checkParts: 'Look carefully at: ',
+    noVerses: 'No verses were found in the text.', innari: 'Take it from Innari.it', innariHint: 'Title, words, or the link of the song',
+    innariChords: 'With the chords', innariWait: 'Asking Innari.it…', innariNone: 'No songs found on Innari.it.',
+    innariReady: 'Song read from Innari.it. Check it, then save it.', offline: 'OpenLP cannot be reached. Nothing has been lost: try again.',
+    v: 'Verse', c: 'Chorus', b: 'Bridge', p: 'Pre-Chorus', i: 'Intro', e: 'Ending', o: 'Other',
+    errors: {
+      'default-password': 'Songs cannot be changed from here until the default password is changed: in OpenLP open ' +
+        'Settings, Configure OpenLP, API.',
+      'no-live-song': 'No song is live now.',
+      'login-required': 'You have to log in: type the code shown by OpenLP, or check the user name and the password.',
+      'wrong-code': 'This code is wrong, or it is too old. Look at the computer for a new one.',
+      'photo': 'This photo cannot be opened. Try a JPG or a PNG.', 'photo-empty': 'The photo has no content. If it is in the cloud, download it on the phone and try again.',
+      'photo-heic': 'This photo has the HEIC format, which cannot be opened. Take a screenshot of it and choose that one.', 'photo-not-read': 'The photo could not be read.',
+      'photo-not-available': 'The computer with OpenLP cannot read images: the text recognition is not installed.',
+      'blocked': 'Too many attempts. Wait a minute.', 'busy': 'OpenLP is busy, nothing was saved. Try again.',
+      'songs-disabled': 'The songs plugin is disabled in OpenLP.', 'not-found': 'This song has been deleted.',
+      'innari-address': 'This is not the link of a song of Innari.it.', 'innari-not-found': 'Innari.it does not have this song.',
+      'innari-network': 'Innari.it does not answer. Check the internet connection of the computer with OpenLP.',
+      'innari-format': 'The song of Innari.it cannot be read. Paste its text instead.',
+      'open-on-computer': 'The song is open in the editor on the computer. Close it there, then save again.',
+      'changed': 'Somebody else changed this song in the meantime, so it was not saved. Copy your text, go back to ' +
+        'the list and open the song again.',
+      'not-saved': 'The song could not be saved.', 'too-large': 'The text is too long.',
+      'title': 'The title is missing or too long.', 'verse_order': 'The verse order names a verse that is not there.',
+      'verses': 'Check the verses: ', 'required': 'write at least one.', 'empty-verse': 'one is empty.',
+      'duplicate-verse': 'two have the same kind and number.', 'misplaced-tags': 'a formatting tag is not closed.',
+      'too-long': 'too long.', 'invalid': 'something is not valid.', 'invalid-characters': 'a character is not valid.',
+    },
+  },
+  it: {
+    heading: 'Brani', username: 'Nome utente', password: 'Password', login: 'Accedi', remember: 'Ricorda questo dispositivo', search: 'Cerca un brano',
+    code: 'Codice mostrato da OpenLP', codeHelp: 'Sul computer: finestra Presenta, sotto il codice QR.', withPassword: 'Accedi con nome utente e password',
+    photo: 'Importa da foto', photoHelp: 'Il testo viene letto sul computer con OpenLP. Inquadrare la pagina dall’alto, dritta e ben illuminata.',
+    photoChoose: 'Scegli o scatta foto', photoSending: 'Invio della foto {n} di {count}…', photoReading: 'Lettura della foto {n} di {count}…',
+    photoNone: 'Nessun testo trovato nella foto.', photoDoubtful: 'Lettura incerta: ',
+    askLive: '«{title}» è stato salvato. Mandarlo in diretta adesso?', goLive: 'Manda in diretta', notNow: 'Non adesso',
+    notLive: 'Il brano è stato salvato, ma non è stato possibile mandarlo in diretta.',
+    lanWarning: 'Connessione non cifrata: utilizzare solo in una rete attendibile.',
+    searchButton: 'Cerca', newSong: 'Nuovo brano', editLive: 'Modifica il brano in diretta',
+    remote: 'Remote', title: 'Titolo', authors: 'Autori',
+    authorsHint: 'Separati da virgole', pasteText: 'Incolla un testo intero',
+    pasteHint: '1) Prima strofa…\n\nCoro: …', recognise: 'Riconosci le strofe', addVerse: 'Aggiungi una strofa',
+    order: 'Ordine delle strofe (facoltativo)', copyright: 'Copyright', save: 'Salva', back: "Torna all'elenco", backLive: 'Torna al brano in diretta',
+    saveLive: 'Salva e torna',
+    isLive: 'Brano in diretta: il testo proiettato si aggiorna al salvataggio.',
+    remove: 'Elimina', number: 'Numero', kind: 'Tipo', words: 'Testo', saved: 'Brano salvato.', none: 'Nessun brano trovato.',
+    discard: 'Scartare le modifiche non salvate?', replace: 'Sostituire le strofe già presenti?',
+    duplicate: "Esiste già un brano con questo titolo. Crearne un altro?",
+    checkVerses: 'Strofe trovate: {n}. Verificarle prima di salvare.', checkParts: 'Da verificare: ',
+    noVerses: 'Nessuna strofa trovata nel testo.', innari: 'Importa da Innari.it', innariHint: 'Titolo, parole o link del brano',
+    innariChords: 'Con gli accordi', innariWait: 'Richiesta a Innari.it…', innariNone: 'Nessun brano trovato su Innari.it.',
+    innariReady: 'Brano importato da Innari.it. Verificarlo e salvarlo.', offline: 'OpenLP non risponde. Le modifiche sono conservate: riprovare.',
+    v: 'Strofa', c: 'Coro', b: 'Ponte', p: 'Pre-Coro', i: 'Introduzione', e: 'Finale', o: 'Altro',
+    errors: {
+      'default-password': 'Da qui non si possono modificare i brani finché la password è quella predefinita: in OpenLP ' +
+        'apri Impostazioni, Configura OpenLP, API.',
+      'no-live-song': 'Nessun brano in diretta.',
+      'login-required': 'Accesso necessario: inserire il codice mostrato da OpenLP, oppure verificare nome utente e password.',
+      'wrong-code': 'Codice errato o scaduto. Sul computer è disponibile quello nuovo.',
+      'photo': 'Impossibile aprire la foto. Utilizzare un file JPG o PNG.', 'photo-empty': 'La foto è arrivata vuota. Se si trova nel cloud, scaricarla sul telefono e riprovare.',
+      'photo-heic': 'La foto è in formato HEIC, che non può essere aperto. Farne uno screenshot e scegliere quello.', 'photo-not-read': 'Impossibile leggere la foto.',
+      'photo-not-available': 'Il computer con OpenLP non può leggere le immagini: il riconoscimento del testo non è installato.',
+      'blocked': 'Troppi tentativi. Riprovare tra un minuto.', 'busy': 'OpenLP è occupato. Brano non salvato: riprovare.',
+      'songs-disabled': 'Il plugin dei brani è disattivato in OpenLP.', 'not-found': 'Questo brano è stato eliminato.',
+      'innari-address': 'Il link non corrisponde a un brano di Innari.it.', 'innari-not-found': 'Brano non presente su Innari.it.',
+      'innari-network': 'Innari.it non risponde. Verificare la connessione a Internet del computer con OpenLP.',
+      'innari-format': 'Brano di Innari.it non leggibile. In alternativa, incollarne il testo.',
+      'open-on-computer': "Il brano è aperto nell'editor sul computer. Chiudilo lì, poi salva di nuovo.",
+      'changed': "Nel frattempo qualcun altro ha modificato il brano, quindi non l'ho salvato. Copia il tuo testo, " +
+        "torna all'elenco e riapri il brano.",
+      'not-saved': 'Non è stato possibile salvare il brano.', 'too-large': 'Il testo è troppo lungo.',
+      'title': 'Il titolo manca o è troppo lungo.', 'verse_order': "L'ordine indica una strofa che non c'è.",
+      'verses': 'Verificare le strofe: ', 'required': 'è necessaria almeno una strofa.', 'empty-verse': 'una è vuota.',
+      'duplicate-verse': 'due hanno lo stesso tipo e numero.', 'misplaced-tags': 'un tag di formattazione non è chiuso.',
+      'too-long': 'testo troppo lungo.', 'invalid': 'contenuto non valido.',
+      'invalid-characters': 'un carattere non è valido.',
+    },
+  },
+};
+const language = openlpTexts.find(TEXTS);
+const T = openlpTexts.get(TEXTS, language);
+const $ = id => document.getElementById(id);
+let token = openlpLogin.get();
+let song = null;
+let changed = false;
+let listPosition = 0;
+let isInnariOffered = false;
+// Whoever comes from the web remote to change the live song goes back to it, and not to the list of the songs
+let isFromRemote = location.hash === '#live';
+
+function isGoingBack() { return isFromRemote && Boolean(song && song.is_live); }
+function goBack(isSaved) {
+  changed = false;
+  try { if (isSaved) { sessionStorage.setItem('openlp-notice', 'saved'); } } catch (error) { /* It is only a message */ }
+  location.href = '/#live';
+}
+
+document.documentElement.lang = language;
+document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T[e.dataset.t]; });
+document.querySelectorAll('[data-p]').forEach(e => { e.placeholder = T[e.dataset.p]; });
+document.querySelectorAll('[data-a]').forEach(e => { e.setAttribute('aria-label', T[e.dataset.a]); });
+
+function say(text, isError) {
+  $('message').textContent = text || '';
+  $('message').className = isError ? 'error' : 'ok';
+  if (text) { $('message').scrollIntoView({block: 'nearest'}); }
+}
+
+function show(name) {
+  ['login', 'list', 'editor'].forEach(id => { $(id).hidden = id !== name; });
+}
+
+function describe(answer) {
+  const E = T.errors;
+  if (answer.error !== 'invalid') { return E[answer.error] || E['not-saved']; }
+  return Object.entries(answer.fields).map(([field, code]) =>
+    field === 'verses' ? E.verses + (E[code] || E.invalid) : E[field] || E.invalid).join('\n');
+}
+
+// Returns {status, data}, or null when there is nothing more to do because the problem has been shown
+async function call(method, path, body) {
+  let response;
+  const isFile = body instanceof Blob;
+  // Another page of OpenLP could have logged in or out
+  token = openlpLogin.get();
+  const used = token;
+  try {
+    response = await fetch('/api/v2/' + path, {
+      method, headers: {'Authorization': used, 'Content-Type': isFile ? 'image/*' : 'application/json'},
+      body: body === undefined || isFile ? body : JSON.stringify(body),
+    });
+  } catch (error) {
+    say(T.offline, true);
+    return null;
+  }
+  const data = await response.json().catch(() => ({}));
+  if (response.status === 429) { data.error = 'blocked'; }
+  if (response.status === 401) { data.error = 'login-required'; }
+  if (!response.ok && !data.error) { data.error = 'not-saved'; }
+  return {status: response.status, data, used};
+}
+
+function needsLogin(result) {
+  if (result.status !== 401) { return false; }
+  openlpLogin.forget(result.used);
+  // The song that is being edited stays in the page and is shown again after the login
+  show('login');
+  return true;
+}
+
+async function loadList() {
+  const result = await call('GET', 'songs/?text=' + encodeURIComponent($('text').value));
+  if (!result) { return; }
+  if (needsLogin(result)) { if (token) { say(describe(result.data), true); } return; }
+  if (result.data.error) { say(describe(result.data), true); return; }
+  show('list');
+  $('songs').replaceChildren(...result.data.map(item => {
+    const line = document.createElement('li');
+    const button = document.createElement('button');
+    const authors = document.createElement('small');
+    button.textContent = item.title;
+    authors.textContent = item.authors.join(', ');
+    button.append(authors);
+    button.onclick = () => { listPosition = scrollY; openSong(item.id); };
+    line.append(button);
+    if (item.versions.length) {
+      // The default one opens with the big button
+      const versions = document.createElement('div');
+      versions.className = 'versions';
+      versions.append(...item.versions.map(version => {
+        const one = document.createElement('button');
+        one.textContent = version.name;
+        one.dir = 'auto';
+        one.onclick = () => { listPosition = scrollY; openSong(version.id); };
+        return one;
+      }));
+      line.append(versions);
+    }
+    return line;
+  }));
+  if (!result.data.length) { say(T.none); }
+}
+
+function addVerse(verse) {
+  const card = document.createElement('div');
+  const row = document.createElement('div');
+  const kind = document.createElement('select');
+  const number = document.createElement('input');
+  const remove = document.createElement('button');
+  const text = document.createElement('textarea');
+  card.className = 'verse';
+  row.className = 'row';
+  for (const tag of 'vcbpieo') { kind.add(new Option(T[tag], tag)); }
+  kind.value = verse.type;
+  kind.setAttribute('aria-label', T.kind);
+  number.value = verse.number;
+  number.maxLength = 4;
+  number.setAttribute('aria-label', T.number);
+  remove.type = 'button';
+  remove.textContent = T.remove;
+  remove.onclick = () => { card.remove(); changed = true; };
+  text.value = verse.text;
+  text.setAttribute('aria-label', T.words);
+  text.rows = Math.min(12, verse.text.split('\n').length + 1);
+  card.dataset.lang = verse.lang || '';
+  row.append(kind, number, remove);
+  card.append(row, text);
+  $('verses').append(card);
+}
+
+function readVerses() {
+  return [...document.querySelectorAll('.verse')].map(card => ({
+    type: card.querySelector('select').value, number: card.querySelector('input').value.trim(),
+    text: card.querySelector('textarea').value, lang: card.dataset.lang,
+  }));
+}
+
+function nextNumber(type) {
+  const numbers = readVerses().filter(verse => verse.type === type).map(verse => parseInt(verse.number) || 0);
+  return String(Math.max(0, ...numbers) + 1);
+}
+
+function fill(data) {
+  song = data;
+  $('title').value = data.title;
+  $('authors').value = data.authors.join(', ');
+  $('verse_order').value = data.verse_order;
+  $('copyright').value = data.copyright;
+  $('live').hidden = !data.is_live;
+  $('pasted').value = '';
+  $('paste').open = !data.id && !isInnariOffered;
+  $('photo').hidden = Boolean(data.id);
+  $('photo').open = false;
+  $('photo_state').textContent = '';
+  $('innari').hidden = Boolean(data.id) || !isInnariOffered;
+  $('innari').open = !data.id;
+  $('innari_text').value = '';
+  $('innari_state').textContent = '';
+  $('innari_songs').replaceChildren();
+  $('verses').replaceChildren();
+  data.verses.forEach(addVerse);
+  $('save').textContent = isGoingBack() ? T.saveLive : T.save;
+  $('back').textContent = isGoingBack() ? T.backLive : T.back;
+  changed = false;
+  show('editor');
+}
+
+// The id of the song, or "live" for the one which is live now
+async function openSong(id) {
+  say('');
+  const result = await call('GET', 'songs/' + id);
+  if (!result) { return; }
+  if (needsLogin(result) || result.data.error) { say(describe(result.data), true); return; }
+  fill(result.data);
+}
+
+function getAuthors() {
+  const value = $('authors').value.trim();
+  // An author's name can contain a comma, so names which were not touched are sent back as they were
+  if (value === song.authors.join(', ')) { return song.authors; }
+  return value.split(',').map(name => name.trim()).filter(name => name);
+}
+
+async function save(allowDuplicate) {
+  const body = {title: $('title').value, authors: getAuthors(), verse_order: $('verse_order').value,
+                copyright: $('copyright').value, verses: readVerses(), revision: song.revision,
+                allow_duplicate: allowDuplicate};
+  // What came with the song from Innari.it, and has no field here
+  if (!song.id && song.source) { Object.assign(body, song.source); }
+  $('save').disabled = true;
+  const result = await call(song.id ? 'PUT' : 'POST', 'songs/' + (song.id || ''), body);
+  $('save').disabled = false;
+  if (!result) { return; }
+  if (result.data.error === 'duplicate') {
+    if (confirm(T.duplicate)) { await save(true); }
+    return;
+  }
+  if (needsLogin(result) || result.data.error) { say(describe(result.data), true); return; }
+  const wasGoingBack = isGoingBack(), isNew = !song.id;
+  fill(result.data);
+  $('paste').open = false;
+  if (wasGoingBack) { goBack(true); return; }
+  say(T.saved);
+  if (isNew) { askLive(result.data); }
+}
+
+function askLive(saved) {
+  $('ask_live_text').textContent = T.askLive.replace('{title}', () => saved.title);
+  $('live_yes').onclick = async () => {
+    $('ask_live').close();
+    const result = await call('POST', 'plugins/songs/live', {id: saved.id});
+    if (!result) { return; }
+    if (needsLogin(result)) { say(describe(result.data), true); return; }
+    if (result.data.error) { say(T.notLive, true); return; }
+    // Whoever sends it wants to go on with its slides. The song has just been saved.
+    changed = false;
+    location.href = '/#live';
+  };
+  $('ask_live').showModal();
+}
+$('live_no').onclick = () => $('ask_live').close();
+
+// A photo of a phone is much larger than what is needed to read it
+async function shrink(file) {
+  const SIDE = 3000;
+  // The whole file first: a photo from another app can take a moment to arrive
+  try { file = new Blob([await file.arrayBuffer()], {type: file.type}); } catch (error) { return new Blob([]); }
+  try {
+    const image = await createImageBitmap(file, {imageOrientation: 'from-image'});
+    const scale = Math.min(1, SIDE / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(image.width * scale);
+    canvas.height = Math.round(image.height * scale);
+    // Without a background the transparent parts would be black
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    image.close();
+    return await new Promise(done => canvas.toBlob(blob => done(blob || file), 'image/jpeg', 0.9));
+  } catch (error) { return file; }
+}
+$('photo_choose').onclick = () => $('photo_files').click();
+$('photo_files').onchange = async () => {
+  const files = [...$('photo_files').files], doubtful = [];
+  $('photo_files').value = '';
+  if (!files.length) { return; }
+  say('');
+  $('photo_choose').disabled = true;
+  try {
+    for (const [index, file] of files.entries()) {
+      const tellStep = text => { $('photo_state').textContent = text.replace('{n}', index + 1).replace('{count}', files.length); };
+      tellStep(T.photoSending);
+      const blob = await shrink(file);
+      tellStep(T.photoReading);
+      const result = await call('POST', 'songs/photo', blob);
+      if (!result) { return; }
+      if (needsLogin(result) || result.data.error) { say(describe(result.data), true); return; }
+      if (!result.data.text) { say(T.photoNone, true); continue; }
+      $('pasted').value = [$('pasted').value.trimEnd(), result.data.text].filter(Boolean).join('\n\n');
+      doubtful.push(...result.data.doubtful);
+    }
+  } finally {
+    $('photo_choose').disabled = false;
+    $('photo_state').textContent = '';
+  }
+  if (!$('pasted').value) { return; }
+  $('photo').open = false;
+  // The text stays there, to correct it and find the verses again
+  await findVerses(doubtful.length ? '\n' + T.photoDoubtful + doubtful.join(' · ') : '');
+};
+
+$('login').onsubmit = async event => {
+  event.preventDefault();
+  const code = $('code').value.trim();
+  const result = code ? await call('POST', 'core/pair', {code}) :
+    await call('POST', 'core/login', {username: $('username').value, password: $('password').value,
+      remember: $('remember').checked});
+  if (!result) { return; }
+  if (code && result.status === 401) { result.data.error = 'wrong-code'; }
+  if (!result.data.token) { say(describe(result.data), true); return; }
+  token = result.data.token;
+  openlpLogin.set(token, $('remember').checked);
+  $('password').value = $('code').value = '';
+  goOn();
+};
+openlpLogin.addRequest($('ask'), key => {
+  token = key;
+  openlpLogin.set(token, $('remember').checked);
+  goOn();
+});
+function goOn() {
+  say('');
+  if (song) { show('editor'); } else { start(); }
+}
+// The user could have logged in on another page of OpenLP, which the app shows beside this one
+window.openlpApp = {shown: () => { if (!$('login').hidden && openlpLogin.get()) { goOn(); } }};
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { window.openlpApp.shown(); } });
+$('search').onsubmit = event => { event.preventDefault(); say(''); loadList(); };
+$('new').onclick = async () => {
+  say('');
+  const result = await call('GET', 'songs/innari');
+  isInnariOffered = Boolean(result && result.data.is_offered);
+  fill({title: '', authors: [], verse_order: '', copyright: '', verses: [{type: 'v', number: '1', text: ''}]});
+};
+$('open_live').onclick = () => { listPosition = scrollY; openSong('live'); };
+$('add').onclick = () => {
+  addVerse({type: 'v', number: nextNumber('v'), text: ''});
+  changed = true;
+  document.querySelector('.verse:last-child textarea').focus();
+};
+async function findVerses(remark) {
+  if (readVerses().some(verse => verse.text.trim()) && !confirm(T.replace)) { return; }
+  const result = await call('POST', 'songs/parse', {text: $('pasted').value});
+  if (!result) { return; }
+  if (needsLogin(result) || result.data.error) { say(describe(result.data), true); return; }
+  if (!result.data.verses.length) { say(T.noVerses, true); return; }
+  if (!$('title').value) { $('title').value = result.data.title; }
+  if (!$('authors').value) { $('authors').value = result.data.authors.join(', '); }
+  $('verses').replaceChildren();
+  result.data.verses.forEach(addVerse);
+  $('verse_order').value = result.data.verse_order;
+  $('paste').open = false;
+  changed = true;
+  const doubtful = [...new Set(result.data.warnings.map(warning => warning.section))].filter(name => name)
+    .map(name => T[name[0]] + ' ' + name.slice(1));
+  say(T.checkVerses.replace('{n}', result.data.verses.length) +
+      (doubtful.length ? '\n' + T.checkParts + doubtful.join(', ') : '') + remark);
+}
+$('parse').onclick = () => findVerses('');
+async function readInnari(address) {
+  if (readVerses().some(verse => verse.text.trim()) && !confirm(T.replace)) { return; }
+  $('innari_state').textContent = T.innariWait;
+  const result = await call('POST', 'songs/innari', {address, has_chords: $('innari_chords').checked});
+  $('innari_state').textContent = '';
+  if (!result) { return; }
+  if (needsLogin(result) || result.data.error) { say(describe(result.data), true); return; }
+  const found = result.data;
+  fill({title: found.title, authors: found.authors, verse_order: found.verse_order, copyright: found.copyright,
+    verses: found.verses, source: {comments: found.comments, translators: found.translators, songbook: found.songbook}});
+  $('innari').open = false;
+  changed = true;
+  say(T.innariReady);
+}
+async function findInnari() {
+  const text = $('innari_text').value.trim();
+  if (!text) { return; }
+  say('');
+  $('innari_songs').replaceChildren();
+  if (/innari\.it\//i.test(text)) { await readInnari(text); return; }
+  $('innari_state').textContent = T.innariWait;
+  $('innari_find').disabled = true;
+  const result = await call('GET', 'songs/innari?text=' + encodeURIComponent(text));
+  $('innari_find').disabled = false;
+  $('innari_state').textContent = '';
+  if (!result) { return; }
+  if (needsLogin(result) || result.data.error) { say(describe(result.data), true); return; }
+  $('innari_state').textContent = result.data.songs.length ? '' : T.innariNone;
+  $('innari_songs').replaceChildren(...result.data.songs.map(found => {
+    const line = document.createElement('li');
+    const button = document.createElement('button');
+    const details = document.createElement('small');
+    button.type = 'button';
+    button.textContent = found.title;
+    details.textContent = [found.author, [found.songbook, found.number].filter(Boolean).join(' '), found.line].filter(Boolean).join(' · ');
+    button.append(details);
+    button.onclick = () => readInnari('https://innari.it/innari/?iddoc=' + found.id);
+    line.append(button);
+    return line;
+  }));
+}
+$('innari_find').onclick = findInnari;
+$('innari_text').onkeydown = event => { if (event.key === 'Enter') { event.preventDefault(); findInnari(); } };
+$('editor').oninput = () => { changed = true; };
+$('editor').onsubmit = event => { event.preventDefault(); save(false); };
+$('back').onclick = async () => {
+  if (changed && !confirm(T.discard)) { return; }
+  if (isGoingBack()) { goBack(false); return; }
+  song = null;
+  changed = false;
+  say('');
+  await loadList();
+  scrollTo(0, listPosition);
+};
+window.addEventListener('beforeunload', event => { if (changed) { event.preventDefault(); } });
+// The menu of the web remote opens the live song at once
+async function start() {
+  if (location.hash !== '#live') { loadList(); return; }
+  const result = await call('GET', 'songs/live');
+  if (!result || needsLogin(result)) { return; }
+  history.replaceState(null, '', location.pathname);
+  if (result.data.error) { await loadList(); say(describe(result.data), true); return; }
+  fill(result.data);
+}
+start();
+</script>
+</body>
+</html>

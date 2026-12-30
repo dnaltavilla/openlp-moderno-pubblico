@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en" data-usual-look="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenLP</title>
+<style>
+:root { color-scheme: dark; --back: #101418; --text: #fff; --card: #1b2229; --button: #2a333c; --line: #52606d;
+  --soft: #b8c2cc; --current: #1f2c38; --accent: #8ec5ff; --on-accent: #10202f; --stop: #ff9d92; }
+:root[data-look=light] { color-scheme: light; --back: #eceff6; --text: #1b1f27; --card: #fff; --button: #f4f6fa; --line: #aeb8c6;
+  --soft: #4f5967; --current: #dbe7fb; --accent: #2456a8; --on-accent: #fff; --stop: #a3261c; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--back); color: var(--text); font: 16px/1.4 system-ui, sans-serif; margin: 0; }
+h1 { font-size: 1.4rem; margin: 0 0 .6rem; }
+a { color: var(--accent); }
+.back { background: var(--card); border: 1px solid var(--line); border-radius: 12px; display: inline-block; font-weight: 600;
+  min-height: 48px; padding: .7rem 1rem; text-decoration: none; }
+button, input, .file { background: var(--button); border: 1px solid var(--line); border-radius: 10px; color: var(--text); font: inherit;
+  min-height: 48px; padding: .6rem 1rem; }
+button, .file, .button { cursor: pointer; }
+.button { border: 1px solid var(--line); border-radius: 10px; display: inline-block; padding: .6rem 1rem; }
+.file { text-decoration: none; }
+#shareHelp { background: var(--card); border-radius: 12px; margin: .6rem 0; padding: .7rem .9rem; }
+button.main, .file { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+button[aria-pressed=true] { background: #f2c14e; border-color: #f2c14e; color: #2b2100; }
+button:disabled { cursor: default; opacity: .5; }
+input { width: 100%; }
+label { display: block; margin: .8rem 0 .2rem; }
+.check input { height: 1.3rem; min-height: 0; vertical-align: middle; width: 1.3rem; }
+:focus-visible, .file:focus-within { outline: 3px solid #f2c14e; outline-offset: 2px; }
+[hidden] { display: none !important; }
+#top { display: flex; justify-content: space-between; margin: 0 0 .4rem; }
+#start { margin: 0 auto; max-width: 46rem; padding: 1rem; }
+#message { border-radius: 10px; margin: .8rem 0; }
+#message.error { background: #7a271f; color: #fff; padding: .7rem .9rem; }
+#message.ok { background: #23513a; color: #fff; padding: .7rem .9rem; }
+#message:empty { display: none; }
+.file { display: inline-block; margin: .6rem 0; position: relative; }
+.file input { cursor: pointer; inset: 0; opacity: 0; position: absolute; }
+progress { display: block; height: 14px; margin: .6rem 0; width: 100%; }
+#files { list-style: none; margin: 1rem 0; padding: 0; }
+#files li { align-items: center; background: var(--card); border-radius: 12px; display: flex; flex-wrap: wrap; gap: .8rem;
+  margin-bottom: .6rem; padding: .7rem; }
+#files img { background: #000; border-radius: 6px; height: 68px; object-fit: contain; width: 112px; }
+#files div { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
+#temporary { color: var(--soft); font-size: .9rem; }
+#files small { color: var(--soft); display: block; }
+body { display: flex; flex-direction: column; } #start { width: 100%; }
+#stage { flex: 1; min-height: 0; display: grid; gap: .6rem; grid-template: "tools tools" auto "now side" 1fr "bar bar" auto / 2.4fr 1fr; height: 100%;
+  padding: .6rem; }
+#now { border-radius: 8px; grid-area: now; min-height: 0; overflow: hidden; position: relative; }
+#now.zoomed img, #now.zoomed canvas { cursor: grab; touch-action: none; }
+#zoom { bottom: .5rem; min-width: 48px; opacity: .85; position: absolute; right: .5rem; }
+#now img { background: #000; border-radius: 8px; height: 100%; object-fit: contain; touch-action: pan-y; width: 100%; }
+#screen { background: #000; border-radius: 8px; height: 100%; inset: 0; object-fit: contain; position: absolute; touch-action: pan-y; width: 100%; }
+#black { background: #f2c14e; border-radius: 8px; color: #2b2100; font-weight: 600; left: .6rem; padding: .3rem .7rem;
+  position: absolute; top: .6rem; }
+#side { display: flex; flex-direction: column; gap: .6rem; grid-area: side; min-height: 0; }
+#side h2 { color: var(--soft); font-size: .95rem; margin: 0; }
+#next { aspect-ratio: 16 / 9; background: #000; border-radius: 8px; min-height: 0; object-fit: contain; width: 100%; }
+#clock { background: none; border: 0; font-size: 2.2rem; font-variant-numeric: tabular-nums; padding: 0; }
+#place { font-size: 1.3rem; text-align: center; } #place span { color: var(--soft); display: block; font-size: .8em; }
+#pages { align-content: start; display: grid; flex: 1; gap: .4rem; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  min-height: 0; overflow: auto; }
+#pages button { min-height: 44px; padding: .2rem; }
+#pages button[aria-current] { background: var(--accent); color: var(--on-accent); }
+#notes { background: var(--card); border-radius: 8px; display: flex; flex: 3; flex-direction: column; min-height: 0; min-width: 0;
+  padding: .6rem .6rem .3rem .8rem; }
+#tools { align-items: center; display: flex; gap: .4rem; } #tools h2 { flex: 1; } #tools button { min-height: 40px; }
+#note { flex: 1; font-size: var(--note-size, 1.2rem); margin: .4rem 0 0; min-height: 0; overflow: auto; overflow-wrap: anywhere;
+  overscroll-behavior: contain; white-space: pre-wrap; }
+/* The text goes on below */
+.more-notes #note { -webkit-mask-image: linear-gradient(#000 calc(100% - 2.4rem), transparent); mask-image: linear-gradient(#000 calc(100% - 2.4rem), transparent); }
+#note.none { color: var(--soft); }
+.has-notes #side { grid-template: "title clock" auto "next place" auto "notes notes" 1fr / 1fr 1fr; display: grid; }
+.has-notes #side h2 { align-self: center; } .has-notes #next { grid-area: next; } .has-notes #clock { grid-area: clock; }
+.has-notes #place { grid-area: place; } .has-notes #notes { grid-area: notes; } .has-notes #pages { display: none; }
+#show-tools { display: flex; gap: .4rem; grid-area: tools; min-width: 0; }
+#show-tools button { flex: 1; min-height: 42px; min-width: 0; overflow: hidden; padding: .2rem .5rem; text-overflow: ellipsis; white-space: nowrap; }
+#working { align-items: center; background: var(--accent); border-radius: 0 0 12px 12px; box-shadow: 0 2px 12px #0008; color: var(--on-accent); display: flex; gap: .7rem;
+  left: 50%; max-width: 92vw; padding: .7rem 1.1rem; position: fixed; top: 0; transform: translateX(-50%); width: max-content; z-index: 9; }
+#working span, #now.waiting::after { animation: turn .8s linear infinite; border: 3px solid currentColor; border-radius: 50%; border-right-color: transparent; flex: none; height: 1.3rem; width: 1.3rem; }
+#now.waiting::after { color: #fff; content: ''; height: 2.6rem; left: calc(50% - 1.3rem); position: absolute; top: calc(50% - 1.3rem); width: 2.6rem; }
+@keyframes turn { to { transform: rotate(1turn); } }
+#overview { background: var(--back); display: flex; flex-direction: column; inset: 0; padding: .6rem; position: fixed; z-index: 5; }
+#overview header { align-items: center; display: flex; gap: .6rem; padding-bottom: .6rem; }
+#overview h2 { flex: 1; font-size: 1.2rem; margin: 0; }
+#sheets { align-content: start; display: grid; flex: 1; gap: .6rem; min-height: 0; overflow: auto;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 44vw), 1fr)); padding: 4px 4px env(safe-area-inset-bottom); }
+#sheets button { border-width: 3px; padding: .3rem; text-align: center; }
+#sheets img { aspect-ratio: 16 / 9; background: #000; border-radius: 6px; display: block; object-fit: contain; width: 100%; }
+#sheets button[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+#bar { display: flex; flex-wrap: wrap; gap: .6rem; grid-area: bar; padding-bottom: env(safe-area-inset-bottom); }
+#bar button { flex: 1 1 7rem; min-height: 60px; }
+#bar .main { flex-grow: 2; }
+#more { display: none; }
+.stop { border-color: #b3261e; color: var(--stop); }
+.stop[data-on] { background: #1f7a3a; border-color: #1f7a3a; color: #fff; }
+#media { align-items: center; background: var(--card); border-radius: 10px; display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: .5rem;
+  padding: .4rem .6rem; }
+#media button { flex: 0 1 auto; min-height: 48px; } #media progress { flex: 1 1 6rem; margin: 0; width: auto; }
+#paused { align-items: center; background: #7a4b00; border-radius: 8px; color: #fff; display: flex; flex: 1 0 100%; gap: .6rem;
+  padding: .5rem .5rem .5rem .8rem; }
+#paused span { flex: 1; min-width: 0; overflow-wrap: anywhere; } #bar #paused button { flex: none; }
+.paused #slide { opacity: .45; }
+#mediaTime { font-variant-numeric: tabular-nums; }
+#shareHelp ol { margin: .4rem 0; padding-left: 1.4rem; } #shareHelp li { margin: .5rem 0; }
+#shareHelp small, #loginHelp { color: var(--soft); }
+summary { cursor: pointer; padding: .8rem 0; }
+#code { font-size: 1.6rem; letter-spacing: .3em; max-width: 14rem; text-align: center; }
+@media (orientation: portrait) {
+  #stage { grid-template: "tools" auto "now" 1.3fr "side" 1fr "bar" auto / minmax(0, 1fr); }
+  #side { display: grid; grid-template: "title clock" auto "next place" auto "next pages" 1fr / 1fr 1fr; }
+  #side h2 { grid-area: title; } #next { grid-area: next; } #clock { grid-area: clock; } #place { grid-area: place; }
+  #pages { grid-area: pages; }
+  /* The slide only takes the height which it needs, and the notes have the rest */
+  .has-notes #stage { grid-template: "tools" auto "now" auto "side" minmax(0, 1fr) "bar" auto / minmax(0, 1fr); }
+  .has-notes #now { aspect-ratio: 16 / 9; max-height: 27vh; width: 100%; }
+  .has-notes #side { grid-template: "title clock" auto "next place" auto "notes notes" minmax(0, 1fr) / 1fr 1fr; }
+  .has-notes #next { max-height: 10vh; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  /* A phone: one row of buttons, and the others when they are wanted. The notes get the place. */
+  #more { display: block; flex-grow: .3 !important; }
+  #bar { gap: .4rem; } #bar button { flex-basis: 0; min-height: 52px; padding: .3rem .5rem; } #bar.all button { flex-basis: 30%; }
+  #bar:not(.all) :is(#back, #toRemote, #showOverview) { display: none; }
+  .has-notes #now { max-height: 24vh; } .has-notes #next { max-height: 8vh; }
+  .has-notes #clock { font-size: 1.6rem; min-height: 0; } #notes { padding: .3rem .5rem; } #note { margin: .2rem 0 0; }
+}
+@media (orientation: landscape) {
+  /* The notes have a column of their own, as high as the page */
+  .has-notes #stage { grid-template: "tools tools notes" auto "now now notes" minmax(0, 1fr) "next clock notes" auto "next place notes" auto "bar bar bar" auto
+    / minmax(0, .5fr) minmax(0, .5fr) minmax(0, 1.2fr); }
+  .has-notes #side { display: contents; }
+  .has-notes #side h2 { align-self: start; }
+  .has-notes #side > h2 { background: var(--back); border-radius: 0 0 6px 0; font-size: .8rem; grid-area: next; justify-self: start;
+    padding: 0 .4rem .1rem 0; z-index: 1; }
+  .has-notes #next { max-height: 26vh; } .has-notes #clock { align-self: end; min-height: 0; } .has-notes #place { align-self: start; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  /* A phone: one low row of buttons, and the others when they are wanted */
+  #stage { gap: .4rem; padding: .4rem; }
+  #bar { gap: .4rem; } #bar button { flex-basis: 0; min-height: 44px; padding: .3rem .6rem; }
+  #more { display: block; flex-grow: .4 !important; }
+  #bar:not(.all) :is(#hide, #interrupt) { font-size: .9rem; padding: .3rem .5rem; white-space: nowrap; }
+  #bar:not(.all) :is(#back, #toRemote, #showOverview) { display: none; }
+  #bar.all button { flex-basis: auto; }
+  #clock { font-size: 1.6rem; } #place { font-size: 1.1rem; }
+  #show-tools button { font-size: .85rem; min-height: 36px; padding: .1rem .3rem; }
+  /* The buttons for the size stay beside the text, so that they take none of its lines */
+  #notes { flex-direction: row-reverse; gap: .4rem; padding: .3rem .3rem .3rem .7rem; }
+  #tools { align-self: start; flex-direction: column; } #tools h2 { display: none; } #tools button { min-height: 44px; padding: .2rem .6rem; }
+  #note { margin: 0; }
+}
+/* Only the notes, with the time and the number of the slide */
+.has-notes.big-notes #stage { grid-template: "clock tools place" auto "notes notes notes" minmax(0, 1fr) "bar bar bar" auto / auto minmax(0, 1fr) auto; }
+.has-notes.big-notes #side { display: contents; }
+.big-notes #now, .big-notes #next, .has-notes.big-notes #side > h2 { display: none; }
+.big-notes #clock { font-size: 1.5rem; min-height: 0; text-align: start; } .has-notes.big-notes #place { align-self: center; text-align: end; }
+</style>
+<script src="/openlp-texts.js"></script>
+<script src="/openlp-connection.js"></script>
+<script src="/openlp-app-update.js"></script>
+</head>
+<body>
+<section id="start">
+  <p id="top"><a class="back" href="/" data-t="remote"></a><span id="app-switch" hidden></span></p>
+  <h1 data-t="heading"></h1>
+  <div id="message" role="status" aria-live="polite"></div>
+  <div id="login" hidden>
+  <div id="ask"></div>
+  <form id="pair">
+    <label for="code" data-t="code"></label>
+    <input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="8" required>
+    <p><button class="main" data-t="connect"></button></p>
+    <p id="loginHelp" data-t="codeHelp"></p>
+  </form>
+  <details><summary data-t="withPassword"></summary>
+  <form id="password-form">
+    <p data-t="lanWarning"></p>
+    <label for="username" data-t="username"></label><input id="username" autocomplete="username" required>
+    <label for="password" data-t="password"></label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <p><label class="check"><input id="remember" type="checkbox" checked> <span data-t="remember"></span></label></p>
+    <p><button class="main" data-t="login"></button></p>
+  </form></details></div>
+  <div id="choose" hidden>
+    <p data-t="help"></p>
+    <p id="noOffice" hidden></p>
+    <label class="file"><span data-t="choose"></span>
+      <input id="file" type="file" multiple accept=".pdf,.pptx,.ppt,.ppsx,.pps,.pptm,.odp,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-powerpoint,application/vnd.oasis.opendocument.presentation,image/jpeg,image/png,image/webp,image/gif"></label>
+    <progress id="progress" max="100" hidden></progress>
+    <button id="shareScreen" data-t="shareScreen"></button>
+    <button id="shareSound" data-t="shareSound" hidden></button>
+    <button id="inApp" data-t="inApp" hidden></button>
+    <button id="resume" hidden></button>
+    <button id="freeze" hidden></button>
+    <button id="muteLive" aria-pressed="false" hidden></button>
+    <button id="interruptLive" class="stop" hidden></button>
+    <button id="closeLive" class="stop" data-t="close" hidden></button>
+    <div id="shareHelp" hidden></div>
+    <ul id="files"></ul>
+    <p id="temporary" data-t="temporary" hidden></p>
+  </div>
+  <button id="computer" type="button" hidden></button>
+</section>
+<div id="working" role="status" hidden><span></span><b id="workingText"></b></div>
+<section id="stage" hidden>
+  <div id="show-tools" role="group" hidden>
+    <button id="mute" aria-pressed="false" hidden></button><button id="interrupt" class="stop"></button><button id="close" class="stop" data-t="close"></button>
+  </div>
+  <div id="now"><img id="slide" alt=""><canvas id="screen" width="1280" height="720" hidden></canvas><span id="black" data-t="black" hidden></span><button id="zoom" hidden></button></div>
+  <div id="side">
+    <h2 data-t="next"></h2>
+    <img id="next" alt="">
+    <button id="clock"></button>
+    <div id="place" aria-live="polite"><strong id="number"></strong><span id="steps"></span></div>
+    <div id="notes" hidden>
+      <div id="tools"><h2 data-t="notes"></h2><button id="smaller">A−</button><button id="larger">A+</button>
+        <button id="big" aria-pressed="false">⤢</button></div>
+      <p id="note"></p>
+    </div>
+    <div id="pages"></div>
+  </div>
+  <div id="bar">
+    <div id="paused" role="status" hidden><span id="pausedText"></span><button id="goOn" class="main" data-t="pauseGoOn"></button></div>
+    <div id="media" role="group" hidden>
+      <button id="mediaPlay"></button><button id="mediaStop" data-t="mediaStop"></button>
+      <button id="mediaBack">−10 s</button><button id="mediaForward">+10 s</button>
+      <progress id="mediaPosition" max="1"></progress><span id="mediaTime"></span>
+    </div>
+    <button id="back" data-t="files"></button>
+    <button id="toRemote" hidden>Remote</button>
+    <button id="showOverview" data-t="overview" aria-haspopup="dialog"></button>
+    <button id="hide" data-t="hide"></button>
+    <button id="more" aria-expanded="false">⋯</button>
+    <button id="previous" data-t="previous"></button>
+    <button id="forward" class="main" data-t="forward"></button>
+  </div>
+  <div id="overview" role="dialog" aria-modal="true" aria-labelledby="overviewTitle" hidden>
+    <header><h2 id="overviewTitle" data-t="overview"></h2><button id="closeOverview" data-t="closeOverview"></button></header>
+    <div id="sheets"></div>
+  </div>
+</section>
+<script src="/openlp-login.js"></script>
+<script>
+'use strict';
+const TEXTS = {
+  en: {zoom: 'Zoom in. You can also use two fingers or tap twice.', unzoom: 'Normal size', remote: '← Remote', heading: 'Present from this device', username: 'User name', password: 'Password',
+    login: 'Log in', remember: 'Remember this device', lanWarning: 'Use this page on a network you trust: the connection is not encrypted.',
+    help: 'Choose a PowerPoint file, a PDF or some pictures. The audience sees the slides, only you see the notes and ' +
+      'the next slide.',
+    shareScreen: 'Share the screen', shareSound: '🔊 Send only the sound', openApp: 'Open the app', inApp: 'Go on in the app', getApp: 'Install the app (only the first time)',
+    noApp: 'This copy of OpenLP does not contain the app for Android.',
+    androidHelp: 'Android can only send the screen with the free app of OpenLP, which this computer gives you. To show ' +
+      'only a presentation you do not need it: choose the file here.',
+    installHelp: 'If the browser warns about the file, choose to keep it. Open it and allow the browser to install apps. If Samsung blocks it, switch off for a ' +
+      'moment: Settings, Security and privacy, Auto Blocker.',
+    openHelp: 'Then come back to this page and press here:',
+    chooseHelp: 'Confirm what Android asks. From Android 14 you can also choose a single app, so that the rest stays private.',
+    code: 'Code shown by OpenLP', connect: 'Connect', codeHelp: 'It is in the Present window on the computer, below the ' +
+      'QR code. If you scan the code with the camera you do not have to write anything.',
+    withPassword: 'Or with user name and password', wrongCode: 'This code is wrong or has expired. Look at the ' +
+      'computer: it shows a new one.',
+    media: 'Video of this slide', mediaPlay: '▶ Play', mediaPause: '❚❚ Pause', mediaStop: '■ Stop',
+    mediaBack: '10 seconds back', mediaForward: '10 seconds forward',
+    iosHelp: 'iPad and iPhone send their screen with AirPlay: in OpenLP open Tools, Present, iPad or iPhone. ' +
+      'With a file here you also have the notes.',
+    freeze: 'Pause the sharing', unfreeze: '▶ Resume the sharing', interrupt: '■ Stop', goOn: '▶ Resume', interrupted: 'The presentation has been ended',
+    mute: '🔇 Mute', unmute: '🔊 Sound on', close: '✕ Close', loading: 'Loading {title}…', wait: 'Waiting for OpenLP…',
+    paused: 'Paused at slide {number}. On the screen: {title}', pauseGoOn: '▶ Resume',
+    notes: 'Notes', noNotes: 'No notes for this slide', smaller: 'Smaller notes', larger: 'Larger notes', big: 'Only the notes', more: 'More', steps: 'Animation {done} of {total}',
+    overview: 'All slides', closeOverview: 'Close',
+    choose: 'Choose a file', sending: 'Sending…', preparing: 'Preparing the slides…', ready: 'Ready: ',
+    show: 'Present', remove: 'Delete', removeAsk: 'Delete this copy from the computer?', pages: 'slides',
+    keep: 'Keep', kept: 'It is in the library of OpenLP.', keepWhy: 'Add it to the library of OpenLP, where it stays',
+    temporary: 'OpenLP deletes these files by itself after they were shown. To keep one, press “Keep”.',
+    resume: 'Back to the presentation', next: 'Next slide', forward: 'Next ▶', previous: '◀ Previous',
+    hide: 'Black screen', black: 'The audience sees a black screen', files: 'Files', clock: 'Time. Tap to start again',
+    end: 'End', now: 'Slide', replace: 'Something else is live now: {title}. Replace it?',
+    alreadySharing: '{name} is sharing now. If you go on, that sharing is interrupted.', interruptOther: 'Interrupt and share', keepOther: 'Cancel',
+    errors: {'default-password': 'Change the default password first: in OpenLP open Settings, Configure OpenLP, API.',
+      'login-required': 'You have to log in: type the code shown by OpenLP, or check the user name and the password.',
+      'blocked': 'Too many attempts. Wait a minute.', 'busy': 'OpenLP is busy. Try again.',
+      'too-large': 'The files are too large (200 MB at most).', 'wrong-type': 'Choose one PowerPoint file or PDF, or only pictures.',
+      'plugin-off': 'PowerPoint files need the “Presentations” plugin: in OpenLP open Settings, Manage Plugins, and activate it.',
+      'images-off': 'The “Images” plugin is needed: in OpenLP open Settings, Manage Plugins, and activate it.', 'not-saved': 'The file could not be saved on the computer.',
+      'no-office': 'To show PowerPoint files, install PowerPoint or LibreOffice on the OpenLP computer.',
+      'password': 'This PDF is protected with a password.', 'damaged': 'This file cannot be read.',
+      'too-many-pages': 'There are too many pages (500 at most).', 'not-found': 'This presentation is not there any more.',
+      'is-live': 'It is on the screen now.', 'not-possible': 'The screen cannot be received: look at the computer.', 'offline': 'OpenLP cannot be reached.', 'other': 'It did not work.'}},
+  it: {zoom: 'Ingrandisci. Si possono usare anche due dita o il doppio tocco.', unzoom: 'Dimensione normale', remote: '← Remote', heading: 'Presenta da questo dispositivo', username: 'Nome utente', password: 'Password',
+    login: 'Accedi', remember: 'Ricorda questo dispositivo', lanWarning: 'Connessione non cifrata: utilizzare solo in una rete attendibile.',
+    help: 'Selezionare un file PowerPoint, un PDF o delle immagini. Note e slide successiva sono visibili solo ' +
+      'su questo dispositivo.',
+    shareScreen: 'Condividi lo schermo', shareSound: '🔊 Trasmetti solo l’audio', openApp: 'Apri l’app', inApp: 'Continua nell’app', getApp: 'Installa l’app (solo la prima volta)',
+    noApp: 'Questa copia di OpenLP non contiene l’app per Android.',
+    androidHelp: 'La condivisione dello schermo da Android richiede l’app gratuita di OpenLP. Per mostrare ' +
+      'una presentazione è sufficiente selezionare il file in questa pagina.',
+    installHelp: 'Confermare il download, aprire il file e autorizzare l’installazione. Sui dispositivi Samsung può essere necessario disattivare ' +
+      'temporaneamente il Blocco automatico (Impostazioni, Sicurezza e privacy).',
+    openHelp: 'Tornare su questa pagina e selezionare:',
+    chooseHelp: 'Confermare la richiesta di Android. Da Android 14 è possibile condividere una singola app.',
+    code: 'Codice mostrato da OpenLP', connect: 'Collega', codeHelp: 'Il codice è indicato nella finestra Presenta di OpenLP, sotto il codice QR. ' +
+      'Con il QR l’accesso è automatico.',
+    withPassword: 'Oppure con nome utente e password', wrongCode: 'Codice errato o scaduto. Inserire il nuovo codice ' +
+      'mostrato sul computer.',
+    media: 'Video di questa slide', mediaPlay: '▶ Riproduci', mediaPause: '❚❚ Pausa', mediaStop: '■ Ferma',
+    mediaBack: '10 secondi indietro', mediaForward: '10 secondi avanti',
+    iosHelp: 'iPad e iPhone condividono lo schermo con AirPlay: in OpenLP aprire Strumenti, Presenta, iPad o ' +
+      'iPhone. La presentazione da file include anche le note.',
+    freeze: 'Metti in pausa la condivisione', unfreeze: '▶ Riprendi la condivisione', interrupt: '■ Ferma', goOn: '▶ Riprendi', interrupted: 'La presentazione è interrotta',
+    mute: '🔇 Silenzia', unmute: '🔊 Riattiva audio', close: '✕ Chiudi', loading: 'Caricamento di {title}…', wait: 'In attesa di OpenLP…',
+    paused: 'In pausa alla slide {number}. Sullo schermo: {title}', pauseGoOn: '▶ Riprendi',
+    notes: 'Note', noNotes: 'Nessuna nota per questa slide', smaller: 'Note più piccole', larger: 'Note più grandi', big: 'Solo note', more: 'Altro', steps: 'Animazione {done} di {total}',
+    overview: 'Tutte le slide', closeOverview: 'Chiudi',
+    choose: 'Scegli un file', sending: 'Invio in corso…', preparing: 'Preparazione delle slide…', ready: 'Pronta: ',
+    show: 'Presenta', remove: 'Elimina', removeAsk: 'Eliminare questa copia dal computer?', pages: 'slide',
+    keep: 'Conserva', kept: 'Si trova nella raccolta di OpenLP.', keepWhy: 'Aggiungerlo alla raccolta di OpenLP, dove resta',
+    temporary: 'OpenLP elimina da solo questi file dopo che sono stati presentati. Per tenerne uno premere «Conserva».',
+    resume: 'Torna alla presentazione', next: 'Prossima slide', forward: 'Avanti ▶', previous: '◀ Indietro',
+    hide: 'Schermo nero', black: 'Schermo nero attivo', files: 'File', clock: 'Tempo trascorso. Toccare per azzerare',
+    end: 'Fine', now: 'Slide', replace: 'In diretta: {title}. Sostituire?',
+    alreadySharing: '{name} sta già condividendo. Continuando, la sua condivisione viene interrotta.', interruptOther: 'Interrompi e condividi', keepOther: 'Annulla',
+    errors: {'default-password': 'È necessario cambiare la password predefinita in OpenLP: Impostazioni, Configura OpenLP, API.',
+      'login-required': 'Accesso necessario: inserire il codice mostrato da OpenLP, oppure verificare nome utente e password.',
+      'blocked': 'Troppi tentativi. Riprovare tra un minuto.', 'busy': 'OpenLP è occupato. Riprovare.',
+      'too-large': 'I file sono troppo grandi (al massimo 200 MB).', 'wrong-type': 'Selezionare un solo file PowerPoint o PDF, oppure solo immagini.',
+      'plugin-off': 'Per i file PowerPoint serve il plugin Presentazione: in OpenLP aprire Impostazioni, Gestione plugin e attivarlo.',
+      'images-off': 'Serve il plugin Immagini: in OpenLP aprire Impostazioni, Gestione plugin e attivarlo.', 'not-saved': 'Impossibile salvare il file sul computer.',
+      'no-office': 'Per mostrare i file PowerPoint installare PowerPoint o LibreOffice sul computer con OpenLP.',
+      'password': 'Questo PDF è protetto da una password.', 'damaged': 'File non leggibile.',
+      'too-many-pages': 'Numero massimo di pagine superato (500).', 'not-found': 'Presentazione non più disponibile.',
+      'is-live': 'La presentazione è in diretta.', 'not-possible': 'Impossibile ricevere lo schermo. Verificare sul computer.', 'offline': 'OpenLP non risponde.', 'other': 'Operazione non riuscita.'}}
+};
+const language = openlpTexts.find(TEXTS);
+const T = openlpTexts.get(TEXTS, language);
+const get = id => document.getElementById(id);
+let token = openlpLogin.get();
+let isWebWanted = false, pairCode = '', media = null, mediaSince = 0, shareTimer = 0, renewLink = null;
+let state = null, shown = null, row = -1, startTime = 0, notes = [], noteSize = 0;
+const pictures = new Map();
+
+document.documentElement.lang = language;
+document.querySelectorAll('[data-t]').forEach(item => { item.textContent = T[item.dataset.t]; });
+get('clock').setAttribute('aria-label', T.clock);
+get('clock').title = T.clock;
+get('resume').textContent = T.resume;
+get('media').setAttribute('aria-label', T.media);
+[['mediaBack', '−'], ['mediaForward', '+']].forEach(([id]) => get(id).setAttribute('aria-label', T[id]));
+// The QR code of the window has a code which works once. It never goes to the server as a part of the address.
+function readPairCode() {
+  const found = /^#pair=([\w-]+)(&web)?$/.exec(location.hash);
+  if (!found) { return false; }
+  pairCode = found[1];
+  isWebWanted = Boolean(found[2]);
+  history.replaceState(null, '', location.pathname);
+  return true;
+}
+readPairCode();
+window.addEventListener('hashchange', () => { if (readPairCode()) { start(); } });
+// The app shows the same page, and can send the screen too. If it is not installed Android comes back here.
+const getOpenLink = code => `intent://open?${new URLSearchParams({page: location.host, pair: code})}#Intent;scheme=openlp;` +
+  `package=org.openlp.presenter;S.browser_fallback_url=${encodeURIComponent(location.origin + '/presenter#pair=' + code + '&web')};end`;
+async function start() {
+  if (isWebWanted) { window.openlpAppUpdate.invite(true); }
+  if (pairCode && isAndroid && !window.OpenLPApp && !isWebWanted) {
+    // The code only works once, so it is not used here before it is clear that the app does not open
+    const code = pairCode;
+    pairCode = '';
+    location.href = getOpenLink(code);
+    await new Promise(done => setTimeout(done, 1500));
+    if (isWebWanted) { return; }
+    if (document.hidden) {
+      document.addEventListener('visibilitychange', () => load(), {once: true});
+      return;
+    }
+    pairCode = code;
+  }
+  load();
+}
+async function pair(code) {
+  const result = await call('POST', 'core/pair', {code});
+  if (!result.token) { return result.error === 'login-required' ? 'wrong' : result.error || 'other'; }
+  token = result.token;
+  openlpLogin.set(token, true);
+  return '';
+}
+
+let messageTime = 0;
+function say(text, isError) {
+  messageTime = Date.now();
+  get('message').textContent = text || '';
+  get('message').className = isError ? 'error' : 'ok';
+}
+async function call(method, path, body) {
+  let response;
+  const used = token;
+  const send = () => fetch('/api/v2/' + path, {method, cache: 'no-store', body: body && JSON.stringify(body),
+    headers: {'Authorization': used, ...(body ? {'Content-Type': 'application/json'} : {})}});
+  try {
+    // The Wi-Fi can lose one request, or Android ends it while another app is open. Only to read something twice is harmless.
+    response = await (method === 'GET' ? send().catch(() => new Promise(done => setTimeout(done, 700)).then(send)) : send());
+  } catch (error) {
+    return {error: 'offline'};
+  }
+  const data = await response.json().catch(() => ({}));
+  if (response.ok) { return data; }
+  return {error: response.status === 401 ? 'login-required' : response.status === 429 ? 'blocked' : data.error || 'other', used, name: data.name};
+}
+function fail(result) {
+  if (['login-required', 'default-password'].includes(result.error)) {
+    // Somebody has logged in while this answer was on its way, so it says nothing about the new login
+    if (result.used !== undefined && token && result.used !== token) { load(); return; }
+    leave();
+    get('login').hidden = false;
+    get('choose').hidden = true;
+    // Nothing is wrong when the page has just been opened
+    say(token && result.error === 'login-required' ? T.errors[result.error] : '', true);
+    openlpLogin.forget(token);
+    token = '';
+  } else {
+    say(T.errors[result.error] || T.errors.other, true);
+  }
+}
+// A picture can not send the login, so its content is loaded here
+async function getPicture(id, number, isSmall) {
+  const key = `${id}/${number}/${isSmall}`;
+  if (!pictures.has(key)) {
+    const loading = fetch(`/api/v2/presenter/${id}/slides/${number}${isSmall ? '?size=small' : ''}`,
+      {headers: {'Authorization': token}}).then(response => {
+      if (!response.ok) { throw new Error(response.status); }
+      return response.blob();
+    }).then(blob => URL.createObjectURL(blob));
+    pictures.set(key, loading);
+    loading.catch(() => pictures.delete(key));
+    if (pictures.size > 60) {
+      const [oldKey, old] = pictures.entries().next().value;
+      pictures.delete(oldKey);
+      old.then(URL.revokeObjectURL, () => {});
+    }
+  }
+  return pictures.get(key);
+}
+async function setPicture(image, id, number, isSmall) {
+  const key = `${id}/${number}`;
+  image.dataset.key = key;
+  const isWanted = () => image.dataset.key === key;
+  let isThere = false;
+  const box = image === get('slide') ? get('now') : null;
+  const wait = box && setTimeout(() => { if (isWanted() && !isThere) { box.classList.add('waiting'); } }, 300);
+  // The picture of another slide must never stay below a new number: until the right one is there, its small copy is
+  // seen, which has mostly been loaded as the next one, or nothing
+  const timer = setTimeout(() => { if (isWanted() && !isThere) { image.removeAttribute('src'); } }, 400);
+  if (!isSmall && pictures.has(`${key}/true`)) {
+    pictures.get(`${key}/true`).then(url => { if (isWanted() && !isThere) { clearTimeout(timer); image.src = url; } }, () => {});
+  }
+  while (isWanted()) {
+    try {
+      const url = await getPicture(id, number, isSmall);
+      // Another one could have been asked for in the meantime
+      if (isWanted()) { isThere = true; image.src = url; if (box) { clearTimeout(wait); box.classList.remove('waiting'); } }
+      return;
+    } catch (error) {
+      if (error.message === '404') { return; }
+      await new Promise(done => setTimeout(done, 1000));
+    }
+  }
+}
+
+function showFiles() {
+  get('temporary').hidden = !state.presentations.some(item => item.is_temporary);
+  get('files').replaceChildren(...state.presentations.map(item => {
+    const line = document.createElement('li');
+    const image = document.createElement('img');
+    const text = document.createElement('div');
+    const count = document.createElement('small');
+    const show = document.createElement('button');
+    const remove = document.createElement('button');
+    image.alt = '';
+    setPicture(image, item.id, 1, true);
+    text.textContent = item.title;
+    count.textContent = `${item.count} ${T.pages}`;
+    text.append(count);
+    show.textContent = T.show;
+    show.className = 'main';
+    show.onclick = () => present(item.id);
+    remove.textContent = T.remove;
+    remove.onclick = async () => {
+      if (!confirm(T.removeAsk)) { return; }
+      const result = await call('DELETE', 'presenter/' + item.id);
+      if (result.error) { fail(result); }
+      load();
+    };
+    line.append(image, text, show);
+    if (item.saved) {
+      const kept = document.createElement('small');
+      kept.textContent = T.kept;
+      text.append(kept);
+    } else if (item.is_temporary) {
+      const keep = document.createElement('button');
+      keep.textContent = T.keep;
+      keep.title = T.keepWhy;
+      keep.onclick = async () => {
+        keep.disabled = true;
+        const result = await call('POST', `presenter/${item.id}/library`);
+        keep.disabled = false;
+        if (result.error) { fail(result); } else { say(T.kept); }
+        load();
+      };
+      line.append(keep);
+    }
+    line.append(remove);
+    return line;
+  }));
+}
+// The browsers of phones and tablets can not send the screen, the app and the computers can
+const isAndroid = window.openlpAppUpdate.isAndroid;
+const isIos = /iPad|iPhone/i.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+function makeLink(text, address, isMain) {
+  const link = document.createElement('a');
+  link.textContent = text;
+  link.href = address;
+  link.className = isMain ? 'file' : 'button';
+  return link;
+}
+function getAppLink(values) {
+  const app = `${location.origin}/openlp-presenter.apk`;
+  return `intent://share?${values}#Intent;scheme=openlp;package=org.openlp.presenter;` +
+    `S.browser_fallback_url=${encodeURIComponent(app)};end`;
+}
+const getShareValues = result => new URLSearchParams({host: location.hostname, page: location.host, ...result}).toString();
+// Android stops the timers of a page which is not visible, e.g. while the app is installed
+document.addEventListener('visibilitychange', () => { if (!document.hidden && renewLink) { renewLink(); } });
+// Somebody else is sharing. The answer has to be a click, because the browser only opens the next page after one.
+function askToInterrupt(kind, name) {
+  const help = get('shareHelp'), text = document.createElement('p');
+  text.textContent = T.alreadySharing.replace('{name}', () => name);
+  text.setAttribute('role', 'alert');
+  const [go, keep] = [T.interruptOther, T.keepOther].map(label => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    return button;
+  });
+  go.id = 'interruptOther';
+  go.onclick = () => share(kind, true);
+  keep.onclick = () => { help.replaceChildren(); help.hidden = true; };
+  help.replaceChildren(text, go, ' ', keep);
+  help.hidden = false;
+  help.scrollIntoView({block: 'nearest'});
+}
+async function share(kind, isReplacing = false) {
+  clearInterval(shareTimer);
+  renewLink = null;
+  const help = get('shareHelp');
+  help.replaceChildren();
+  help.hidden = !isAndroid && !isIos || Boolean(window.OpenLPApp);
+  if (isIos) { help.textContent = T.iosHelp; return; }
+  // The page has to be opened by the click, or the browser blocks it
+  const page = isAndroid ? null : window.open('', '_blank');
+  const result = await call('POST', 'presenter/share', {replace: isReplacing});
+  if (result.error) {
+    if (page) { page.close(); }
+    if (result.error === 'already-sharing') {
+      askToInterrupt(kind, result.name);
+      return;
+    }
+    fail(result);
+    return;
+  }
+  // What the app asks first
+  const addKind = values => kind ? `${values}&kind=${kind}` : values;
+  const values = addKind(getShareValues(result));
+  if (window.OpenLPApp) {
+    window.OpenLPApp.share(values);
+  } else if (isAndroid) {
+    const app = `${location.origin}/openlp-presenter.apk`;
+    const text = document.createElement('p');
+    text.textContent = state.has_app ? T.androidHelp : T.noApp;
+    help.append(text);
+    if (!state.has_app) { return; }
+    const list = document.createElement('ol');
+    const open = makeLink(T.openApp, getAppLink(values), true);
+    [[makeLink(T.getApp, app, false), T.installHelp], [T.openHelp, open], [T.chooseHelp]].forEach(parts => {
+      const line = document.createElement('li');
+      parts.forEach((part, index) => {
+        if (index) { line.append(document.createElement('br')); }
+        if (part === T.installHelp) {
+          line.append(document.createElement('small'));
+          line.lastChild.textContent = part;
+        } else { line.append(part); }
+      });
+      list.append(line);
+    });
+    help.append(list);
+    // Installing takes a while, and what is in the link only works for some minutes
+    renewLink = async () => {
+      const next = await call('POST', 'presenter/share', {replace: isReplacing});
+      if (!next.error) { open.href = getAppLink(addKind(getShareValues(next))); }
+    };
+    shareTimer = setInterval(renewLink, 90000);
+  } else {
+    const address = `https://${location.hostname}:${result.port}/#ticket=${result.ticket}`;
+    if (page) { page.location = address; } else { location.href = address; }
+  }
+}
+get('shareScreen').onclick = () => share('');
+get('shareSound').onclick = () => share('audio');
+// Browsers of computers ask in the page which opens
+get('shareSound').hidden = !isAndroid;
+get('inApp').onclick = async () => {
+  const result = await call('POST', 'presenter/pair');
+  if (result.error) { fail(result); } else { location.href = getOpenLink(result.pair); }
+};
+// Something takes longer than usual: it is told, so that nobody presses twice
+const waits = new Set();
+function working(text, delay = 0) {
+  const wait = {text, isSeen: !delay};
+  waits.add(wait);
+  const timer = setTimeout(() => { wait.isSeen = true; showWorking(); }, delay);
+  showWorking();
+  return () => { clearTimeout(timer); waits.delete(wait); showWorking(); };
+}
+function showWorking() {
+  const wait = [...waits].filter(item => item.isSeen).pop();
+  get('working').hidden = !wait;
+  get('workingText').textContent = wait ? wait.text : '';
+}
+let loadingDone = null;
+let failures = 0, lastLoad = 0, shownLoad = 0;
+// The commands go one after the other, and an answer from before a command must not bring the old slide back
+let commands = Promise.resolve(), commandCount = 0;
+function inOrder(command) {
+  commandCount += 1;
+  const done = working(T.wait, 500);
+  commands = commands.then(command).catch(() => {}).finally(() => { commandCount += 1; done(); });
+  return commands;
+}
+async function load() {
+  const number = ++lastLoad, count = commandCount;
+  const result = await call('GET', 'presenter/');
+  if (number < shownLoad) { return; }
+  if (count !== commandCount && !result.error) {
+    // The last of the commands asks again
+    return;
+  }
+  shownLoad = number;
+  if (result.loading) {
+    // The computer opens a presentation, and answers again when it is there
+    loadingDone = loadingDone || working(T.loading.replace('{title}', () => result.loading));
+    setTimeout(load, 400);
+    return;
+  }
+  if (loadingDone) { loadingDone(); loadingDone = null; }
+  failures = result.error === 'offline' ? failures + 1 : 0;
+  if (failures && (failures < 2 || document.hidden)) {
+    // It asks again before it says that nobody answers
+    if (!document.hidden) { setTimeout(() => { if (failures) { load(); } }, 1500); }
+    return;
+  }
+  if (pairCode && ['login-required', 'default-password'].includes(result.error)) {
+    const code = pairCode;
+    pairCode = '';
+    const error = await pair(code);
+    if (!error) { return load(); }
+    fail(result);
+    say(error === 'wrong' ? T.wrongCode : T.errors[error] || T.errors.other, true);
+    return;
+  }
+  pairCode = result.error ? pairCode : '';
+  if (result.error) {
+    if (result.error === 'login-required' || get('stage').hidden) { fail(result); }
+    return;
+  }
+  // What was said is no longer true. The user still has the time to read why something did not work.
+  if (get('message').textContent === T.errors.offline && Date.now() - messageTime > 3000) { say(''); }
+  if ([T.errors['login-required'], T.wrongCode].includes(get('message').textContent)) { say(''); }
+  const hasOtherFiles = !state || JSON.stringify(state.presentations) !== JSON.stringify(result.presentations);
+  state = result;
+  get('login').hidden = true;
+  get('inApp').hidden = !isAndroid || Boolean(window.OpenLPApp);
+  get('choose').hidden = false;
+  get('resume').hidden = !getOwnId();
+  showInterrupt();
+  get('noOffice').hidden = state.has_office;
+  get('noOffice').textContent = state.has_office ? '' : T.errors[state.office_problem] || T.errors['no-office'];
+  if (hasOtherFiles) { showFiles(); }
+  if (shown && !isPaused() && state.live.id !== shown) {
+    // The operator has shown another presentation
+    leave();
+  }
+  if (shown) { showSlide(); }
+}
+// Something else, like a verse, can take the place of the presentation for a while. Its slides and notes stay here.
+const isPaused = () => Boolean(state.paused && state.paused.id === shown && state.live.id !== shown);
+const getOwnId = () => state.live.id || state.paused && state.paused.id;
+const getView = () => isPaused() ? {...state.live, ...state.paused, hidden: false, interrupted: false, media: null, has_steps: false} : state.live;
+async function present(id) {
+  if (state.live.title && state.live.id !== id && !state.live.hidden &&
+      !confirm(T.replace.replace('{title}', state.live.title))) { return; }
+  const done = working(T.loading.replace('{title}', () => (state.presentations.find(item => item.id === id) || {title: ''}).title));
+  document.querySelectorAll('#files button').forEach(button => { button.disabled = true; });
+  try {
+    const result = await call('POST', `presenter/${id}/live`);
+    if (result.error) { fail(result); return; }
+    startTime = Date.now();
+    await load();
+    enter();
+  } finally {
+    done();
+    document.querySelectorAll('#files button').forEach(button => { button.disabled = false; });
+  }
+}
+function enter() {
+  if (!state || !getOwnId()) { return; }
+  shown = getOwnId();
+  row = -1;
+  notes = (state.presentations.find(item => item.id === shown) || {notes: []}).notes;
+  document.body.classList.toggle('has-notes', notes.some(note => note.trim()));
+  get('notes').hidden = !document.body.classList.contains('has-notes');
+  startTime = startTime || Date.now();
+  say('');
+  get('start').hidden = true;
+  get('stage').hidden = get('show-tools').hidden = false;
+  get('pages').replaceChildren(...Array.from({length: state.live.count}, (_, index) => {
+    const button = document.createElement('button');
+    button.textContent = index + 1;
+    button.setAttribute('aria-label', `${T.now} ${index + 1}`);
+    button.onclick = () => go(index);
+    return button;
+  }));
+  get('sheets').replaceChildren(...Array.from({length: state.live.count}, (_, index) => {
+    const button = document.createElement('button');
+    const image = document.createElement('img');
+    image.alt = '';
+    button.append(image, String(index + 1));
+    button.setAttribute('aria-label', `${T.now} ${index + 1}`);
+    button.onclick = () => { closeOverview(); go(index); };
+    return button;
+  }));
+  showSlide();
+}
+// There can be hundreds of slides, so a picture is only loaded when it is about to be seen
+let sheetsWatcher = null;
+function openOverview() {
+  get('overview').hidden = false;
+  const id = shown;
+  sheetsWatcher = new IntersectionObserver(entries => entries.filter(entry => entry.isIntersecting).forEach(entry => {
+    sheetsWatcher.unobserve(entry.target);
+    setPicture(entry.target.firstChild, id, [...get('sheets').children].indexOf(entry.target) + 1, true);
+  }), {root: get('sheets'), rootMargin: '300px'});
+  [...get('sheets').children].forEach(button => { if (!button.firstChild.src) { sheetsWatcher.observe(button); } });
+  const current = get('sheets').children[row];
+  if (current) {
+    current.scrollIntoView({block: 'center'});
+    current.focus({preventScroll: true});
+  }
+}
+function closeOverview() {
+  if (get('overview').hidden) { return; }
+  sheetsWatcher.disconnect();
+  get('overview').hidden = true;
+  get('showOverview').focus();
+}
+get('showOverview').onclick = openOverview;
+get('closeOverview').onclick = closeOverview;
+function leave() {
+  shown = null;
+  updateScreen();
+  closeOverview();
+  get('start').hidden = false;
+  get('stage').hidden = get('show-tools').hidden = true;
+}
+function showSlide() {
+  const {selected, count, hidden, media: video, has_steps: hasSteps} = getView(), isWaiting = isPaused();
+  document.body.classList.toggle('paused', isWaiting);
+  get('paused').hidden = !isWaiting;
+  if (isWaiting) {
+    get('pausedText').textContent = T.paused.replace('{number}', selected + 1).replace('{title}', () => state.live.title || '–');
+  }
+  get('hide').hidden = get('show-tools').hidden = isWaiting;
+  // With animations there can be more to come on the last slide too
+  get('previous').disabled = selected === 0 && !hasSteps;
+  get('forward').disabled = selected + 1 >= count && !hasSteps;
+  get('black').hidden = !hidden;
+  get('black').textContent = state.live.interrupted ? T.interrupted : T.black;
+  get('hide').setAttribute('aria-pressed', hidden);
+  setMedia(video);
+  updateScreen();
+  showSteps();
+  checkZoom();
+  if (selected === row) { return; }
+  row = selected;
+  setPicture(get('slide'), shown, row + 1, false);
+  get('slide').alt = `${T.now} ${row + 1}`;
+  const hasNext = row + 1 < count;
+  get('next').style.visibility = hasNext ? '' : 'hidden';
+  if (hasNext) {
+    setPicture(get('next'), shown, row + 2, true);
+    // It is there at once when it is its turn
+    getPicture(shown, row + 2, false).catch(() => {});
+  }
+  get('number').textContent = `${row + 1} / ${count}` + (hasNext ? '' : ` · ${T.end}`);
+  const note = (notes[row] || '').trim();
+  get('note').textContent = note || T.noNotes;
+  get('note').className = note ? '' : 'none';
+  get('note').scrollTop = 0;
+  fitNote();
+  markPage('sheets');
+  markPage('pages');
+}
+// The picture of a slide has all of its animations. When another program shows them one by one, this is what the audience
+// really sees now: OpenLP sends it when it changes, and the page asks for the next one when it is ready.
+let screenSocket = null, screenTimer = 0;
+const isScreenWanted = () => Boolean(shown && !document.hidden && getView().has_steps && !state.live.hidden &&
+  !state.live.interrupted && !document.body.classList.contains('big-notes'));
+function updateScreen() {
+  clearTimeout(screenTimer);
+  if (isScreenWanted()) {
+    if (!screenSocket) { openScreen(); }
+  } else {
+    get('screen').hidden = true;
+    if (screenSocket) { const own = screenSocket; screenSocket = null; own.close(); }
+  }
+}
+let socketPort = 0;
+async function openScreen() {
+  if (!socketPort) {
+    const result = await call('GET', 'core/system');
+    socketPort = result.websocket_port || 0;
+    if (screenSocket || !isScreenWanted()) { return; }
+    if (!socketPort) { screenTimer = setTimeout(updateScreen, 1500); return; }
+  }
+  const own = screenSocket = new WebSocket(`ws://${location.hostname}:${socketPort}/main`);
+  own.binaryType = 'arraybuffer';
+  own.onmessage = async event => {
+    try {
+      const picture = await createImageBitmap(new Blob([event.data], {type: 'image/jpeg'}));
+      if (own === screenSocket) {
+        const canvas = get('screen');
+        if (canvas.width !== picture.width || canvas.height !== picture.height) {
+          canvas.width = picture.width;
+          canvas.height = picture.height;
+        }
+        canvas.getContext('2d', {alpha: false}).drawImage(picture, 0, 0);
+        canvas.hidden = false;
+      }
+      picture.close();
+    } catch (error) { /* The next one is better */ } finally {
+      if (own.readyState === WebSocket.OPEN) { own.send('1'); }
+    }
+  };
+  own.onclose = () => {
+    if (own !== screenSocket) { return; }
+    // An old picture must not stay. Until it works again there is the one of the slide.
+    screenSocket = null;
+    socketPort = 0;
+    get('screen').hidden = true;
+    screenTimer = setTimeout(updateScreen, 1500);
+  };
+}
+document.addEventListener('visibilitychange', updateScreen);
+// Where the presenter is in the animations of this slide
+function showSteps() {
+  const steps = getView().steps;
+  get('steps').textContent = steps && !isPaused() ? T.steps.replace('{done}', steps.done).replace('{total}', steps.total) : '';
+}
+function markPage(name) {
+  [...get(name).children].forEach((button, index) => {
+    if (index === row) {
+      button.setAttribute('aria-current', 'true');
+      button.scrollIntoView({block: 'nearest'});
+    } else { button.removeAttribute('aria-current'); }
+  });
+}
+// The videos inside of PowerPoint slides
+function setMedia(value) {
+  media = value || null;
+  mediaSince = Date.now();
+  showMedia();
+}
+function showMedia() {
+  get('media').hidden = !media;
+  if (!media) { return; }
+  const format = value => `${Math.floor(value / 60000)}:${String(Math.floor(value / 1000) % 60).padStart(2, '0')}`;
+  const position = Math.min(media.length, media.position + (media.is_playing ? Date.now() - mediaSince : 0));
+  get('mediaPlay').textContent = media.is_playing ? T.mediaPause : T.mediaPlay;
+  get('mediaPosition').max = Math.max(1, media.length);
+  get('mediaPosition').value = position;
+  get('mediaTime').textContent = `${format(position)} / ${format(media.length)}`;
+}
+async function controlMedia(action) {
+  const result = await call('POST', 'presenter/media', {action});
+  if (result.error) { fail(result); return; }
+  setMedia(result.media);
+}
+get('mediaPlay').onclick = () => controlMedia(media.is_playing ? 'pause' : 'play');
+get('mediaStop').onclick = () => controlMedia('stop');
+get('mediaBack').onclick = () => controlMedia('back');
+get('mediaForward').onclick = () => controlMedia('forward');
+const go = index => inOrder(() => goTo(index));
+async function goTo(index) {
+  if (!shown || index < 0 || index >= getView().count) { return; }
+  // While it is paused only the presenter sees another slide, and it goes on from there
+  const isWaiting = isPaused();
+  const result = await (isWaiting ? call('POST', 'presenter/paused', {action: 'go', slide: index}) : call('POST', 'controller/show', {id: index}));
+  if (result.error) { fail(result); loadSoon(); return; }
+  if (isWaiting && state.paused) { state.paused.selected = index; } else { state.live.selected = index; }
+  showSlide();
+  loadSoon();
+}
+// After the last command it is asked where OpenLP really is
+let loadTimer = 0;
+function loadSoon() {
+  clearTimeout(loadTimer);
+  loadTimer = setTimeout(load, 60);
+}
+const step = isForward => inOrder(() => makeStep(isForward));
+async function makeStep(isForward) {
+  if (!shown) { return; }
+  if (!getView().has_steps) { await goTo(row + (isForward ? 1 : -1)); return; }
+  const result = await call('POST', 'presenter/step', {forward: isForward});
+  if (result.error) { fail(result); }
+  loadSoon();
+}
+get('forward').onclick = () => step(true);
+get('previous').onclick = () => step(false);
+// The notes are as large as their place allows, but never small: then they scroll. Who has chosen a size keeps it.
+const NOTE_SIZES = {smallest: .8, usual: 1.25, largest: 2.4, limit: 4};
+let shownSize = NOTE_SIZES.usual;
+try { noteSize = Number(localStorage.getItem('openlp-note-size')) || 0; } catch (error) { /* It is only for this time */ }
+function setNoteSize(size) {
+  shownSize = size;
+  document.body.style.setProperty('--note-size', size + 'rem');
+}
+function fitNote() {
+  const note = get('note');
+  if (get('notes').hidden || !note.clientHeight) { return; }
+  if (noteSize) { setNoteSize(noteSize); } else {
+    let size = NOTE_SIZES.largest;
+    setNoteSize(size);
+    while (size > NOTE_SIZES.usual && note.scrollHeight > note.clientHeight + 1) {
+      size = Math.max(NOTE_SIZES.usual, size - .1);
+      setNoteSize(size);
+    }
+  }
+  showMore();
+}
+function showMore() {
+  const note = get('note');
+  document.body.classList.toggle('more-notes', note.scrollTop + note.clientHeight < note.scrollHeight - 8);
+}
+get('note').addEventListener('scroll', showMore, {passive: true});
+// Also when the device is turned, or when a row of buttons appears
+new ResizeObserver(() => requestAnimationFrame(fitNote)).observe(get('notes'));
+[['smaller', -.15], ['larger', .15]].forEach(([id, change]) => {
+  get(id).setAttribute('aria-label', T[id]);
+  get(id).onclick = () => {
+    noteSize = Math.min(NOTE_SIZES.limit, Math.max(NOTE_SIZES.smallest, shownSize + change));
+    try { localStorage.setItem('openlp-note-size', noteSize); } catch (error) { /* It is only for this time */ }
+    fitNote();
+  };
+});
+get('big').title = T.big;
+get('big').setAttribute('aria-label', T.big);
+get('big').onclick = () => {
+  get('big').setAttribute('aria-pressed', document.body.classList.toggle('big-notes'));
+  updateScreen();
+};
+get('more').title = T.more;
+get('more').setAttribute('aria-label', T.more);
+get('more').onclick = () => { get('more').setAttribute('aria-expanded', get('bar').classList.toggle('all')); };
+get('hide').onclick = async () => {
+  const result = await call('POST', 'presenter/hide', {hidden: !state.live.hidden});
+  if (result.error) { fail(result); return; }
+  state.live.hidden = !state.live.hidden;
+  showSlide();
+};
+// To end what is live, also when it was started on the computer or by somebody else
+function showInterrupt() {
+  const {title, interrupted} = state.live;
+  ['interrupt', 'interruptLive'].forEach(id => {
+    get(id).textContent = interrupted ? T.goOn : T.interrupt;
+    get(id).toggleAttribute('data-on', interrupted);
+  });
+  get('freeze').hidden = !state.live.is_screen;
+  get('freeze').textContent = state.live.is_frozen ? T.unfreeze : T.freeze;
+  get('freeze').toggleAttribute('data-on', Boolean(state.live.is_frozen));
+  get('interruptLive').hidden = !title || !(state.live.has_steps || state.live.id);
+  get('closeLive').hidden = !title || state.live.is_screen || !(state.live.has_steps || state.live.id);
+  // Only a program like PowerPoint has a sound of its own
+  const {muted} = state.live, canMute = typeof muted === 'boolean';
+  ['mute', 'muteLive'].forEach(id => {
+    get(id).hidden = !canMute;
+    get(id).textContent = muted ? T.unmute : T.mute;
+    get(id).setAttribute('aria-pressed', Boolean(muted));
+  });
+}
+get('freeze').onclick = async () => {
+  const result = await call('POST', 'controller/freeze', {frozen: !state.live.is_frozen});
+  if (result.error) { fail(result); }
+  load();
+};
+get('interrupt').onclick = get('interruptLive').onclick = async () => {
+  const result = await call('POST', 'presenter/interrupt', {interrupted: !state.live.interrupted});
+  if (result.error) { fail(result); }
+  load();
+};
+get('mute').onclick = get('muteLive').onclick = async () => {
+  const result = await call('POST', 'controller/mute', {muted: !state.live.muted});
+  if (result.error) { fail(result); }
+  load();
+};
+get('close').onclick = get('closeLive').onclick = async () => {
+  const done = working(T.wait, 300);
+  const result = await call('POST', 'controller/close', {});
+  done();
+  if (result.error) { fail(result); } else if (shown) { leave(); }
+  load();
+};
+get('goOn').onclick = async () => {
+  get('goOn').disabled = true;
+  const result = await call('POST', 'presenter/paused', {action: 'resume'});
+  get('goOn').disabled = false;
+  if (result.error) { fail(result); }
+  load();
+};
+get('back').onclick = () => { leave(); load(); };
+get('resume').onclick = () => enter();
+get('clock').onclick = () => { startTime = Date.now(); tick(); };
+function tick() {
+  const seconds = startTime ? Math.floor((Date.now() - startTime) / 1000) : 0;
+  const parts = [Math.floor(seconds / 60) % 60, seconds % 60].map(part => String(part).padStart(2, '0'));
+  get('clock').textContent = (seconds >= 3600 ? Math.floor(seconds / 3600) + ':' : '') + parts.join(':');
+}
+setInterval(() => { tick(); showMedia(); }, 500);
+tick();
+document.addEventListener('keydown', event => {
+  if (!get('overview').hidden) {
+    if (event.key === 'Escape') { closeOverview(); }
+    return;
+  }
+  if (!shown || document.activeElement.closest('button') && [' ', 'Enter'].includes(event.key)) { return; }
+  const direction = {ArrowRight: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, PageUp: -1}[event.key];
+  if (direction) { event.preventDefault(); step(direction > 0); }
+});
+// A part of the slide can be shown bigger, to the audience too: how much, and where its middle is from 0 to 1
+const MAX_ZOOM = 5, TAP_ZOOM = 2.2, NORMAL = {factor: 1, x: .5, y: .5};
+let zoom = NORMAL, zoomTime = 0, zoomPlace = '', isZooming = false, nextZoom = null, touch = null, lastTap = null;
+const between = (value, low, high) => Math.min(high, Math.max(low, value));
+// What the audience really sees is already bigger when it comes back. The picture of the slide is made bigger here.
+const isRealPicture = () => !get('screen').hidden;
+function getPlace() {
+  const real = isRealPicture(), picture = get(real ? 'screen' : 'slide'), box = get('now').getBoundingClientRect();
+  const width = real ? picture.width : picture.naturalWidth, height = real ? picture.height : picture.naturalHeight;
+  const scale = Math.min(box.width / (width || 16), box.height / (height || 9));
+  const size = {width: (width || 16) * scale, height: (height || 9) * scale};
+  return {left: box.left + (box.width - size.width) / 2, top: box.top + (box.height - size.height) / 2, ...size, box};
+}
+function getPoint(clientX, clientY, from = zoom) {
+  const place = getPlace();
+  return {x: from.x + ((clientX - place.left) / place.width - .5) / from.factor,
+    y: from.y + ((clientY - place.top) / place.height - .5) / from.factor};
+}
+function drawZoom() {
+  const place = getPlace(), {factor, x, y} = zoom;
+  const left = place.left - place.box.left, top = place.top - place.box.top;
+  get('slide').style.transformOrigin = '0 0';
+  get('slide').style.transform = factor > 1 && !isRealPicture() ? `translate(${left + place.width / 2 - (left + x * place.width) * factor}px, ` +
+    `${top + place.height / 2 - (top + y * place.height) * factor}px) scale(${factor})` : '';
+  get('now').classList.toggle('zoomed', factor > 1);
+  get('zoom').textContent = factor > 1 ? factor.toFixed(1).replace('.0', '') + ' ×' : '🔍';
+  get('zoom').title = factor > 1 ? T.unzoom : T.zoom;
+  get('zoom').setAttribute('aria-label', get('zoom').title);
+}
+const canZoom = () => Boolean(shown && state && state.live.can_zoom && !isPaused());
+// Without a point the middle stays. With it, that point of the slide stays under the finger.
+function setZoom(factor, x, y) {
+  if (!canZoom()) { return; }
+  factor = between(factor, 1, MAX_ZOOM);
+  if (factor < 1.05) { factor = 1; }
+  const half = .5 / factor;
+  zoom = {factor, x: between(x, half, 1 - half), y: between(y, half, 1 - half)};
+  zoomTime = Date.now();
+  drawZoom();
+  nextZoom = {...zoom, on: isRealPicture() ? 'screen' : 'slide'};
+  sendZoom();
+}
+// Only the last place matters, so nothing waits in a row
+async function sendZoom() {
+  if (isZooming || !nextZoom) { return; }
+  isZooming = true;
+  const data = nextZoom;
+  nextZoom = null;
+  const result = await call('POST', 'presenter/zoom', data);
+  isZooming = false;
+  zoomTime = Date.now();
+  if (result.error) { nextZoom = null; zoom = NORMAL; drawZoom(); fail(result); return; }
+  sendZoom();
+}
+function checkZoom() {
+  const place = JSON.stringify([shown, state.live.selected, state.live.steps]);
+  const isOther = place !== zoomPlace;
+  zoomPlace = place;
+  // The computer goes back to the normal size by itself with each step
+  if (zoom.factor > 1 && (isOther || !state.live.is_zoomed && !isZooming && !nextZoom && Date.now() - zoomTime > 1500)) {
+    zoom = NORMAL;
+    nextZoom = null;
+  } else if (zoom.factor === 1 && state.live.is_zoomed && !isZooming && Date.now() - zoomTime > 1500) {
+    // It is bigger since before this page was opened
+    zoom = {factor: 2, x: .5, y: .5};
+  }
+  get('zoom').hidden = !canZoom();
+  drawZoom();
+}
+get('zoom').onclick = () => { if (zoom.factor > 1) { setZoom(1, .5, .5); } else { setZoom(2, .5, .5); } };
+new ResizeObserver(drawZoom).observe(get('now'));
+function toggleZoom(clientX, clientY) {
+  if (zoom.factor > 1) { setZoom(1, .5, .5); return; }
+  const point = getPoint(clientX, clientY);
+  setZoom(TAP_ZOOM, point.x, point.y);
+}
+function moveZoom(start, clientX, clientY, factor) {
+  const place = getPlace();
+  setZoom(factor, start.point.x - ((clientX - place.left) / place.width - .5) / factor,
+    start.point.y - ((clientY - place.top) / place.height - .5) / factor);
+}
+const isButton = event => event.target.closest('button');
+const getMiddle = touches => [(touches[0].clientX + touches[1].clientX) / 2, (touches[0].clientY + touches[1].clientY) / 2];
+const getDistance = touches => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+get('now').addEventListener('touchstart', event => {
+  if (isButton(event)) { touch = null; return; }
+  const [first] = event.touches;
+  if (event.touches.length === 2 && canZoom()) {
+    touch = {isPinch: true, distance: getDistance(event.touches), factor: zoom.factor, point: getPoint(...getMiddle(event.touches))};
+  } else if (event.touches.length === 1) {
+    touch = {x: first.clientX, y: first.clientY, isPan: zoom.factor > 1, point: getPoint(first.clientX, first.clientY)};
+  } else { touch = null; }
+}, {passive: true});
+get('now').addEventListener('touchmove', event => {
+  if (!touch) { return; }
+  if (touch.isPinch && event.touches.length === 2) {
+    event.preventDefault();
+    moveZoom(touch, ...getMiddle(event.touches), between(touch.factor * getDistance(event.touches) / touch.distance, 1, MAX_ZOOM));
+  } else if (touch.isPan) {
+    event.preventDefault();
+    moveZoom(touch, event.touches[0].clientX, event.touches[0].clientY, zoom.factor);
+  }
+}, {passive: false});
+get('now').addEventListener('touchend', event => {
+  if (!touch || touch.isPinch) {
+    // The finger which is lifted last does not turn the page
+    if (!event.touches.length) { touch = null; }
+    return;
+  }
+  const end = event.changedTouches[0], distance = end.clientX - touch.x;
+  const isTap = Math.hypot(distance, end.clientY - touch.y) < 12;
+  if (isTap && canZoom()) {
+    const now = Date.now();
+    if (lastTap && now - lastTap.time < 350 && Math.hypot(end.clientX - lastTap.x, end.clientY - lastTap.y) < 40) {
+      event.preventDefault();
+      lastTap = null;
+      toggleZoom(end.clientX, end.clientY);
+    } else { lastTap = {time: now, x: end.clientX, y: end.clientY}; }
+  } else if (!touch.isPan && Math.abs(distance) > 50) { step(distance < 0); }
+  touch = null;
+}, {passive: false});
+let mouse = null;
+get('now').addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'mouse' || isButton(event) || zoom.factor === 1) { return; }
+  event.preventDefault();
+  mouse = {point: getPoint(event.clientX, event.clientY)};
+});
+window.addEventListener('pointermove', event => { if (mouse) { moveZoom(mouse, event.clientX, event.clientY, zoom.factor); } });
+window.addEventListener('pointerup', () => { mouse = null; });
+get('now').addEventListener('dblclick', event => { if (!isButton(event)) { toggleZoom(event.clientX, event.clientY); } });
+
+function sendFiles(files) {
+  if (!files.length) { return; }
+  const form = new FormData();
+  files.forEach(file => form.append('files', file, file.name));
+  const request = new XMLHttpRequest();
+  const finish = result => {
+    get('progress').hidden = true;
+    get('file').disabled = false;
+    get('file').value = '';
+    if (result.error) { fail(result); return; }
+    say(T.ready + result.title);
+    load();
+  };
+  get('file').disabled = true;
+  get('progress').hidden = false;
+  get('progress').value = 0;
+  say(T.sending);
+  request.upload.onprogress = event => {
+    if (event.lengthComputable) { get('progress').value = event.loaded / event.total * 100; }
+  };
+  request.upload.onload = () => { get('progress').removeAttribute('value'); say(T.preparing); };
+  request.onload = () => {
+    let data = {};
+    try { data = JSON.parse(request.responseText); } catch (error) { /* it is told below */ }
+    finish(request.status === 201 ? data : {error: request.status === 401 ? 'login-required' :
+      request.status === 413 ? 'too-large' : data.error || 'other'});
+  };
+  request.onerror = () => finish({error: 'offline'});
+  request.open('POST', '/api/v2/presenter/');
+  request.setRequestHeader('Authorization', token);
+  request.send(form);
+}
+get('file').onchange = () => sendFiles([...get('file').files]);
+// What the app for Android asks for. The user could have to log in before.
+function whenReady(run) {
+  const check = () => {
+    if (!state || get('choose').hidden) { return; }
+    clearInterval(timer);
+    // The file is among the others, and not behind the slides
+    if (shown) { leave(); }
+    run();
+  };
+  const timer = setInterval(check, 300);
+  setTimeout(() => clearInterval(timer), 300000);
+  return true;
+}
+const hasSwitch = window.openlpAppUpdate.addSwitch(get('app-switch'), 'present');
+if (hasSwitch) {
+  // The switch does the same as this link
+  document.querySelector('#top .back').hidden = true;
+  get('top').style.justifyContent = 'flex-end';
+  get('toRemote').hidden = false;
+  get('toRemote').onclick = () => { location.href = '/'; };
+}
+window.openlpAppUpdate.addComputer(get('computer'));
+// Who is logged in here does not have to do it again in the app
+const openWithoutLogin = window.openlpAppUpdate.openInApp;
+window.openlpAppUpdate.setOpenInApp(() => { if (state && !get('inApp').hidden) { get('inApp').click(); } else { openWithoutLogin(); } });
+window.openlpApp = {
+  hasSwitch,
+  shown: () => { if (!get('login').hidden && openlpLogin.get()) { location.reload(); } },
+  shareScreen: () => whenReady(() => get('shareScreen').click()),
+  takeFile: (path, name) => whenReady(async () => {
+    try {
+      const response = await fetch(path);
+      // The app has already given it
+      if (response.status === 410) { return; }
+      if (!response.ok) { throw new Error(response.status); }
+      sendFiles([new File([await response.blob()], name)]);
+    } catch (error) { fail({error: 'other'}); }
+  })
+};
+get('pair').onsubmit = async event => {
+  event.preventDefault();
+  const error = await pair(get('code').value);
+  if (error) { say(error === 'wrong' ? T.wrongCode : T.errors[error] || T.errors.other, true); return; }
+  get('code').value = '';
+  say('');
+  load();
+};
+openlpLogin.addRequest(get('ask'), key => {
+  token = key;
+  openlpLogin.set(token, get('remember').checked);
+  say('');
+  load();
+});
+get('password-form').onsubmit = async event => {
+  event.preventDefault();
+  const result = await call('POST', 'core/login', {username: get('username').value, password: get('password').value,
+    remember: get('remember').checked});
+  if (!result.token) { say(T.errors[result.error] || T.errors.other, true); return; }
+  token = result.token;
+  openlpLogin.set(token, get('remember').checked);
+  get('password').value = '';
+  say('');
+  load();
+};
+async function connect() {
+  const again = () => window.openlpConnection.wait(2000).then(connect);
+  try {
+    const system = await (await fetch('/api/v2/core/system')).json();
+    const socket = new WebSocket(`ws://${location.hostname}:${system.websocket_port}`);
+    socket.onmessage = () => { if (token) { load(); } };
+    socket.onclose = again;
+  } catch (error) {
+    again();
+  }
+}
+start();
+connect();
+setInterval(() => { if (token) { load(); } }, 5000);
+window.addEventListener('openlp-back', () => { if (token) { load(); } });
+</script>
+</body>
+</html>

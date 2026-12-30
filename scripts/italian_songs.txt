@@ -1,0 +1,341 @@
+# Public domain. See make_italian_samples.py.
+
+=== Avanti, soldati
+v1
+Avanti, soldati,
+V'è guerra quaggiù;
+Ma chi ci conduce
+È Cristo Gesù.
+Sul campo il vessillo
+Issato è di già;
+Avanti in battaglia,
+Vittoria s'avrà!
+
+c1
+Avanti, soldati,
+V'è guerra quaggiù;
+Ma chi ci conduce
+È Cristo Gesù.
+
+v2
+Non regge il nemico
+Dinanzi al Signor.
+Avanti, soldati,
+Rallegrisi il cor;
+Tremare l'inferno
+Fa l'inno che alziam;
+Se Satana trema,
+Vittoria cantiam!
+
+v3
+Unita è la Chiesa,
+E unita la fa
+La fede, la speme,
+La sua carità.
+
+v4
+Abbattere i regni
+Può l'uomo talor;
+Ma eterna è la Chiesa:
+L'ha detto il Signor!
+«Le porte d'inferno
+Giammai prevarran»,
+E i detti del Cristo
+Compiuti saran.
+
+v5
+Sia gloria al Signore,
+Al Cristo ed al Re!
+Fu Lui che da schiavo
+L'uom libero fé'.
+Al cantico eterno
+Che i secoli udir,
+Quest'oggi anche il vostro
+Venite ad unir!
+
+=== Benedetto il giorno e l'ora
+v1
+O fratelli, a Dio diletti,
+Noi dal Padre benedetti,
+Noi da Cristo perdonati,
+Noi salvati, a Lui cantiam:
+
+c1
+Benedetto il giorno e l'ora
+Che il Signore ci chiamò;
+Benedetto il giorno e l'ora
+Che il Signor ci perdonò.
+
+v2
+Ci sentiam dal Padre amati
+Perché Cristo ci ha lavati,
+Perché il sangue del Signore
+Ha valore immenso in ciel.
+
+v3
+Peccatori, come a noi
+La sua Grazia è offerta a voi,
+Su credete, a Cristo andate!
+Non sprezzate il Salvator!
+
+=== Bisogno ho di Te sempre
+v1
+Bisogno ho di Te sempre,
+Benigno Salvator;
+Soltanto la tua voce
+Dà pace e calma al cor!
+
+c1
+Ho sempre e in tutte l'ore
+Bisogno ognor di Te:
+Accoglimi, Signore,
+Io vengo innanzi a Te!
+
+v2
+Bisogno ho di Te sempre,
+Vicino stammi ognor;
+La tentazione è vinta
+Se meco sei, Signor.
+
+v3
+Bisogno ho di Te sempre,
+Nel gaudio e nel dolor,
+Se in me Tu non dimori
+La vita non ha fior.
+
+v4
+Bisogno ho di Te sempre,
+Insegnami, o Signor,
+Il tuo volere, e compi
+Le tue promesse ognor.
+
+v5
+Bisogno ho di Te sempre,
+Celeste Salvator;
+Sentir fammi che sono
+Davvero tuo, Signor.
+
+=== Come dolce all'uom credente
+v1
+Come dolce all'uom credente,
+O Gesù, il tuo nome suona!
+L'alma mia non più temente,
+In Te solo s'abbandona.
+Tu sei balsamo soave
+Per lo spirto contristato;
+Contro il mondo ed il peccato,
+Sei lo scudo difensor.
+
+v2
+Per ogni alma convertita
+Dal poter di tua parola,
+Sei la manna, sei la vita,
+Che la ciba e la consola.
+Sei rifugio al pellegrino
+Nel deserto della terra;
+È vittoria in ogni guerra
+Il tuo nome, o Redentor.
+
+v3
+Caro nome del Signore!
+Tu sei Rocca di salvezza,
+Sei rifugio al peccatore,
+L'Arca sua, la sua Fortezza.
+Sei l'amor del Padre nostro,
+Sei la Via che a Lui conduce,
+Verità che all'alma luce,
+Vita a chiunque vive in Te.
+
+=== Di pace al Principe
+v1
+Di pace al Principe,
+Al Dio d'amor,
+S'innalzi un cantico
+Dal nostro cuor.
+
+v2
+Egli fra gli uomini
+Recò dal ciel
+L'ardente fiaccola
+Del suo Vangel.
+
+v3
+Ci vide poveri,
+S'impoverì;
+Perché vivessimo,
+Per noi morì.
+
+v4
+Qual padre tenero
+Amarci Ei suol;
+Ognor consolaci
+Se siam nel duol.
+
+v5
+Amico simile
+A Lui non v'ha,
+Signor più provvido
+Niun troverà.
+
+v6
+Di pace al Principe,
+Al Dio d'amor,
+S'innalzi un cantico
+Dal nostro cor.
+
+=== Fedeli, alla grotta
+v1
+Fedeli, alla grotta
+Corriamo festanti,
+Prostriamci adoranti
+Al nato Signor!
+Degli angeli il Rege,
+Fanciullo s'è fatto,
+Compiendo il riscatto
+Dell'uom peccator.
+
+v2
+D'un'umil donzella
+Nel grembo illibato,
+Per noi s'è celato
+L'Eterno Fulgor.
+Del Padre in Lui splende
+L'essenza divina:
+Fedel, t'avvicina
+Con santo timor.
+
+v3
+Se un debole infante
+Lo sguardo in Lui vede,
+Figliuolo per fede
+Di Dio Lo crediam.
+L'eterna del Padre
+Parola umanata
+Con mente umiliata
+Fedeli, adoriam!
+
+=== Forte Rocca è il nostro Dio | Martin Lutero
+v1
+Forte Rocca è il nostro Dio,
+Nostra speme in Lui si fonda;
+Ne sostien benigno e pio
+Nell'angoscia più profonda.
+Il tristo tentator
+A noi fa guerra ognor;
+Astuzia e frode
+Son l'armi sue tremende,
+Ma da lor Dio ne difende.
+
+v2
+È perduto immantinente
+Quei che solo in sé confida.
+Per noi pugna un Uom possente
+Che Dio scelse a nostra guida.
+Chi sia domandi tu?
+Egli è Cristo Gesù,
+Nostro Signore:
+Da Lui vigor ne viene,
+La vittoria in mano Ei tiene.
+
+v3
+Se migliaia di demoni
+Ne volessero inghiottire,
+Le malefiche legioni
+Non vedranci impallidire;
+Con tutti i lor terror,
+Si mostrin pure, il cor
+No, non ci trema:
+A un detto dell'Eterno
+Fia depresso il re d'inferno.
+
+v4
+La parola della vita
+Rispettar denno i potenti;
+Col suo Spirto Iddio n'aita,
+Noi sarem con Lui vincenti.
+Se pieni di furor,
+Tolgonci figli, onor
+Ed ogni bene,
+Ne avran vantaggio lieve;
+A noi il regno restar deve.
+
+=== Quale amico in Cristo abbiamo
+v1
+Quale amico in Cristo abbiamo,
+Qual rifugio nel dolor!
+Nella prece a Lui portiamo
+Tutto quel che turba il cor!
+Oh! la pace che perdiamo,
+Oh! gl'inutili dolor
+Perché tutto non portiamo
+In preghiera al Salvator.
+
+v2
+Se ci assal la tentazione,
+Se il peccato insidia il cor,
+Di temer non v'è ragione,
+Portiam tutto al Salvator.
+Un amico sì verace
+Dove mai potrem trovar?
+Ci comprende, ci dà pace,
+Ogni peso Ei vuol portar.
+
+v3
+Quando stanchi e travagliati
+Nella prova ci troviam,
+Il Signor non ci ha lasciati:
+Tutto, tutto a Lui portiam.
+Ci abbandonino gli amici,
+Ma Gesù ci accoglierà,
+E con lui sarem felici,
+Ei riposo ci darà.
+
+=== Rocca eterna, mio Signore
+v1
+Rocca eterna, mio Signore,
+L'alma ascondi in Te sicura:
+L'acqua e il sangue che il costato
+Tuo versò sian doppia cura
+Della colpa del peccato,
+E conforto nel mio duol.
+
+v2
+Zelo avessi sovrumano,
+Lacrimassi eternamente,
+Mai con l'opre di mia mano
+La tua legge adempirei:
+Col tuo sangue i falli miei
+Tu ricopri, ma Tu sol.
+
+v3
+Nulla reco al tuo cospetto:
+Vane son dell'uomo l'opre:
+Vil, meschin, tua grazia aspetto;
+Mio fallir sol essa copre.
+Sono immondo, al fonte io corro;
+Deh! mi lava, o Sommo Ben.
+
+v4
+Quando stretto dalla morte
+Reso ho l'ultimo respiro,
+E sul trono assiso forte
+Il Gran Giudice rimiro,
+Rocca eterna, mio Signore,
+Deh! m'accogli nel tuo sen.
+
+=== Tu scendi dalle stelle | Alfonso Maria de' Liguori
+v1
+Tu scendi dalle stelle, o Re del cielo,
+e vieni in una grotta al freddo e al gelo.
+O Bambino mio divino,
+io ti vedo qui a tremar.
+O Dio beato!
+Ah, quanto ti costò l'avermi amato!
+
+v2
+A te, che sei del mondo il Creatore,
+mancano panni e foco, o mio Signore.
+Caro eletto pargoletto,
+quanto questa povertà
+più m'innamora,
+giacché ti fece amor povero ancora.

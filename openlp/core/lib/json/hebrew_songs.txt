@@ -1,0 +1,1262 @@
+# Traditional Hebrew songs and prayers: verses of the Bible, prayers of the prayer book and old folk songs, all of them in
+# the public domain. The translations were written for OpenLP and are under its licence.
+#
+# "= title | source | kind" begins a song, an empty line begins the next slide, and every line is
+# "with our letters | Hebrew | Italian | English". Lines of the "~" song at the end are only used to translate.
+
+= Hineh Ma Tov | Salmo 133,1 | psalm
+Hineh ma tov uma naim | הנה מה טוב ומה נעים | Ecco, com’è bello e com’è dolce | Behold, how good and how pleasant it is
+shevet achim gam yachad | שבת אחים גם יחד | che i fratelli stiano insieme | for brothers to dwell together
+
+= Hevenu Shalom Aleichem | Canto popolare | folk
+Hevenu shalom aleichem | הבאנו שלום עליכם | Vi abbiamo portato la pace | We have brought peace to you
+
+= Shalom Chaverim | Canto popolare | folk
+Shalom chaverim | שלום חברים | Pace, amici | Peace, friends
+Shalom chaverot | שלום חברות | Pace, amiche | Peace, friends
+lehitraot | להתראות | arrivederci | until we meet again
+
+= Shalom Aleichem | Canto del sabato, XVII secolo | shabbat
+Shalom aleichem malachei hasharet | שלום עליכם מלאכי השרת | Pace a voi, angeli del servizio | Peace be with you, ministering angels
+malachei elyon | מלאכי עליון | angeli dell’Altissimo | angels of the Most High
+mimelech malchei hamelachim | ממלך מלכי המלכים | inviati dal Re dei re dei re | from the King of kings of kings
+hakadosh baruch hu | הקדוש ברוך הוא | il Santo, benedetto egli sia | the Holy One, blessed be he
+
+Boachem leshalom malachei hashalom | בואכם לשלום מלאכי השלום | Venite in pace, angeli della pace | Come in peace, angels of peace
+
+Barchuni leshalom malachei hashalom | ברכוני לשלום מלאכי השלום | Beneditemi con la pace, angeli della pace | Bless me with peace, angels of peace
+
+Tzetchem leshalom malachei hashalom | צאתכם לשלום מלאכי השלום | Andate in pace, angeli della pace | Go in peace, angels of peace
+
+= Lecha Dodi | Shlomo Alkabetz, XVI secolo | shabbat
+Lecha dodi likrat kallah | לכה דודי לקראת כלה | Vieni, mio amato, incontro alla sposa | Come, my beloved, to meet the bride
+penei shabbat nekabelah | פני שבת נקבלה | accogliamo il sabato | let us welcome the Sabbath
+
+Shamor vezachor bedibur echad | שמור וזכור בדיבור אחד | «Osserva» e «ricorda», in una sola parola | “Keep” and “remember”, in a single word
+hishmianu el hameyuchad | השמיענו אל המיוחד | ce li fece udire il Dio unico | the one and only God made us hear
+Adonai echad ushemo echad | יהוה אחד ושמו אחד | Il Signore è uno e il suo nome è uno | The Lord is one and his name is one
+leshem uletiferet velitehilah | לשם ולתפארת ולתהילה | per la fama, lo splendore e la lode | for renown, for splendour and for praise
+
+Likrat shabbat lechu venelcha | לקראת שבת לכו ונלכה | Venite, andiamo incontro al sabato | Come, let us go to meet the Sabbath
+ki hi mekor habracha | כי היא מקור הברכה | perché è la fonte della benedizione | for it is the source of blessing
+merosh mikedem nesucha | מראש מקדם נסוכה | consacrato fin dal principio | consecrated from the very beginning
+sof maaseh bemachashavah techilah | סוף מעשה במחשבה תחילה | ultimo nella creazione, primo nel pensiero | last in creation, first in thought
+
+Hitoreri hitoreri | התעוררי התעוררי | Svegliati, svegliati | Awake, awake
+ki va orech kumi ori | כי בא אורך קומי אורי | è venuta la tua luce: alzati, risplendi | for your light has come: rise and shine
+uri uri shir daberi | עורי עורי שיר דברי | Destati, destati, intona un canto | Arise, arise, sing a song
+kevod Adonai alayich niglah | כבוד יהוה עליך נגלה | la gloria del Signore si è rivelata su di te | the glory of the Lord is revealed upon you
+
+Boi veshalom ateret baalah | בואי בשלום עטרת בעלה | Vieni in pace, corona del tuo sposo | Come in peace, crown of your husband
+gam besimcha uvetzahalah | גם בשמחה ובצהלה | con gioia ed esultanza | with joy and with gladness
+toch emunei am segulah | תוך אמוני עם סגולה | tra i fedeli del popolo prediletto | among the faithful of the treasured people
+boi kallah boi kallah | בואי כלה בואי כלה | Vieni, o sposa, vieni, o sposa | Come, O bride, come, O bride
+
+= Adon Olam | Preghiera, XI secolo | prayer
+Adon olam asher malach | אדון עולם אשר מלך | Signore del mondo, che ha regnato | Lord of the world, who reigned
+beterem kol yetzir nivra | בטרם כל יציר נברא | prima che ogni creatura fosse creata | before any creature was created
+leet naasah vecheftzo kol | לעת נעשה בחפצו כל | Quando tutto fu fatto secondo il suo volere | When all was made by his will
+azai melech shemo nikra | אזי מלך שמו נקרא | allora il suo nome fu proclamato Re | then his name was proclaimed King
+
+Veacharei kichlot hakol | ואחרי ככלות הכל | E dopo che tutto sarà finito | And after all has come to an end
+levado yimloch nora | לבדו ימלוך נורא | egli solo, tremendo, regnerà | he alone, the awesome one, shall reign
+vehu haya vehu hoveh | והוא היה והוא הווה | Egli era, egli è | He was, he is
+vehu yihyeh betifarah | והוא יהיה בתפארה | ed egli sarà nello splendore | and he shall be in splendour
+
+Vehu echad veein sheni | והוא אחד ואין שני | Egli è uno, e non c’è un secondo | He is one, and there is no other
+lehamshil lo lehachbirah | להמשיל לו להחבירה | da paragonargli o da unire a lui | to compare to him or to join with him
+bli reshit bli tachlit | בלי ראשית בלי תכלית | senza principio, senza fine | without beginning, without end
+velo haoz vehamisrah | ולו העוז והמשרה | a lui la forza e il dominio | to him belong power and dominion
+
+Vehu eli vechai goali | והוא אלי וחי גואלי | Egli è il mio Dio, il mio Redentore vivente | He is my God, my living Redeemer
+vetzur chevli beet tzarah | וצור חבלי בעת צרה | la roccia del mio dolore nel tempo dell’angoscia | the rock in my pain in time of distress
+vehu nisi umanos li | והוא נסי ומנוס לי | Egli è il mio vessillo e il mio rifugio | He is my banner and my refuge
+menat kosi beyom ekra | מנת כוסי ביום אקרא | la parte del mio calice nel giorno in cui lo invoco | the portion of my cup on the day I call
+
+Beyado afkid ruchi | בידו אפקיד רוחי | Nella sua mano affido il mio spirito | Into his hand I entrust my spirit
+beet ishan veairah | בעת אישן ואעירה | quando dormo e quando mi sveglio | when I sleep and when I wake
+veim ruchi geviyati | ועם רוחי גוייתי | e con il mio spirito il mio corpo | and with my spirit, my body
+Adonai li velo ira | יהוה לי ולא אירא | il Signore è con me, non avrò paura | the Lord is with me, I shall not fear
+
+= Yigdal | Daniel ben Yehuda, XIV secolo | prayer
+Yigdal Elohim chai veyishtabach | יגדל אלהים חי וישתבח | Sia magnificato e lodato il Dio vivente | Exalted and praised be the living God
+nimtza veein et el metziuto | נמצא ואין עת אל מציאותו | egli esiste, e la sua esistenza non ha tempo | he exists, and his existence is beyond time
+
+Echad veein yachid keyichudo | אחד ואין יחיד כיחודו | Egli è uno, e nessuna unità è come la sua | He is one, and there is no unity like his
+neelam vegam ein sof leachduto | נעלם וגם אין סוף לאחדותו | nascosto, e la sua unità non ha fine | hidden, and his oneness has no end
+
+= Ein Keloheinu | Preghiera, IX secolo | prayer
+Ein keloheinu ein kadoneinu | אין כאלהינו אין כאדונינו | Nessuno è come il nostro Dio, nessuno è come il nostro Signore | There is none like our God, none like our Lord
+ein kemalkeinu ein kemoshienu | אין כמלכנו אין כמושיענו | nessuno è come il nostro Re, nessuno è come il nostro Salvatore | none like our King, none like our Saviour
+
+Mi cheloheinu mi chadoneinu | מי כאלהינו מי כאדונינו | Chi è come il nostro Dio, chi è come il nostro Signore? | Who is like our God, who is like our Lord?
+mi chemalkeinu mi chemoshienu | מי כמלכנו מי כמושיענו | Chi è come il nostro Re, chi è come il nostro Salvatore? | Who is like our King, who is like our Saviour?
+
+Nodeh leloheinu nodeh ladoneinu | נודה לאלהינו נודה לאדונינו | Ringraziamo il nostro Dio, ringraziamo il nostro Signore | Let us thank our God, let us thank our Lord
+nodeh lemalkeinu nodeh lemoshienu | נודה למלכנו נודה למושיענו | ringraziamo il nostro Re, ringraziamo il nostro Salvatore | let us thank our King, let us thank our Saviour
+
+Baruch eloheinu baruch adoneinu | ברוך אלהינו ברוך אדונינו | Benedetto il nostro Dio, benedetto il nostro Signore | Blessed is our God, blessed is our Lord
+baruch malkeinu baruch moshienu | ברוך מלכנו ברוך מושיענו | benedetto il nostro Re, benedetto il nostro Salvatore | blessed is our King, blessed is our Saviour
+
+Atah hu eloheinu atah hu adoneinu | אתה הוא אלהינו אתה הוא אדונינו | Tu sei il nostro Dio, tu sei il nostro Signore | You are our God, you are our Lord
+atah hu malkeinu atah hu moshienu | אתה הוא מלכנו אתה הוא מושיענו | tu sei il nostro Re, tu sei il nostro Salvatore | you are our King, you are our Saviour
+
+= Shema Yisrael | Deuteronomio 6,4-7 | prayer
+Shema Yisrael | שמע ישראל | Ascolta, Israele | Hear, O Israel
+Adonai Eloheinu Adonai echad | יהוה אלהינו יהוה אחד | il Signore è il nostro Dio, il Signore è uno | the Lord is our God, the Lord is one
+
+Baruch shem kevod malchuto leolam vaed | ברוך שם כבוד מלכותו לעולם ועד | Benedetto il nome glorioso del suo regno per sempre, in eterno | Blessed be the glorious name of his kingdom for ever and ever
+
+Veahavta et Adonai Elohecha | ואהבת את יהוה אלהיך | Amerai il Signore, tuo Dio | You shall love the Lord your God
+bechol levavcha uvechol nafshecha uvechol meodecha | בכל לבבך ובכל נפשך ובכל מאדך | con tutto il cuore, con tutta l’anima e con tutte le forze | with all your heart, with all your soul and with all your strength
+Vehayu hadevarim haeleh | והיו הדברים האלה | E queste parole | And these words
+asher anochi metzavcha hayom al levavecha | אשר אנכי מצוך היום על לבבך | che oggi ti comando staranno nel tuo cuore | which I command you today shall be in your heart
+
+= Barchu | Preghiera | prayer
+Barchu et Adonai hamevorach | ברכו את יהוה המבורך | Benedite il Signore, che è benedetto | Bless the Lord, who is blessed
+Baruch Adonai hamevorach leolam vaed | ברוך יהוה המבורך לעולם ועד | Benedetto il Signore, che è benedetto per sempre, in eterno | Blessed is the Lord, who is blessed for ever and ever
+
+= Mi Chamocha | Esodo 15,11.18 | prayer
+Mi chamocha baelim Adonai | מי כמכה באלים יהוה | Chi è come te fra gli dèi, Signore? | Who is like you among the gods, O Lord?
+mi kamocha nedar bakodesh | מי כמכה נאדר בקודש | Chi è come te, maestoso nella santità | Who is like you, majestic in holiness
+nora tehilot oseh feleh | נורא תהילות עושה פלא | tremendo nelle lodi, autore di prodigi? | awesome in praises, working wonders?
+
+Adonai yimloch leolam vaed | יהוה ימלוך לעולם ועד | Il Signore regnerà per sempre, in eterno | The Lord shall reign for ever and ever
+
+= Kadosh Kadosh Kadosh | Isaia 6,3 | prayer
+Kadosh kadosh kadosh | קדוש קדוש קדוש | Santo, santo, santo | Holy, holy, holy
+Adonai Tzevaot | יהוה צבאות | è il Signore degli eserciti | is the Lord of hosts
+melo chol haaretz kevodo | מלא כל הארץ כבודו | tutta la terra è piena della sua gloria | the whole earth is full of his glory
+
+= Oseh Shalom | Preghiera (cfr. Giobbe 25,2) | prayer
+Oseh shalom bimromav | עושה שלום במרומיו | Colui che fa la pace nei suoi cieli | He who makes peace in his high places
+hu yaaseh shalom aleinu | הוא יעשה שלום עלינו | faccia la pace su di noi | may he make peace for us
+veal kol Yisrael veimru amen | ועל כל ישראל ואמרו אמן | e su tutto Israele, e dite: amen | and for all Israel, and say: amen
+
+= Sim Shalom | Preghiera | prayer
+Sim shalom tovah uvracha | שים שלום טובה וברכה | Dona pace, bene e benedizione | Grant peace, goodness and blessing
+chen vachesed verachamim | חן וחסד ורחמים | grazia, amore e misericordia | grace, love and mercy
+aleinu veal kol Yisrael amecha | עלינו ועל כל ישראל עמך | a noi e a tutto Israele, tuo popolo | to us and to all Israel, your people
+Barchenu avinu kulanu keechad beor panecha | ברכנו אבינו כולנו כאחד באור פניך | Benedici, Padre nostro, tutti noi insieme con la luce del tuo volto | Bless us, our Father, all of us as one, with the light of your face
+
+= Shalom Rav | Preghiera | prayer
+Shalom rav al Yisrael amecha tasim leolam | שלום רב על ישראל עמך תשים לעולם | Dona per sempre grande pace a Israele, tuo popolo | Grant great peace to Israel, your people, for ever
+ki atah hu melech adon lechol hashalom | כי אתה הוא מלך אדון לכל השלום | perché tu sei il Re, il Signore di ogni pace | for you are the King, the Lord of all peace
+
+= Avinu Malkeinu | Preghiera dei giorni solenni | feast
+Avinu malkeinu chonenu vaanenu | אבינו מלכנו חננו ועננו | Padre nostro, Re nostro, abbi pietà di noi e rispondici | Our Father, our King, be gracious to us and answer us
+ki ein banu maasim | כי אין בנו מעשים | perché non abbiamo opere buone | for we have no good deeds
+aseh imanu tzedakah vachesed vehoshienu | עשה עמנו צדקה וחסד והושיענו | usa con noi giustizia e amore, e salvaci | deal with us in righteousness and love, and save us
+
+Avinu malkeinu shema kolenu | אבינו מלכנו שמע קולנו | Padre nostro, Re nostro, ascolta la nostra voce | Our Father, our King, hear our voice
+Avinu malkeinu chatanu lefanecha | אבינו מלכנו חטאנו לפניך | Padre nostro, Re nostro, abbiamo peccato davanti a te | Our Father, our King, we have sinned before you
+Avinu malkeinu ein lanu melech ela atah | אבינו מלכנו אין לנו מלך אלא אתה | Padre nostro, Re nostro, non abbiamo altro Re che te | Our Father, our King, we have no king but you
+
+= Vehi Sheamda | Haggadah di Pasqua | feast
+Vehi sheamda laavoteinu velanu | והיא שעמדה לאבותינו ולנו | È questa che ha sostenuto i nostri padri e noi | It is this that has stood by our fathers and us
+shelo echad bilvad amad aleinu lechaloteinu | שלא אחד בלבד עמד עלינו לכלותנו | perché non uno solo si è levato contro di noi per distruggerci | for not only one has risen against us to destroy us
+ela shebechol dor vador | אלא שבכל דור ודור | ma in ogni generazione | but in every generation
+omdim aleinu lechaloteinu | עומדים עלינו לכלותנו | si levano contro di noi per distruggerci | they rise against us to destroy us
+vehakadosh baruch hu matzileinu miyadam | והקדוש ברוך הוא מצילנו מידם | e il Santo, benedetto egli sia, ci salva dalla loro mano | and the Holy One, blessed be he, saves us from their hand
+
+= Dayenu | Haggadah di Pasqua | feast
+Dayenu | דיינו | Ci sarebbe bastato | It would have been enough for us
+Ilu hotzianu miMitzrayim dayenu | אילו הוציאנו ממצרים דיינו | Se ci avesse fatti uscire dall’Egitto, ci sarebbe bastato | If he had brought us out of Egypt, it would have been enough for us
+Ilu natan lanu et hashabbat dayenu | אילו נתן לנו את השבת דיינו | Se ci avesse dato il sabato, ci sarebbe bastato | If he had given us the Sabbath, it would have been enough for us
+Ilu natan lanu et hatorah dayenu | אילו נתן לנו את התורה דיינו | Se ci avesse dato la Torah, ci sarebbe bastato | If he had given us the Torah, it would have been enough for us
+
+= Ma Nishtana | Haggadah di Pasqua | feast
+Ma nishtana halaila hazeh mikol haleilot | מה נשתנה הלילה הזה מכל הלילות | In che cosa è diversa questa notte da tutte le altre notti? | How is this night different from all other nights?
+Shebechol haleilot anu ochlin chametz umatzah | שבכל הלילות אנו אוכלין חמץ ומצה | Tutte le altre notti mangiamo pane lievitato e pane azzimo | On all other nights we eat leavened and unleavened bread
+halaila hazeh kulo matzah | הלילה הזה כולו מצה | questa notte soltanto pane azzimo | on this night only unleavened bread
+
+= Avadim Hayinu | Haggadah di Pasqua | feast
+Avadim hayinu lefaro beMitzrayim | עבדים היינו לפרעה במצרים | Eravamo schiavi del faraone in Egitto | We were slaves to Pharaoh in Egypt
+atah bnei chorin | עתה בני חורין | adesso siamo figli della libertà | now we are free
+
+= Maoz Tzur | Canto di Chanukkah, XIII secolo | feast
+Maoz tzur yeshuati | מעוז צור ישועתי | Fortezza, roccia della mia salvezza | Stronghold, rock of my salvation
+lecha naeh leshabeach | לך נאה לשבח | è bello lodare te | it is good to praise you
+tikon beit tefilati | תכון בית תפילתי | Ristabilisci la casa della mia preghiera | Restore the house of my prayer
+vesham todah nezabeach | ושם תודה נזבח | e là offriremo un sacrificio di ringraziamento | and there we will bring a thank offering
+leet tachin matbeach | לעת תכין מטבח | Quando avrai preparato la sconfitta | When you have prepared the defeat
+mitzar hamnabeach | מצר המנבח | del nemico che impreca | of the enemy who rails
+az egmor beshir mizmor | אז אגמור בשיר מזמור | allora completerò con un canto di lode | then I will complete with a song of praise
+chanukat hamizbeach | חנוכת המזבח | la dedicazione dell’altare | the dedication of the altar
+
+= Al Hanissim | Preghiera di Chanukkah e Purim | feast
+Al hanissim veal hapurkan | על הניסים ועל הפורקן | Per i miracoli e per la redenzione | For the miracles and for the redemption
+veal hagevurot veal hateshuot | ועל הגבורות ועל התשועות | per gli atti di potenza e per le vittorie | for the mighty deeds and for the victories
+veal hamilchamot | ועל המלחמות | e per le battaglie | and for the battles
+sheasita laavoteinu bayamim hahem bazman hazeh | שעשית לאבותינו בימים ההם בזמן הזה | che hai compiuto per i nostri padri in quei giorni, in questo tempo | which you performed for our fathers in those days, at this season
+
+= Hanerot Halalu | Preghiera di Chanukkah | feast
+Hanerot halalu anu madlikin | הנרות הללו אנו מדליקין | Noi accendiamo queste luci | We kindle these lights
+al hanissim veal haniflaot | על הניסים ועל הנפלאות | per i miracoli e per i prodigi | for the miracles and for the wonders
+veal hateshuot veal hamilchamot | ועל התשועות ועל המלחמות | per le vittorie e per le battaglie | for the victories and for the battles
+
+= Hava Nagila | Canto popolare, 1918 | folk
+Hava nagila hava nagila | הבה נגילה הבה נגילה | Venite, rallegriamoci; venite, rallegriamoci | Come, let us rejoice; come, let us rejoice
+hava nagila venismecha | הבה נגילה ונשמחה | venite, rallegriamoci e siamo felici | come, let us rejoice and be glad
+Hava neranena hava neranena | הבה נרננה הבה נרננה | Venite, cantiamo; venite, cantiamo | Come, let us sing; come, let us sing
+hava neranena venismecha | הבה נרננה ונשמחה | venite, cantiamo e siamo felici | come, let us sing and be glad
+
+Uru uru achim | עורו עורו אחים | Svegliatevi, svegliatevi, fratelli | Awake, awake, brothers
+uru achim belev sameach | עורו אחים בלב שמח | svegliatevi, fratelli, con il cuore felice | awake, brothers, with a joyful heart
+
+= David Melech Yisrael | Talmud, Rosh Hashanah 25a | folk
+David melech Yisrael chai vekayam | דוד מלך ישראל חי וקיים | Davide, re d’Israele, vive e rimane | David, king of Israel, lives and endures
+
+= Siman Tov | Canto popolare | folk
+Siman tov umazal tov | סימן טוב ומזל טוב | Un buon segno e buona fortuna | A good sign and good fortune
+yehe lanu ulechol Yisrael | יהא לנו ולכל ישראל | siano per noi e per tutto Israele | be with us and with all Israel
+
+= Esa Einai | Salmo 121 | psalm
+Shir lamaalot | שיר למעלות | Canto delle salite | A song of ascents
+Esa einai el heharim | אשא עיני אל ההרים | Alzo gli occhi verso i monti | I lift up my eyes to the mountains
+meayin yavo ezri | מאין יבוא עזרי | da dove verrà il mio aiuto? | where will my help come from?
+Ezri meim Adonai | עזרי מעם יהוה | Il mio aiuto viene dal Signore | My help comes from the Lord
+oseh shamayim vaaretz | עושה שמים וארץ | che ha fatto il cielo e la terra | who made heaven and earth
+
+Al yiten lamot raglecha | אל יתן למוט רגלך | Non lascerà vacillare il tuo piede | He will not let your foot slip
+al yanum shomrecha | אל ינום שומרך | non si assopirà il tuo custode | he who keeps you will not slumber
+Hineh lo yanum velo yishan | הנה לא ינום ולא יישן | Ecco, non si assopisce e non dorme | Behold, he neither slumbers nor sleeps
+shomer Yisrael | שומר ישראל | il custode d’Israele | the keeper of Israel
+
+Adonai shomrecha Adonai tzilcha | יהוה שומרך יהוה צלך | Il Signore è il tuo custode, il Signore è la tua ombra | The Lord is your keeper, the Lord is your shade
+al yad yeminecha | על יד ימינך | alla tua destra | at your right hand
+Adonai yishmorcha mikol ra | יהוה ישמרך מכל רע | Il Signore ti custodirà da ogni male | The Lord will keep you from all evil
+yishmor et nafshecha | ישמור את נפשך | custodirà la tua anima | he will keep your soul
+Adonai yishmor tzetcha uvoecha | יהוה ישמר צאתך ובואך | Il Signore veglierà su di te quando esci e quando entri | The Lord will watch over your going out and your coming in
+meatah vead olam | מעתה ועד עולם | da ora e per sempre | from now and for ever
+
+= Mizmor LeDavid | Salmo 23 | psalm
+Mizmor leDavid | מזמור לדוד | Salmo di Davide | A psalm of David
+Adonai roi lo echsar | יהוה רועי לא אחסר | Il Signore è il mio pastore, non mi mancherà nulla | The Lord is my shepherd, I shall not want
+binot desheh yarbitzeni | בנאות דשא ירביצני | mi fa riposare in pascoli erbosi | he makes me lie down in green pastures
+al mei menuchot yenahaleni | על מי מנוחות ינהלני | mi guida ad acque tranquille | he leads me beside still waters
+Nafshi yeshovev | נפשי ישובב | Ristora la mia anima | He restores my soul
+yancheni vemaaglei tzedek lemaan shemo | ינחני במעגלי צדק למען שמו | mi conduce per sentieri di giustizia, per amore del suo nome | he leads me in paths of righteousness for his name’s sake
+
+Gam ki elech begei tzalmavet | גם כי אלך בגיא צלמות | Anche se camminassi nella valle dell’ombra della morte | Even though I walk through the valley of the shadow of death
+lo ira ra ki atah imadi | לא אירא רע כי אתה עמדי | non temerei alcun male, perché tu sei con me | I will fear no evil, for you are with me
+shivtecha umishantecha hemah yenachamuni | שבטך ומשענתך המה ינחמוני | il tuo bastone e la tua verga mi consolano | your rod and your staff, they comfort me
+
+Taaroch lefanai shulchan neged tzorerai | תערוך לפני שולחן נגד צוררי | Per me prepari una tavola davanti ai miei nemici | You prepare a table before me in the presence of my enemies
+dishanta vashemen roshi kosi revayah | דשנת בשמן ראשי כוסי רויה | mi ungi il capo con olio, il mio calice trabocca | you anoint my head with oil, my cup overflows
+Ach tov vachesed yirdefuni kol yemei chayai | אך טוב וחסד ירדפוני כל ימי חיי | Bontà e amore mi seguiranno tutti i giorni della mia vita | Surely goodness and love shall follow me all the days of my life
+veshavti beveit Adonai leorech yamim | ושבתי בבית יהוה לאורך ימים | e abiterò nella casa del Signore per lunghi giorni | and I will dwell in the house of the Lord for length of days
+
+= Achat Shaalti | Salmo 27,4 | psalm
+Achat shaalti meet Adonai | אחת שאלתי מאת יהוה | Una cosa ho chiesto al Signore | One thing I have asked of the Lord
+otah avakesh | אותה אבקש | questa io cerco | that will I seek
+shivti beveit Adonai kol yemei chayai | שבתי בבית יהוה כל ימי חיי | abitare nella casa del Signore tutti i giorni della mia vita | to dwell in the house of the Lord all the days of my life
+lachazot benoam Adonai | לחזות בנועם יהוה | per contemplare la bellezza del Signore | to gaze upon the beauty of the Lord
+ulevaker beheichalo | ולבקר בהיכלו | e meditare nel suo tempio | and to seek him in his temple
+
+= Kaveh el Adonai | Salmo 27,14 | psalm
+Kaveh el Adonai | קווה אל יהוה | Spera nel Signore | Wait for the Lord
+chazak veyaametz libecha | חזק ויאמץ לבך | sii forte, e il tuo cuore si rinfranchi | be strong, and let your heart take courage
+vekaveh el Adonai | וקווה אל יהוה | e spera nel Signore | and wait for the Lord
+
+= Hoshia et Amecha | Salmo 28,9 | psalm
+Hoshia et amecha | הושיעה את עמך | Salva il tuo popolo | Save your people
+uvarech et nachalatecha | וברך את נחלתך | e benedici la tua eredità | and bless your inheritance
+ureem venasem ad haolam | ורעם ונשאם עד העולם | sii il loro pastore e portali per sempre | be their shepherd and carry them for ever
+
+= Adonai Oz | Salmo 29,11 | psalm
+Adonai oz leamo yiten | יהוה עוז לעמו יתן | Il Signore darà forza al suo popolo | The Lord will give strength to his people
+Adonai yevarech et amo vashalom | יהוה יברך את עמו בשלום | il Signore benedirà il suo popolo con la pace | the Lord will bless his people with peace
+
+= Ranenu Tzadikim | Salmo 33,1 | psalm
+Ranenu tzadikim badonai | רננו צדיקים ביהוה | Esultate, o giusti, nel Signore | Rejoice in the Lord, you righteous
+layesharim navah tehilah | לישרים נאוה תהילה | agli uomini retti si addice la lode | praise is fitting for the upright
+
+= Mi Haish | Salmo 34,13-15 | psalm
+Mi haish hechafetz chayim | מי האיש החפץ חיים | Chi è l’uomo che desidera la vita | Who is the man who desires life
+ohev yamim lirot tov | אוהב ימים לראות טוב | che ama i giorni per vedere il bene? | who loves days to see good?
+Netzor leshoncha mera | נצור לשונך מרע | Custodisci la tua lingua dal male | Keep your tongue from evil
+usefatecha midaber mirmah | ושפתיך מדבר מרמה | e le tue labbra da parole d’inganno | and your lips from speaking deceit
+Sur mera vaaseh tov | סור מרע ועשה טוב | Allontanati dal male e fa’ il bene | Turn from evil and do good
+bakesh shalom verodfehu | בקש שלום ורודפהו | cerca la pace e seguila | seek peace and pursue it
+
+= Keayal Taarog | Salmo 42,2-3 | psalm
+Keayal taarog al afikei mayim | כאיל תערוג על אפיקי מים | Come la cerva anela ai corsi d’acqua | As the deer pants for streams of water
+ken nafshi taarog elecha Elohim | כן נפשי תערוג אליך אלהים | così la mia anima anela a te, o Dio | so my soul pants for you, O God
+Tzamah nafshi lelohim leel chai | צמאה נפשי לאלהים לאל חי | La mia anima ha sete di Dio, del Dio vivente | My soul thirsts for God, for the living God
+
+= Lev Tahor | Salmo 51,12-13 | psalm
+Lev tahor bera li Elohim | לב טהור ברא לי אלהים | Crea in me un cuore puro, o Dio | Create in me a pure heart, O God
+veruach nachon chadesh bekirbi | ורוח נכון חדש בקרבי | e rinnova dentro di me uno spirito saldo | and renew a steadfast spirit within me
+Al tashlicheni milfanecha | אל תשליכני מלפניך | Non respingermi dalla tua presenza | Do not cast me away from your presence
+veruach kodshecha al tikach mimeni | ורוח קדשך אל תיקח ממני | e non togliermi il tuo Spirito santo | and do not take your Holy Spirit from me
+
+= Adonai Sefatai Tiftach | Salmo 51,17 | prayer
+Adonai sefatai tiftach | אדני שפתי תפתח | Signore, apri le mie labbra | O Lord, open my lips
+ufi yagid tehilatecha | ופי יגיד תהילתך | e la mia bocca annuncerà la tua lode | and my mouth will declare your praise
+
+= Tov Lehodot | Salmo 92,2-3 | psalm
+Tov lehodot ladonai | טוב להודות ליהוה | È bello ringraziare il Signore | It is good to give thanks to the Lord
+ulezamer leshimcha elyon | ולזמר לשמך עליון | e cantare al tuo nome, o Altissimo | and to sing to your name, O Most High
+Lehagid baboker chasdecha | להגיד בבוקר חסדך | annunciare al mattino il tuo amore | to declare your love in the morning
+veemunatcha baleilot | ואמונתך בלילות | e la tua fedeltà nelle notti | and your faithfulness at night
+
+= Tzadik Katamar | Salmo 92,13-14 | psalm
+Tzadik katamar yifrach | צדיק כתמר יפרח | Il giusto fiorirà come la palma | The righteous shall flourish like the palm tree
+keerez balevanon yisgeh | כארז בלבנון ישגה | crescerà come il cedro del Libano | he shall grow like a cedar in Lebanon
+Shetulim beveit Adonai | שתולים בבית יהוה | Piantati nella casa del Signore | Planted in the house of the Lord
+bechatzrot Eloheinu yafrichu | בחצרות אלהינו יפריחו | fioriranno negli atri del nostro Dio | they shall flourish in the courts of our God
+
+= Lechu Neranena | Salmo 95,1-2 | psalm
+Lechu neranena ladonai | לכו נרננה ליהוה | Venite, cantiamo al Signore con gioia | Come, let us sing for joy to the Lord
+naria letzur yisheinu | נריעה לצור ישענו | acclamiamo la roccia della nostra salvezza | let us shout to the rock of our salvation
+Nekadmah fanav betodah | נקדמה פניו בתודה | Presentiamoci a lui con ringraziamento | Let us come before him with thanksgiving
+bizmirot naria lo | בזמירות נריע לו | acclamiamolo con canti | let us shout to him with songs
+
+= Shiru Ladonai Shir Chadash | Salmo 96,1-2 | psalm
+Shiru ladonai shir chadash | שירו ליהוה שיר חדש | Cantate al Signore un canto nuovo | Sing to the Lord a new song
+shiru ladonai kol haaretz | שירו ליהוה כל הארץ | cantate al Signore da tutta la terra | sing to the Lord, all the earth
+Shiru ladonai barchu shemo | שירו ליהוה ברכו שמו | Cantate al Signore, benedite il suo nome | Sing to the Lord, bless his name
+basru miyom leyom yeshuato | בשרו מיום ליום ישועתו | annunciate di giorno in giorno la sua salvezza | proclaim his salvation from day to day
+
+= Yismechu Hashamayim | Salmo 96,11 | psalm
+Yismechu hashamayim vetagel haaretz | ישמחו השמים ותגל הארץ | Si rallegrino i cieli ed esulti la terra | Let the heavens be glad and the earth rejoice
+yiram hayam umeloo | ירעם הים ומלואו | risuoni il mare e ciò che contiene | let the sea roar, and all that fills it
+
+= Or Zarua | Salmo 97,11 | psalm
+Or zarua latzadik | אור זרוע לצדיק | Una luce è seminata per il giusto | Light is sown for the righteous
+uleyishrei lev simcha | ולישרי לב שמחה | e la gioia per i retti di cuore | and joy for the upright in heart
+
+= Ivdu et Hashem Besimcha | Salmo 100 | psalm
+Hariu ladonai kol haaretz | הריעו ליהוה כל הארץ | Acclamate il Signore, voi tutti della terra | Shout to the Lord, all the earth
+Ivdu et Adonai besimcha | עבדו את יהוה בשמחה | Servite il Signore con gioia | Serve the Lord with gladness
+bou lefanav birnanah | בואו לפניו ברננה | venite davanti a lui con canti di gioia | come before him with joyful singing
+Deu ki Adonai hu Elohim | דעו כי יהוה הוא אלהים | Riconoscete che il Signore è Dio | Know that the Lord is God
+hu asanu velo anachnu | הוא עשנו ולו אנחנו | egli ci ha fatti e noi siamo suoi | he made us and we are his
+amo vetzon marito | עמו וצאן מרעיתו | suo popolo e gregge del suo pascolo | his people and the flock of his pasture
+Ki tov Adonai leolam chasdo | כי טוב יהוה לעולם חסדו | Perché il Signore è buono, il suo amore è per sempre | For the Lord is good, his love endures for ever
+vead dor vador emunato | ועד דור ודור אמונתו | e la sua fedeltà di generazione in generazione | and his faithfulness from generation to generation
+
+= Barchi Nafshi | Salmo 103,1-2 | psalm
+Barchi nafshi et Adonai | ברכי נפשי את יהוה | Benedici il Signore, anima mia | Bless the Lord, O my soul
+vechol kravai et shem kodsho | וכל קרבי את שם קדשו | e tutto ciò che è in me benedica il suo santo nome | and all that is within me, bless his holy name
+veal tishkechi kol gemulav | ואל תשכחי כל גמוליו | e non dimenticare nessuno dei suoi benefici | and do not forget any of his benefits
+
+= Hallelu et Adonai Kol Goyim | Salmo 117 | psalm
+Hallelu et Adonai kol goyim | הללו את יהוה כל גוים | Lodate il Signore, voi tutte le nazioni | Praise the Lord, all you nations
+shabchuhu kol haumim | שבחוהו כל האומים | celebratelo, voi tutti i popoli | extol him, all you peoples
+Ki gavar aleinu chasdo | כי גבר עלינו חסדו | Perché grande è il suo amore per noi | For great is his love towards us
+veemet Adonai leolam halleluyah | ואמת יהוה לעולם הללויה | e la fedeltà del Signore è per sempre. Alleluia | and the faithfulness of the Lord is for ever. Hallelujah
+
+= Hallelu Avdei Adonai | Salmo 113,1-3 | psalm
+Hallelu avdei Adonai | הללו עבדי יהוה | Lodate, servi del Signore | Praise, O servants of the Lord
+hallelu et shem Adonai | הללו את שם יהוה | lodate il nome del Signore | praise the name of the Lord
+Yehi shem Adonai mevorach | יהי שם יהוה מבורך | Sia benedetto il nome del Signore | Blessed be the name of the Lord
+meatah vead olam | מעתה ועד עולם | da ora e per sempre | from now and for ever
+Mimizrach shemesh ad mevoo | ממזרח שמש עד מבואו | Dal sorgere del sole al suo tramonto | From the rising of the sun to its setting
+mehulal shem Adonai | מהולל שם יהוה | sia lodato il nome del Signore | the name of the Lord is to be praised
+
+= Hodu Ladonai Ki Tov | Salmo 118,1-4 | psalm
+Hodu ladonai ki tov | הודו ליהוה כי טוב | Ringraziate il Signore, perché è buono | Give thanks to the Lord, for he is good
+ki leolam chasdo | כי לעולם חסדו | perché il suo amore è per sempre | for his love endures for ever
+Yomar na Yisrael | יאמר נא ישראל | Lo dica Israele | Let Israel say
+Yomru na veit Aharon | יאמרו נא בית אהרן | Lo dica la casa di Aronne | Let the house of Aaron say
+Yomru na yirei Adonai | יאמרו נא יראי יהוה | Lo dicano quelli che temono il Signore | Let those who fear the Lord say
+
+= Min Hametzar | Salmo 118,5-6 | psalm
+Min hametzar karati Yah | מן המצר קראתי יה | Dall’angoscia ho invocato il Signore | Out of my distress I called on the Lord
+anani vamerchav Yah | ענני במרחב יה | il Signore mi ha risposto e mi ha messo al largo | the Lord answered me and set me in a wide place
+Adonai li lo ira | יהוה לי לא אירא | Il Signore è con me, non avrò paura | The Lord is with me, I will not fear
+mah yaaseh li adam | מה יעשה לי אדם | che cosa può farmi un uomo? | what can man do to me?
+
+= Ozi Vezimrat Yah | Salmo 118,14 | psalm
+Ozi vezimrat Yah | עוזי וזמרת יה | Mia forza e mio canto è il Signore | The Lord is my strength and my song
+vayehi li lishuah | ויהי לי לישועה | egli è stato la mia salvezza | and he has become my salvation
+
+= Pitchu Li Shaarei Tzedek | Salmo 118,19-22 | psalm
+Pitchu li shaarei tzedek | פתחו לי שערי צדק | Apritemi le porte della giustizia | Open to me the gates of righteousness
+avo vam odeh Yah | אבוא בם אודה יה | vi entrerò e ringrazierò il Signore | I will enter them and give thanks to the Lord
+Zeh hashaar ladonai | זה השער ליהוה | Questa è la porta del Signore | This is the gate of the Lord
+tzadikim yavou vo | צדיקים יבואו בו | per essa entreranno i giusti | the righteous shall enter through it
+Odecha ki anitani | אודך כי עניתני | Ti ringrazio perché mi hai risposto | I thank you, for you have answered me
+vatehi li lishuah | ותהי לי לישועה | e sei stato la mia salvezza | and you have become my salvation
+Even maasu habonim | אבן מאסו הבונים | La pietra che i costruttori hanno scartato | The stone which the builders rejected
+hayetah lerosh pinah | היתה לראש פינה | è diventata la pietra d’angolo | has become the cornerstone
+
+= Zeh Hayom | Salmo 118,24 | psalm
+Zeh hayom asah Adonai | זה היום עשה יהוה | Questo è il giorno che il Signore ha fatto | This is the day the Lord has made
+nagila venismecha vo | נגילה ונשמחה בו | rallegriamoci ed esultiamo in esso | let us rejoice and be glad in it
+
+= Ana Adonai Hoshia Na | Salmo 118,25-26 | psalm
+Ana Adonai hoshia na | אנא יהוה הושיעה נא | Ti prego, Signore, salvaci | We pray, O Lord, save us
+Ana Adonai hatzlichah na | אנא יהוה הצליחה נא | Ti prego, Signore, facci prosperare | We pray, O Lord, give us success
+Baruch haba beshem Adonai | ברוך הבא בשם יהוה | Benedetto colui che viene nel nome del Signore | Blessed is he who comes in the name of the Lord
+berachnuchem mibeit Adonai | ברכנוכם מבית יהוה | vi benediciamo dalla casa del Signore | we bless you from the house of the Lord
+
+= Sameach Anochi | Salmo 122,1.6 | psalm
+Samachti beomrim li | שמחתי באומרים לי | Mi sono rallegrato quando mi hanno detto | I was glad when they said to me
+beit Adonai nelech | בית יהוה נלך | andremo alla casa del Signore | let us go to the house of the Lord
+Shaalu shelom Yerushalayim | שאלו שלום ירושלים | Chiedete pace per Gerusalemme | Pray for the peace of Jerusalem
+yishlayu ohavayich | ישליו אוהביך | vivano sicuri quelli che ti amano | may those who love you be secure
+
+= Shir Hamaalot | Salmo 126 | psalm
+Shir hamaalot beshuv Adonai et shivat Tzion | שיר המעלות בשוב יהוה את שיבת ציון | Canto delle salite. Quando il Signore fece tornare gli esuli di Sion | A song of ascents. When the Lord brought back the exiles of Zion
+hayinu kecholmim | היינו כחולמים | eravamo come chi sogna | we were like those who dream
+Az yimaleh sechok pinu | אז ימלא שחוק פינו | Allora la nostra bocca si riempì di riso | Then our mouth was filled with laughter
+uleshonenu rinah | ולשוננו רינה | e la nostra lingua di canti di gioia | and our tongue with songs of joy
+Higdil Adonai laasot imanu | הגדיל יהוה לעשות עמנו | Grandi cose ha fatto il Signore per noi | The Lord has done great things for us
+hayinu semechim | היינו שמחים | ed eravamo pieni di gioia | and we were filled with joy
+Hazorim bedimah berinah yiktzoru | הזורעים בדמעה ברינה יקצורו | Chi semina nelle lacrime mieterà con gioia | Those who sow in tears shall reap with joy
+
+= Mimaamakim | Salmo 130,1-2 | psalm
+Mimaamakim keraticha Adonai | ממעמקים קראתיך יהוה | Dal profondo ti ho invocato, Signore | Out of the depths I have called to you, O Lord
+Adonai shimah vekoli | אדני שמעה בקולי | Signore, ascolta la mia voce | Lord, hear my voice
+tihyenah oznecha kashuvot | תהיינה אזניך קשובות | siano attenti i tuoi orecchi | let your ears be attentive
+lekol tachanunai | לקול תחנוני | alla voce della mia supplica | to the voice of my pleading
+
+= Yevarechecha Hashem Mitzion | Salmo 128,5-6 | psalm
+Yevarechecha Adonai mitzion | יברכך יהוה מציון | Ti benedica il Signore da Sion | May the Lord bless you from Zion
+ureeh betuv Yerushalayim | וראה בטוב ירושלים | possa tu vedere il bene di Gerusalemme | may you see the good of Jerusalem
+kol yemei chayecha | כל ימי חייך | tutti i giorni della tua vita | all the days of your life
+Ureeh vanim levanecha | וראה בנים לבניך | Possa tu vedere i figli dei tuoi figli | May you see your children’s children
+shalom al Yisrael | שלום על ישראל | pace su Israele | peace be upon Israel
+
+= Im Eshkachech Yerushalayim | Salmo 137,5-6 | psalm
+Im eshkachech Yerushalayim | אם אשכחך ירושלים | Se ti dimentico, Gerusalemme | If I forget you, O Jerusalem
+tishkach yemini | תשכח ימיני | la mia destra mi dimentichi | let my right hand forget its skill
+Tidbak leshoni lechiki | תדבק לשוני לחכי | Mi si attacchi la lingua al palato | Let my tongue cling to the roof of my mouth
+im lo ezkerechi | אם לא אזכרכי | se non mi ricordo di te | if I do not remember you
+
+= Ashrei | Salmi 84,5; 144,15; 145,1-3 | prayer
+Ashrei yoshvei veitecha | אשרי יושבי ביתך | Beati quelli che abitano nella tua casa | Blessed are those who dwell in your house
+od yehalelucha selah | עוד יהללוך סלה | ti loderanno per sempre. Sela | they will always praise you. Selah
+Ashrei haam shekacha lo | אשרי העם שככה לו | Beato il popolo a cui accade questo | Blessed are the people to whom this happens
+ashrei haam sheAdonai Elohav | אשרי העם שיהוה אלהיו | beato il popolo il cui Dio è il Signore | blessed are the people whose God is the Lord
+Aromimcha Elohai hamelech | ארוממך אלוהי המלך | Ti esalterò, mio Dio, o Re | I will exalt you, my God, O King
+vaavarcha shimcha leolam vaed | ואברכה שמך לעולם ועד | e benedirò il tuo nome per sempre, in eterno | and I will bless your name for ever and ever
+Gadol Adonai umehulal meod | גדול יהוה ומהולל מאד | Grande è il Signore e degno di ogni lode | Great is the Lord and most worthy of praise
+veligdulato ein cheker | ולגדולתו אין חקר | la sua grandezza non si può misurare | his greatness cannot be measured
+
+= Karov Adonai | Salmo 145,18 | psalm
+Karov Adonai lechol korav | קרוב יהוה לכל קוראיו | Il Signore è vicino a tutti quelli che lo invocano | The Lord is near to all who call on him
+lechol asher yikrauhu veemet | לכל אשר יקראוהו באמת | a tutti quelli che lo invocano con sincerità | to all who call on him in truth
+
+= Halleluyah, Hallelu El Bekodsho | Salmo 150 | psalm
+Hallelu El bekodsho | הללו אל בקדשו | Lodate Dio nel suo santuario | Praise God in his sanctuary
+halleluhu birkia uzo | הללוהו ברקיע עוזו | lodatelo nel firmamento della sua potenza | praise him in his mighty firmament
+Halleluhu bigvurotav | הללוהו בגבורותיו | Lodatelo per le sue imprese | Praise him for his mighty deeds
+halleluhu kerov gudlo | הללוהו כרוב גודלו | lodatelo per la sua immensa grandezza | praise him for his surpassing greatness
+Halleluhu beteka shofar | הללוהו בתקע שופר | Lodatelo con il suono del corno | Praise him with the sound of the horn
+halleluhu benevel vechinor | הללוהו בנבל וכינור | lodatelo con l’arpa e la cetra | praise him with harp and lyre
+Halleluhu betof umachol | הללוהו בתוף ומחול | Lodatelo con il tamburello e la danza | Praise him with tambourine and dance
+halleluhu beminim veugav | הללוהו במינים ועוגב | lodatelo con le corde e i flauti | praise him with strings and pipes
+Halleluhu vetziltzelei shama | הללוהו בצלצלי שמע | Lodatelo con cembali sonori | Praise him with sounding cymbals
+halleluhu betziltzelei teruah | הללוהו בצלצלי תרועה | lodatelo con cembali squillanti | praise him with loud cymbals
+Kol haneshamah tehallel Yah halleluyah | כל הנשמה תהלל יה הללויה | Ogni vivente lodi il Signore. Alleluia | Let everything that breathes praise the Lord. Hallelujah
+
+= Hatikvah | Naftali Herz Imber, 1878 | folk
+Kol od balevav penimah | כל עוד בלבב פנימה | Finché nell’intimo del cuore | As long as deep within the heart
+nefesh yehudi homiyah | נפש יהודי הומיה | freme l’anima ebraica | a Jewish soul still yearns
+ulefaatei mizrach kadimah | ולפאתי מזרח קדימה | e verso i confini dell’oriente, avanti | and onward, towards the ends of the east
+ayin leTzion tzofiyah | עין לציון צופיה | l’occhio guarda a Sion | an eye still looks to Zion
+
+Od lo avdah tikvatenu | עוד לא אבדה תקוותנו | non è ancora perduta la nostra speranza | our hope is not yet lost
+hatikvah bat shnot alpayim | התקווה בת שנות אלפיים | la speranza di duemila anni | the hope of two thousand years
+lihyot am chofshi beartzenu | להיות עם חופשי בארצנו | di essere un popolo libero nella nostra terra | to be a free people in our land
+eretz Tzion viYerushalayim | ארץ ציון וירושלים | la terra di Sion e di Gerusalemme | the land of Zion and Jerusalem
+
+= Birkat Kohanim | Numeri 6,24-26 | prayer
+Yevarechecha Adonai veyishmerecha | יברכך יהוה וישמרך | Ti benedica il Signore e ti custodisca | The Lord bless you and keep you
+Yaer Adonai panav elecha vichuneka | יאר יהוה פניו אליך ויחנך | Il Signore faccia risplendere per te il suo volto e ti faccia grazia | The Lord make his face shine upon you and be gracious to you
+Yisa Adonai panav elecha | ישא יהוה פניו אליך | Il Signore rivolga a te il suo volto | The Lord lift up his face to you
+veyasem lecha shalom | וישם לך שלום | e ti dia pace | and give you peace
+
+= Mah Tovu | Numeri 24,5; Salmo 5,8 | prayer
+Mah tovu ohalecha Yaakov | מה טובו אוהליך יעקב | Come sono belle le tue tende, Giacobbe | How lovely are your tents, O Jacob
+mishkenotecha Yisrael | משכנותיך ישראל | le tue dimore, Israele | your dwelling places, O Israel
+Vaani berov chasdecha avo veitecha | ואני ברוב חסדך אבוא ביתך | Io, per il tuo grande amore, entro nella tua casa | As for me, through your great love I come into your house
+eshtachaveh el heichal kodshecha beyiratecha | אשתחוה אל היכל קדשך ביראתך | mi prostro verso il tuo santo tempio con riverenza | I bow down towards your holy temple in awe of you
+
+= Modeh Ani | Preghiera del mattino | prayer
+Modeh ani lefanecha | מודה אני לפניך | Io ti ringrazio | I give thanks to you
+melech chai vekayam | מלך חי וקיים | Re vivente ed eterno | living and eternal King
+shehechezarta bi nishmati | שהחזרת בי נשמתי | che mi hai restituito l’anima | who has restored my soul to me
+bechemlah rabah emunatecha | בחמלה רבה אמונתך | con compassione: grande è la tua fedeltà | in compassion: great is your faithfulness
+
+= Elohai Neshamah | Preghiera del mattino | prayer
+Elohai neshamah shenatata bi tehorah hi | אלוהי נשמה שנתת בי טהורה היא | Mio Dio, l’anima che hai messo in me è pura | My God, the soul you have placed within me is pure
+atah veratah atah yetzartah | אתה בראתה אתה יצרתה | tu l’hai creata, tu l’hai formata | you created it, you formed it
+atah nefachtah bi | אתה נפחתה בי | tu l’hai soffiata in me | you breathed it into me
+
+= Shehecheyanu | Benedizione | blessing
+Baruch atah Adonai | ברוך אתה יהוה | Benedetto sei tu, Signore | Blessed are you, O Lord
+Eloheinu melech haolam | אלהינו מלך העולם | nostro Dio, Re dell’universo | our God, King of the universe
+shehecheyanu vekiyemanu | שהחיינו וקיימנו | che ci hai fatto vivere e ci hai sostenuti | who has given us life and sustained us
+vehigianu lazman hazeh | והגיענו לזמן הזה | e ci hai fatto giungere a questo momento | and brought us to this time
+
+= Hamotzi e Hagafen | Benedizioni della tavola | blessing
+hamotzi lechem min haaretz | המוציא לחם מן הארץ | che fai uscire il pane dalla terra | who brings forth bread from the earth
+borei peri hagafen | בורא פרי הגפן | che crei il frutto della vite | who creates the fruit of the vine
+
+= Lehadlik Ner | Benedizione delle luci del sabato | blessing
+asher kideshanu bemitzvotav | אשר קדשנו במצוותיו | che ci hai santificati con i tuoi comandamenti | who has sanctified us with his commandments
+vetzivanu lehadlik ner shel shabbat | וציוונו להדליק נר של שבת | e ci hai comandato di accendere la luce del sabato | and commanded us to kindle the light of the Sabbath
+
+= Veshamru | Esodo 31,16-17 | shabbat
+Veshamru venei Yisrael et hashabbat | ושמרו בני ישראל את השבת | I figli d’Israele osserveranno il sabato | The children of Israel shall keep the Sabbath
+laasot et hashabbat ledorotam berit olam | לעשות את השבת לדורותם ברית עולם | celebrando il sabato di generazione in generazione, come alleanza eterna | observing the Sabbath throughout their generations as an everlasting covenant
+Beini uvein benei Yisrael ot hi leolam | ביני ובין בני ישראל אות היא לעולם | È un segno fra me e i figli d’Israele per sempre | It is a sign between me and the children of Israel for ever
+ki sheshet yamim asah Adonai | כי ששת ימים עשה יהוה | perché in sei giorni il Signore ha fatto | for in six days the Lord made
+et hashamayim veet haaretz | את השמים ואת הארץ | il cielo e la terra | heaven and earth
+uvayom hashevii shavat vayinafash | וביום השביעי שבת וינפש | e nel settimo giorno cessò e riposò | and on the seventh day he ceased and rested
+
+= Yismechu Vemalchutcha | Preghiera del sabato | shabbat
+Yismechu vemalchutcha shomrei shabbat | ישמחו במלכותך שומרי שבת | Gioiranno nel tuo regno quelli che osservano il sabato | Those who keep the Sabbath shall rejoice in your kingdom
+vekorei oneg | וקוראי עונג | e lo chiamano delizia | and call it a delight
+
+= Vetaher Libenu | Preghiera del sabato | shabbat
+Vetaher libenu leovdecha beemet | וטהר לבנו לעבדך באמת | Purifica il nostro cuore perché ti serviamo in verità | Purify our hearts to serve you in truth
+
+= Ki Eshmera Shabbat | Abraham ibn Ezra, XII secolo | shabbat
+Ki eshmera shabbat El yishmereni | כי אשמרה שבת אל ישמרני | Se osservo il sabato, Dio mi custodisce | When I keep the Sabbath, God keeps me
+ot hi leolmei ad beino uveini | אות היא לעולמי עד בינו וביני | è un segno in eterno fra lui e me | it is a sign for ever between him and me
+
+= Dror Yikra | Dunash ben Labrat, X secolo | shabbat
+Dror yikra leven im bat | דרור יקרא לבן עם בת | Proclamerà la libertà per il figlio e per la figlia | He will proclaim freedom for son and daughter
+veyintzorchem kemo vavat | וינצרכם כמו בבת | e vi custodirà come la pupilla dell’occhio | and will keep you as the apple of his eye
+neim shimchem velo yushbat | נעים שמכם ולא יושבת | dolce è il vostro nome e non cesserà | pleasant is your name and it shall not cease
+shvu venuchu beyom shabbat | שבו ונוחו ביום שבת | sedetevi e riposate nel giorno del sabato | sit and rest on the Sabbath day
+
+= Yedid Nefesh | Elazar Azikri, XVI secolo | shabbat
+Yedid nefesh av harachaman | ידיד נפש אב הרחמן | Amato dell’anima, Padre misericordioso | Beloved of the soul, merciful Father
+meshoch avdecha el retzonecha | משוך עבדך אל רצונך | attira il tuo servo verso la tua volontà | draw your servant to your will
+yarutz avdecha kemo ayal | ירוץ עבדך כמו איל | il tuo servo correrà come un cervo | your servant will run like a deer
+yishtachaveh el mul hadarecha | ישתחוה אל מול הדרך | si prostrerà davanti al tuo splendore | he will bow before your splendour
+
+= Hamavdil | Canto della fine del sabato, XI secolo | shabbat
+Hamavdil bein kodesh lechol | המבדיל בין קודש לחול | Colui che distingue il sacro dal profano | He who separates the holy from the ordinary
+chatoteinu hu yimchol | חטאותינו הוא ימחול | perdoni i nostri peccati | may he forgive our sins
+Shavua tov | שבוע טוב | Buona settimana | A good week
+
+= Hineh El Yeshuati | Isaia 12,2-3 | song
+Hineh El yeshuati | הנה אל ישועתי | Ecco, Dio è la mia salvezza | Behold, God is my salvation
+evtach velo efchad | אבטח ולא אפחד | avrò fiducia e non avrò paura | I will trust and not be afraid
+ki ozi vezimrat Yah Adonai | כי עוזי וזמרת יה יהוה | perché mia forza e mio canto è il Signore | for the Lord is my strength and my song
+Ushavtem mayim besason | ושאבתם מים בששון | Attingerete acqua con gioia | With joy you shall draw water
+mimaaynei hayeshuah | ממעייני הישועה | alle sorgenti della salvezza | from the wells of salvation
+
+= Eliyahu Hanavi | Canto della fine del sabato | shabbat
+Eliyahu hanavi Eliyahu hatishbi | אליהו הנביא אליהו התשבי | Elia il profeta, Elia il Tisbita | Elijah the prophet, Elijah the Tishbite
+Eliyahu hagiladi | אליהו הגלעדי | Elia il Galaadita | Elijah the Gileadite
+Bimhera veyameinu yavo eleinu | במהרה בימינו יבוא אלינו | Presto, ai nostri giorni, venga a noi | Soon, in our days, may he come to us
+im mashiach ben David | עם משיח בן דוד | con il Messia, figlio di Davide | with the Messiah, son of David
+
+= Ani Maamin | Dai principi di Maimonide | prayer
+Ani maamin beemunah shelemah | אני מאמין באמונה שלמה | Io credo con fede piena | I believe with perfect faith
+beviat hamashiach | בביאת המשיח | nella venuta del Messia | in the coming of the Messiah
+veaf al pi sheyitmahmeah | ואף על פי שיתמהמה | e anche se tardasse | and though he may delay
+im kol zeh achakeh lo | עם כל זה אחכה לו | lo aspetto comunque | still I wait for him
+bechol yom sheyavo | בכל יום שיבוא | ogni giorno, che egli venga | every day, for him to come
+
+= Aleinu | Preghiera | prayer
+Aleinu leshabeach laadon hakol | עלינו לשבח לאדון הכל | A noi spetta lodare il Signore di tutto | It is for us to praise the Lord of all
+latet gedulah leyotzer bereshit | לתת גדולה ליוצר בראשית | e rendere grandezza al Creatore del principio | to give greatness to the Maker of the beginning
+Vaanachnu korim umishtachavim umodim | ואנחנו כורעים ומשתחוים ומודים | Noi ci inginocchiamo, ci prostriamo e ringraziamo | We bend the knee, bow down and give thanks
+lifnei melech malchei hamelachim hakadosh baruch hu | לפני מלך מלכי המלכים הקדוש ברוך הוא | davanti al Re dei re dei re, il Santo, benedetto egli sia | before the King of kings of kings, the Holy One, blessed be he
+
+Bayom hahu yihyeh Adonai echad ushemo echad | ביום ההוא יהיה יהוה אחד ושמו אחד | In quel giorno il Signore sarà uno e il suo nome sarà uno | On that day the Lord shall be one and his name one
+
+= Etz Chayim Hi | Proverbi 3,18.17; Lamentazioni 5,21 | prayer
+Etz chayim hi lamachazikim bah | עץ חיים היא למחזיקים בה | È un albero di vita per chi vi si tiene stretto | It is a tree of life to those who hold fast to it
+vetomcheha meushar | ותומכיה מאושר | e chi la sostiene è felice | and those who uphold it are happy
+Deracheha darchei noam | דרכיה דרכי נועם | Le sue vie sono vie di dolcezza | Its ways are ways of pleasantness
+vechol netivoteha shalom | וכל נתיבותיה שלום | e tutti i suoi sentieri sono pace | and all its paths are peace
+Hashivenu Adonai elecha venashuvah | השיבנו יהוה אליך ונשובה | Facci tornare a te, Signore, e noi torneremo | Bring us back to you, O Lord, and we shall return
+chadesh yameinu kekedem | חדש ימינו כקדם | rinnova i nostri giorni come un tempo | renew our days as of old
+
+= Ki Mitzion | Isaia 2,3 | song
+Ki mitzion tetze Torah | כי מציון תצא תורה | Perché da Sion uscirà la Torah | For out of Zion shall go forth the Torah
+udevar Adonai miYerushalayim | ודבר יהוה מירושלים | e da Gerusalemme la parola del Signore | and the word of the Lord from Jerusalem
+
+= Lo Yisa Goy | Isaia 2,4 | song
+Lo yisa goy el goy cherev | לא ישא גוי אל גוי חרב | Una nazione non alzerà più la spada contro un’altra nazione | Nation shall not lift up sword against nation
+velo yilmedu od milchamah | ולא ילמדו עוד מלחמה | e non impareranno più la guerra | nor shall they learn war any more
+
+= Utzu Etzah | Isaia 8,10 | song
+Utzu etzah vetufar | עוצו עצה ותופר | Fate pure piani: saranno annullati | Make your plans: they shall be brought to nothing
+dabru davar velo yakum | דברו דבר ולא יקום | parlate pure: non si realizzerà | speak a word: it shall not stand
+ki imanu El | כי עמנו אל | perché Dio è con noi | for God is with us
+
+= Uvau Haovdim | Isaia 27,13 | song
+Uvau haovdim beeretz Ashur | ובאו האובדים בארץ אשור | Verranno i dispersi nella terra d’Assiria | Those who were lost in the land of Assyria shall come
+vehanidachim beeretz Mitzrayim | והנידחים בארץ מצרים | e gli esiliati in terra d’Egitto | and those driven out to the land of Egypt
+vehishtachavu ladonai behar hakodesh biYerushalayim | והשתחוו ליהוה בהר הקודש בירושלים | e adoreranno il Signore sul monte santo, a Gerusalemme | and they shall worship the Lord on the holy mountain in Jerusalem
+
+= Nachamu Ami | Isaia 40,1 | song
+Nachamu nachamu ami yomar Eloheichem | נחמו נחמו עמי יאמר אלהיכם | Consolate, consolate il mio popolo, dice il vostro Dio | Comfort, comfort my people, says your God
+
+= Kol Koreh | Isaia 40,3 | song
+Kol koreh bamidbar panu derech Adonai | קול קורא במדבר פנו דרך יהוה | Una voce grida: nel deserto preparate la via del Signore | A voice cries: in the wilderness prepare the way of the Lord
+yashru baaravah mesilah leloheinu | ישרו בערבה מסילה לאלהינו | spianate nella steppa una strada per il nostro Dio | make straight in the desert a highway for our God
+
+= Mah Navu | Isaia 52,7 | song
+Mah navu al heharim raglei mevaser | מה נאוו על ההרים רגלי מבשר | Come sono belli sui monti i piedi del messaggero | How beautiful on the mountains are the feet of the messenger
+mashmia shalom mevaser tov | משמיע שלום מבשר טוב | che annuncia la pace, che porta buone notizie | who announces peace, who brings good news
+mashmia yeshuah | משמיע ישועה | che annuncia la salvezza | who announces salvation
+omer leTzion malach Elohayich | אומר לציון מלך אלהיך | che dice a Sion: il tuo Dio regna | who says to Zion: your God reigns
+
+= Kumi Ori | Isaia 60,1 | song
+Kumi ori ki va orech | קומי אורי כי בא אורך | Alzati, risplendi, perché è venuta la tua luce | Arise, shine, for your light has come
+uchevod Adonai alayich zarach | וכבוד יהוה עליך זרח | e la gloria del Signore è sorta su di te | and the glory of the Lord has risen upon you
+
+= Sisu et Yerushalayim | Isaia 66,10 | song
+Sisu et Yerushalayim gilu vah | שישו את ירושלים גילו בה | Gioite con Gerusalemme, esultate in lei | Rejoice with Jerusalem, be glad in her
+gilu vah kol ohaveha | גילו בה כל אוהביה | esultate in lei, voi tutti che l’amate | be glad in her, all you who love her
+
+= Od Yishama | Geremia 33,10-11 | song
+Od yishama bearei Yehudah | עוד ישמע בערי יהודה | Si udrà ancora nelle città di Giuda | There shall yet be heard in the cities of Judah
+uvechutzot Yerushalayim | ובחוצות ירושלים | e nelle strade di Gerusalemme | and in the streets of Jerusalem
+kol sason vekol simcha | קול ששון וקול שמחה | la voce della gioia e la voce della felicità | the voice of joy and the voice of gladness
+kol chatan vekol kallah | קול חתן וקול כלה | la voce dello sposo e la voce della sposa | the voice of the bridegroom and the voice of the bride
+
+= Lo Bechayil | Zaccaria 4,6 | song
+Lo vechayil velo vechoach | לא בחיל ולא בכוח | Non con la potenza né con la forza | Not by might, nor by power
+ki im beruchi | כי אם ברוחי | ma con il mio Spirito | but by my Spirit
+amar Adonai Tzevaot | אמר יהוה צבאות | dice il Signore degli eserciti | says the Lord of hosts
+
+= Dodi Li | Cantico 2,16 | song
+Dodi li vaani lo | דודי לי ואני לו | Il mio amato è mio e io sono sua | My beloved is mine and I am his
+haroeh bashoshanim | הרועה בשושנים | egli pascola tra i gigli | he grazes among the lilies
+
+= Kol Dodi | Cantico 2,8.10 | song
+Kol dodi hineh zeh ba | קול דודי הנה זה בא | La voce del mio amato! Eccolo, viene | The voice of my beloved! Look, he comes
+medaleg al heharim mekapetz al hagevaot | מדלג על ההרים מקפץ על הגבעות | saltando sui monti, balzando sulle colline | leaping over the mountains, bounding over the hills
+Kumi lach rayati yafati ulechi lach | קומי לך רעיתי יפתי ולכי לך | Alzati, amica mia, mia bella, e vieni | Arise, my love, my beautiful one, and come away
+
+= Vesamachta Bechagecha | Deuteronomio 16,14-15 | feast
+Vesamachta bechagecha | ושמחת בחגך | Ti rallegrerai nella tua festa | You shall rejoice in your feast
+vehayita ach sameach | והיית אך שמח | e sarai soltanto felice | and you shall be altogether joyful
+
+= Chazak Veematz | Giosuè 1,9 | song
+Chazak veematz | חזק ואמץ | Sii forte e coraggioso | Be strong and courageous
+al taarotz veal techat | אל תערוץ ואל תחת | non aver paura e non scoraggiarti | do not be afraid and do not be dismayed
+ki imcha Adonai Elohecha bechol asher telech | כי עמך יהוה אלהיך בכל אשר תלך | perché il Signore, tuo Dio, è con te ovunque tu vada | for the Lord your God is with you wherever you go
+
+= Veahavta Lereacha | Levitico 19,18 | song
+Veahavta lereacha kamocha | ואהבת לרעך כמוך | Amerai il tuo prossimo come te stesso | You shall love your neighbour as yourself
+ani Adonai | אני יהוה | Io sono il Signore | I am the Lord
+
+= Al Shloshah Devarim | Massime dei Padri 1,2 | song
+Al shloshah devarim haolam omed | על שלושה דברים העולם עומד | Il mondo si regge su tre cose | The world stands on three things
+al hatorah veal haavodah veal gemilut chasadim | על התורה ועל העבודה ועל גמילות חסדים | sulla Torah, sul servizio di Dio e sulle opere di amore | on the Torah, on the service of God and on acts of love
+
+= Im Ein Ani Li | Massime dei Padri 1,14 | song
+Im ein ani li mi li | אם אין אני לי מי לי | Se io non sono per me, chi sarà per me? | If I am not for myself, who will be for me?
+ucheshe ani leatzmi mah ani | וכשאני לעצמי מה אני | E se sono solo per me stesso, che cosa sono? | And when I am only for myself, what am I?
+veim lo achshav eimatai | ואם לא עכשיו אימתי | E se non ora, quando? | And if not now, when?
+
+= Ana Bechoach | Preghiera, XIII secolo | prayer
+Ana bechoach gedulat yemincha | אנא בכוח גדולת ימינך | Ti prego, con la grande forza della tua destra | We beg you, with the great power of your right hand
+tatir tzerurah | תתיר צרורה | sciogli chi è legato | set the captive free
+kabel rinat amecha | קבל רינת עמך | Accogli il canto del tuo popolo | Accept the song of your people
+sagvenu taharenu nora | שגבנו טהרנו נורא | rafforzaci e purificaci, o Tremendo | strengthen us, purify us, O Awesome One
+
+= Kaddish | Preghiera in aramaico | prayer
+Yitgadal veyitkadash shmei raba | יתגדל ויתקדש שמיה רבא | Sia magnificato e santificato il suo grande nome | Magnified and sanctified be his great name
+bealma di vra chirutei | בעלמא די ברא כרעותיה | nel mondo che ha creato secondo la sua volontà | in the world which he created by his will
+Yehe shmei raba mevarach leolam ulealmei almaya | יהא שמיה רבא מברך לעלם ולעלמי עלמיא | Sia benedetto il suo grande nome per sempre e per l’eternità | May his great name be blessed for ever and to all eternity
+
+= Hashkivenu | Preghiera della sera | prayer
+Hashkivenu Adonai Eloheinu leshalom | השכיבנו יהוה אלהינו לשלום | Facci coricare in pace, Signore, nostro Dio | Lay us down in peace, O Lord our God
+vehaamidenu malkenu lechayim | והעמידנו מלכנו לחיים | e facci rialzare alla vita, nostro Re | and raise us up to life, our King
+ufros aleinu sukat shelomecha | ופרוש עלינו סוכת שלומך | stendi su di noi la tenda della tua pace | spread over us the shelter of your peace
+
+= Hallelujah e Hoshana | Acclamazioni | prayer
+Halleluyah | הללויה | Alleluia | Hallelujah
+Hoshana | הושענא | Osanna | Hosanna
+Amen | אמן | Amen | Amen
+Selah | סלה | Sela | Selah
+
+= Ashira Ladonai | Esodo 15,1-2 | song
+Ashira ladonai ki gao gaah | אשירה ליהוה כי גאה גאה | Canterò al Signore, perché ha trionfato gloriosamente | I will sing to the Lord, for he has triumphed gloriously
+sus verochvo ramah vayam | סוס ורכבו רמה בים | cavallo e cavaliere ha gettato nel mare | horse and rider he has thrown into the sea
+
+Ozi vezimrat Yah vayehi li lishuah | עזי וזמרת יה ויהי לי לישועה | Mia forza e mio canto è il Signore, egli è stato la mia salvezza | The Lord is my strength and my song, he has become my salvation
+zeh Eli veanvehu | זה אלי ואנוהו | Questi è il mio Dio, e lo loderò | This is my God, and I will praise him
+Elohei avi vaaromemenhu | אלהי אבי וארממנהו | il Dio di mio padre, e lo esalterò | the God of my father, and I will exalt him
+
+= Shirat Hayam | Esodo 15,6.13.17-18 | song
+Yemincha Adonai nedari bakoach | ימינך יהוה נאדרי בכח | La tua destra, Signore, è gloriosa nella forza | Your right hand, O Lord, is glorious in power
+yemincha Adonai tiratz oyev | ימינך יהוה תרעץ אויב | la tua destra, Signore, schiaccia il nemico | your right hand, O Lord, shatters the enemy
+
+Nachita vechasdecha am zu gaalta | נחית בחסדך עם זו גאלת | Con il tuo amore hai guidato il popolo che hai riscattato | In your love you have led the people you redeemed
+nehalta veozcha el neveh kodshecha | נהלת בעזך אל נוה קדשך | con la tua forza lo hai condotto alla tua santa dimora | in your strength you have guided them to your holy dwelling
+
+Mikdash Adonai konenu yadecha | מקדש אדני כוננו ידיך | il santuario, Signore, che le tue mani hanno fondato | the sanctuary, O Lord, which your hands have established
+Adonai yimloch leolam vaed | יהוה ימלך לעלם ועד | Il Signore regnerà in eterno, per sempre | The Lord shall reign for ever and ever
+
+= Shiru Ladonai (Miriam) | Esodo 15,21 | song
+Shiru ladonai ki gao gaah | שירו ליהוה כי גאה גאה | Cantate al Signore, perché ha trionfato gloriosamente | Sing to the Lord, for he has triumphed gloriously
+
+= Ruach Adonai Alai | Isaia 61,1-3 | song
+Ruach Adonai Elohim alai | רוח אדני יהוה עלי | Lo Spirito del Signore Dio è su di me | The Spirit of the Lord God is upon me
+yaan mashach Adonai oti | יען משח יהוה אתי | perché il Signore mi ha unto | because the Lord has anointed me
+levaser anavim | לבשר ענוים | per portare la buona notizia agli umili | to bring good news to the humble
+shelachani lachavosh lenishberei lev | שלחני לחבש לנשברי לב | mi ha mandato a fasciare i cuori spezzati | he has sent me to bind up the broken-hearted
+likro lishvuyim deror | לקרא לשבוים דרור | a proclamare la libertà ai prigionieri | to proclaim liberty to the captives
+velaasurim pekach koach | ולאסורים פקח קוח | e la liberazione ai carcerati | and release to the prisoners
+
+Likro shenat ratzon ladonai | לקרא שנת רצון ליהוה | a proclamare l’anno di grazia del Signore | to proclaim the year of the Lord’s favour
+veyom nakam lelohenu | ויום נקם לאלהינו | e il giorno di vendetta del nostro Dio | and the day of vengeance of our God
+lenachem kol avelim | לנחם כל אבלים | a consolare tutti gli afflitti | to comfort all who mourn
+
+Lasum laavelei Tzion | לשום לאבלי ציון | per dare agli afflitti di Sion | to grant to those who mourn in Zion
+latet lahem peer tachat efer | לתת להם פאר תחת אפר | per dare loro una corona invece della cenere | to give them a crown instead of ashes
+shemen sason tachat evel | שמן ששון תחת אבל | olio di gioia invece del lutto | the oil of joy instead of mourning
+maateh tehilah tachat ruach kehah | מעטה תהלה תחת רוח כהה | un manto di lode invece di uno spirito abbattuto | a garment of praise instead of a faint spirit
+
+= Tefilah Leani | Salmo 102,1-3 | psalm
+Tefilah leani chi yaatof | תפלה לעני כי יעטף | Preghiera dell’afflitto quando è abbattuto | A prayer of the afflicted, when he is overwhelmed
+velifnei Adonai yishpoch sicho | ולפני יהוה ישפך שיחו | e davanti al Signore effonde il suo lamento | and pours out his complaint before the Lord
+Adonai shimah tefilati | יהוה שמעה תפלתי | Signore, ascolta la mia preghiera | Lord, hear my prayer
+veshavati elecha tavo | ושועתי אליך תבוא | e il mio grido giunga a te | and let my cry come to you
+al taster panecha mimeni | אל תסתר פניך ממני | Non nascondermi il tuo volto | Do not hide your face from me
+beyom tzar li | ביום צר לי | nel giorno della mia angoscia | in the day of my distress
+
+= Lo Lanu | Salmo 115,1 | psalm
+Lo lanu Adonai lo lanu | לא לנו יהוה לא לנו | Non a noi, Signore, non a noi | Not to us, O Lord, not to us
+ki leshimcha ten kavod | כי לשמך תן כבוד | ma al tuo nome da’ gloria | but to your name give glory
+al chasdecha al amitecha | על חסדך על אמתך | per il tuo amore, per la tua fedeltà | for your love, for your faithfulness
+
+= Veatah Kadosh | Salmo 22,4 | psalm
+Veatah kadosh yoshev tehilot Yisrael | ואתה קדוש יושב תהלות ישראל | Eppure tu sei il Santo, che siedi sulle lodi d’Israele | Yet you are holy, enthroned on the praises of Israel
+
+= Gadol Adonai | Salmo 48,2 | psalm
+Gadol Adonai umehulal meod | גדול יהוה ומהלל מאד | Grande è il Signore e degno di ogni lode | Great is the Lord, and greatly to be praised
+beir Eloheinu har kodsho | בעיר אלהינו הר קדשו | nella città del nostro Dio, sul suo monte santo | in the city of our God, his holy mountain
+
+= Veavoah El Mizbach Elohim | Salmo 43,3-4 | psalm
+Shelach orcha vaamitecha | שלח אורך ואמתך | Manda la tua luce e la tua verità | Send out your light and your truth
+hemah yanchuni | המה ינחוני | siano esse a guidarmi | let them lead me
+veavoah el mizbach Elohim | ואבואה אל מזבח אלהים | e verrò all’altare di Dio | and I will come to the altar of God
+el El simchat gili | אל אל שמחת גילי | al Dio della mia gioia ed esultanza | to God, my joy and my delight
+
+= Baruch Adonai Elohei Yisrael | Salmo 41,14 | psalm
+Baruch Adonai Elohei Yisrael | ברוך יהוה אלהי ישראל | Benedetto il Signore, il Dio d’Israele | Blessed be the Lord, the God of Israel
+mehaolam vead haolam | מהעולם ועד העולם | dall’eternità e per l’eternità | from everlasting to everlasting
+amen veamen | אמן ואמן | Amen e amen | Amen and amen
+
+= Vayehi Binsoa | Numeri 10,35 | prayer
+Vayehi binsoa haaron vayomer Moshe | ויהי בנסע הארן ויאמר משה | Quando l’arca partiva, Mosè diceva | Whenever the ark set out, Moses said
+kumah Adonai veyafutzu oyevecha | קומה יהוה ויפצו איביך | Sorgi, Signore, e siano dispersi i tuoi nemici | Arise, O Lord, and let your enemies be scattered
+veyanusu mesanecha mipanecha | וינסו משנאיך מפניך | e fuggano davanti a te quelli che ti odiano | and let those who hate you flee before you
+
+= Bereshit | Genesi 1,1 | song
+Bereshit bara Elohim | בראשית ברא אלהים | In principio Dio creò | In the beginning God created
+et hashamayim veet haaretz | את השמים ואת הארץ | i cieli e la terra | the heavens and the earth
+
+= Chizku Veimtzu | Deuteronomio 31,6 | song
+Chizku veimtzu | חזקו ואמצו | Siate forti e coraggiosi | Be strong and courageous
+al tireu veal taartzu mipnehem | אל תיראו ואל תערצו מפניהם | non temete e non spaventatevi davanti a loro | do not fear or be in dread of them
+ki Adonai Elohecha hu haholech imach | כי יהוה אלהיך הוא ההלך עמך | perché il Signore tuo Dio cammina con te | for the Lord your God goes with you
+lo yarpecha velo yaazveka | לא ירפך ולא יעזבך | non ti lascerà e non ti abbandonerà | he will not leave you nor forsake you
+
+= Ein Kadosh Kadonai | 1 Samuele 2,2 | song
+Ein kadosh kadonai | אין קדוש כיהוה | Nessuno è santo come il Signore | There is none holy like the Lord
+ki ein biltecha | כי אין בלתך | perché non c’è altri all’infuori di te | for there is none besides you
+veein tzur kelohenu | ואין צור כאלהינו | e non c’è rocca come il nostro Dio | and there is no rock like our God
+
+= Lecha Adonai Hagedulah | 1 Cronache 29,11 | prayer
+Lecha Adonai hagedulah vehagevurah | לך יהוה הגדלה והגבורה | Tua, Signore, è la grandezza, la potenza | Yours, O Lord, is the greatness, the power
+vehatiferet vehanetzach vehahod | והתפארת והנצח וההוד | la gloria, lo splendore e la maestà | the glory, the victory and the majesty
+ki chol bashamayim uvaaretz | כי כל בשמים ובארץ | perché tutto è tuo, nei cieli e sulla terra | for all that is in heaven and on earth is yours
+
+= Ki El Asher Telchi | Rut 1,16 | song
+Ki el asher telchi elech | כי אל אשר תלכי אלך | Dove andrai tu andrò anch’io | Where you go I will go
+uvaasher talini alin | ובאשר תליני אלין | e dove ti fermerai mi fermerò | and where you stay I will stay
+amech ami velohayich Elohai | עמך עמי ואלהיך אלהי | il tuo popolo sarà il mio popolo e il tuo Dio il mio Dio | your people shall be my people, and your God my God
+
+= Ani Yadati Goali Chai | Giobbe 19,25 | song
+Vaani yadati goali chai | ואני ידעתי גאלי חי | Io so che il mio Redentore vive | I know that my Redeemer lives
+
+= Ashrei Haish | Salmo 1,1-3 | psalm
+Ashrei haish asher lo halach baatzat reshaim | אשרי האיש אשר לא הלך בעצת רשעים | Beato l’uomo che non segue il consiglio degli empi | Blessed is the man who does not walk in the counsel of the wicked
+ki im betorat Adonai cheftzo | כי אם בתורת יהוה חפצו | ma si diletta nella legge del Signore | but his delight is in the law of the Lord
+vehayah keetz shatul al palgei mayim | והיה כעץ שתול על פלגי מים | Sarà come un albero piantato lungo i corsi d’acqua | He shall be like a tree planted by streams of water
+
+= Adonai Adoneinu | Salmo 8,2 | psalm
+Adonai adoneinu mah adir shimcha bechol haaretz | יהוה אדנינו מה אדיר שמך בכל הארץ | Signore, Signore nostro, quanto è magnifico il tuo nome su tutta la terra | O Lord, our Lord, how majestic is your name in all the earth
+
+= Shiviti Adonai | Salmo 16,8-9.11 | psalm
+Shiviti Adonai lenegdi tamid | שויתי יהוה לנגדי תמיד | Ho posto il Signore sempre davanti a me | I have set the Lord always before me
+ki mimini bal emot | כי מימיני בל אמוט | egli è alla mia destra, non vacillerò | he is at my right hand, I shall not be shaken
+lachen samach libi vayagel kevodi | לכן שמח לבי ויגל כבודי | Perciò il mio cuore gioisce e l’anima mia esulta | Therefore my heart is glad and my soul rejoices
+todieni orach chayim | תודיעני ארח חיים | Mi farai conoscere la via della vita | You will show me the path of life
+sova semachot et panecha | שבע שמחות את פניך | gioia piena davanti al tuo volto | fullness of joy in your presence
+
+= Erchamcha Adonai Chizki | Salmo 18,2-3 | psalm
+Erchamcha Adonai chizki | ארחמך יהוה חזקי | Ti amo, Signore, mia forza | I love you, O Lord, my strength
+Adonai sali umetzudati umefalti | יהוה סלעי ומצודתי ומפלטי | Il Signore è la mia rocca, la mia fortezza, il mio liberatore | The Lord is my rock, my fortress and my deliverer
+
+= Torat Adonai Temimah | Salmo 19,8.15 | psalm
+Torat Adonai temimah meshivat nafesh | תורת יהוה תמימה משיבת נפש | La legge del Signore è perfetta, ristora l’anima | The law of the Lord is perfect, reviving the soul
+edut Adonai neemanah machkimat peti | עדות יהוה נאמנה מחכימת פתי | la testimonianza del Signore è fedele, rende saggio il semplice | the testimony of the Lord is sure, making wise the simple
+
+Yihyu leratzon imrei fi | יהיו לרצון אמרי פי | Ti siano gradite le parole della mia bocca | Let the words of my mouth be acceptable
+vehegyon libi lefanecha | והגיון לבי לפניך | e la meditazione del mio cuore davanti a te | and the meditation of my heart before you
+Adonai tzuri vegoali | יהוה צורי וגאלי | Signore, mia rocca e mio redentore | O Lord, my rock and my redeemer
+
+= Seu Shearim | Salmo 24,3-4.7-8.10 | psalm
+Mi yaaleh vehar Adonai | מי יעלה בהר יהוה | Chi salirà al monte del Signore | Who shall ascend the hill of the Lord
+umi yakum bimkom kodsho | ומי יקום במקום קדשו | e chi starà nel suo luogo santo | and who shall stand in his holy place
+neki chapayim uvar levav | נקי כפים ובר לבב | Chi ha mani innocenti e cuore puro | He who has clean hands and a pure heart
+
+Seu shearim rasheichem | שאו שערים ראשיכם | Alzate, o porte, i vostri capi | Lift up your heads, O gates
+vehinaseu pitchei olam | והנשאו פתחי עולם | alzatevi, porte eterne | and be lifted up, O ancient doors
+veyavo melech hakavod | ויבוא מלך הכבוד | ed entri il Re della gloria | that the King of glory may come in
+mi zeh melech hakavod | מי זה מלך הכבוד | Chi è questo Re della gloria? | Who is this King of glory?
+Adonai izuz vegibor | יהוה עזוז וגבור | Il Signore, forte e potente | The Lord, strong and mighty
+Adonai gibor milchamah | יהוה גבור מלחמה | il Signore, potente in battaglia | the Lord, mighty in battle
+Adonai Tzevaot hu melech hakavod | יהוה צבאות הוא מלך הכבוד | Il Signore degli eserciti, egli è il Re della gloria | The Lord of hosts, he is the King of glory
+
+= Adonai Ori Veyishi | Salmo 27,1 | psalm
+Adonai ori veyishi mimi ira | יהוה אורי וישעי ממי אירא | Il Signore è mia luce e mia salvezza: di chi avrò paura? | The Lord is my light and my salvation: whom shall I fear?
+Adonai maoz chayai mimi efchad | יהוה מעוז חיי ממי אפחד | Il Signore è la difesa della mia vita: di chi avrò terrore? | The Lord is the stronghold of my life: of whom shall I be afraid?
+
+= Hafachta Mispedi | Salmo 30,12-13 | psalm
+Hafachta mispedi lemachol li | הפכת מספדי למחול לי | Hai mutato il mio lamento in danza | You have turned my mourning into dancing
+pitachta saki vateazreni simchah | פתחת שקי ותאזרני שמחה | mi hai tolto il sacco e mi hai rivestito di gioia | you have taken off my sackcloth and clothed me with joy
+lemaan yezamercha chavod velo yidom | למען יזמרך כבוד ולא ידם | perché l’anima mia ti canti e non taccia | that my soul may sing to you and not be silent
+Adonai Elohai leolam odeka | יהוה אלהי לעולם אודך | Signore, mio Dio, ti loderò per sempre | O Lord my God, I will give thanks to you for ever
+
+= Avarchah et Adonai | Salmo 34,2-4.9 | psalm
+Avarchah et Adonai bechol et | אברכה את יהוה בכל עת | Benedirò il Signore in ogni tempo | I will bless the Lord at all times
+tamid tehilato befi | תמיד תהלתו בפי | la sua lode sarà sempre sulla mia bocca | his praise shall always be in my mouth
+gadelu ladonai iti | גדלו ליהוה אתי | Celebrate con me il Signore | Magnify the Lord with me
+uneromemah shemo yachdav | ונרוממה שמו יחדו | ed esaltiamo insieme il suo nome | and let us exalt his name together
+taamu ureu ki tov Adonai | טעמו וראו כי טוב יהוה | Gustate e vedete quanto è buono il Signore | Taste and see that the Lord is good
+ashrei hagever yecheseh bo | אשרי הגבר יחסה בו | beato l’uomo che in lui si rifugia | blessed is the man who takes refuge in him
+
+= Ki Imcha Mekor Chayim | Salmo 36,8.10 | psalm
+Mah yakar chasdecha Elohim | מה יקר חסדך אלהים | Quanto è prezioso il tuo amore, o Dio | How precious is your love, O God
+ki imcha mekor chayim | כי עמך מקור חיים | Perché in te è la fonte della vita | For with you is the fountain of life
+beorcha nireh or | באורך נראה אור | nella tua luce vediamo la luce | in your light we see light
+
+= Elohim Lanu Machaseh | Salmo 46,2-3.8.11 | psalm
+Elohim lanu machaseh vaoz | אלהים לנו מחסה ועז | Dio è per noi rifugio e forza | God is our refuge and strength
+al ken lo nira | על כן לא נירא | perciò non temeremo | therefore we will not fear
+Adonai Tzevaot imanu | יהוה צבאות עמנו | Il Signore degli eserciti è con noi | The Lord of hosts is with us
+misgav lanu Elohei Yaakov | משגב לנו אלהי יעקב | nostro rifugio è il Dio di Giacobbe | the God of Jacob is our fortress
+harpu udeu ki anochi Elohim | הרפו ודעו כי אנכי אלהים | Fermatevi e sappiate che io sono Dio | Be still, and know that I am God
+
+= Kol Haamim Tiku Chaf | Salmo 47,2.7 | psalm
+Kol haamim tiku chaf | כל העמים תקעו כף | Popoli tutti, battete le mani | Clap your hands, all you peoples
+hariu lelohim bekol rinah | הריעו לאלהים בקול רנה | acclamate Dio con voce di gioia | shout to God with a voice of joy
+zamru Elohim zameru | זמרו אלהים זמרו | Cantate inni a Dio, cantate | Sing praises to God, sing praises
+zamru lemalkenu zameru | זמרו למלכנו זמרו | cantate inni al nostro Re, cantate | sing praises to our King, sing praises
+
+= Nachon Libi | Salmo 57,8-10 | psalm
+Nachon libi Elohim nachon libi | נכון לבי אלהים נכון לבי | Il mio cuore è saldo, o Dio, il mio cuore è saldo | My heart is steadfast, O God, my heart is steadfast
+ashirah vaazamerah | אשירה ואזמרה | canterò e inneggerò | I will sing and make melody
+urah chevodi urah hanevel vechinor | עורה כבודי עורה הנבל וכנור | Svegliati, anima mia, svegliatevi, arpa e cetra | Awake, my soul, awake, harp and lyre
+airah shachar | אעירה שחר | voglio svegliare l’aurora | I will awake the dawn
+odecha vaamim Adonai | אודך בעמים אדני | Ti loderò tra i popoli, Signore | I will give thanks to you among the peoples, O Lord
+
+= Tzamah Lecha Nafshi | Salmo 63,2.4-5 | psalm
+Elohim Eli atah ashachareka | אלהים אלי אתה אשחרך | O Dio, tu sei il mio Dio, all’alba ti cerco | O God, you are my God, early I seek you
+tzamah lecha nafshi | צמאה לך נפשי | di te ha sete l’anima mia | my soul thirsts for you
+ki tov chasdecha mechayim | כי טוב חסדך מחיים | Poiché il tuo amore vale più della vita | Because your love is better than life
+sefatai yeshabechuncha | שפתי ישבחונך | le mie labbra ti loderanno | my lips will praise you
+ken avarechecha vechayai | כן אברכך בחיי | Così ti benedirò finché vivrò | So I will bless you as long as I live
+beshimcha esa chapai | בשמך אשא כפי | nel tuo nome alzerò le mie mani | in your name I will lift up my hands
+
+= Elohim Yechonenu | Salmo 67,2-4 | psalm
+Elohim yechonenu vivarechenu | אלהים יחננו ויברכנו | Dio abbia pietà di noi e ci benedica | May God be gracious to us and bless us
+yaer panav itanu | יאר פניו אתנו | faccia risplendere il suo volto su di noi | and make his face shine upon us
+ladaat baaretz darkecha | לדעת בארץ דרכך | perché si conosca sulla terra la tua via | that your way may be known on earth
+bechol goyim yeshuatecha | בכל גוים ישועתך | fra tutte le genti la tua salvezza | your salvation among all nations
+yoducha amim Elohim | יודוך עמים אלהים | Ti lodino i popoli, o Dio | Let the peoples praise you, O God
+yoducha amim kulam | יודוך עמים כלם | ti lodino i popoli tutti | let all the peoples praise you
+
+= Mah Yedidot | Salmo 84,2-3 | psalm
+Mah yedidot mishkenotecha Adonai Tzevaot | מה ידידות משכנותיך יהוה צבאות | Quanto sono amabili le tue dimore, Signore degli eserciti | How lovely are your dwellings, O Lord of hosts
+nichsefah vegam kaletah nafshi | נכספה וגם כלתה נפשי | L’anima mia desidera e si strugge | My soul longs and even faints
+lechatzrot Adonai | לחצרות יהוה | per i cortili del Signore | for the courts of the Lord
+libi uvesari yeranenu el El chai | לבי ובשרי ירננו אל אל חי | il mio cuore e la mia carne esultano nel Dio vivente | my heart and my flesh sing for joy to the living God
+
+= Chasdei Adonai Olam Ashirah | Salmo 89,2.16 | psalm
+Chasdei Adonai olam ashirah | חסדי יהוה עולם אשירה | Canterò per sempre l’amore del Signore | I will sing of the love of the Lord for ever
+ledor vador odia emunatcha befi | לדר ודר אודיע אמונתך בפי | di generazione in generazione annuncerò la tua fedeltà | with my mouth I will make known your faithfulness to all generations
+ashrei haam yodei teruah | אשרי העם יודעי תרועה | Beato il popolo che sa acclamarti | Blessed are the people who know the joyful shout
+Adonai beor panecha yehalechun | יהוה באור פניך יהלכון | Signore, camminerà alla luce del tuo volto | they walk, O Lord, in the light of your face
+
+= Vihi Noam | Salmo 90,17 | psalm
+Vihi noam Adonai Eloheinu alenu | ויהי נעם אדני אלהינו עלינו | Sia su di noi la dolcezza del Signore nostro Dio | Let the beauty of the Lord our God be upon us
+umaaseh yadenu konenah alenu | ומעשה ידינו כוננה עלינו | e rendi salda per noi l’opera delle nostre mani | and establish the work of our hands for us
+
+= Yoshev Beseter Elyon | Salmo 91,1-2.11 | psalm
+Yoshev beseter elyon | ישב בסתר עליון | Chi abita al riparo dell’Altissimo | He who dwells in the shelter of the Most High
+betzel shadai yitlonan | בצל שדי יתלונן | riposa all’ombra dell’Onnipotente | will rest in the shadow of the Almighty
+omar ladonai machsi umetzudati | אמר ליהוה מחסי ומצודתי | Io dico al Signore: mio rifugio e mia fortezza | I will say to the Lord: my refuge and my fortress
+Elohai evtach bo | אלהי אבטח בו | mio Dio, in cui confido | my God, in whom I trust
+ki malachav yetzaveh lach | כי מלאכיו יצוה לך | Perché ordinerà ai suoi angeli | For he will command his angels concerning you
+lishmorcha bechol derachecha | לשמרך בכל דרכיך | di custodirti in tutte le tue vie | to guard you in all your ways
+
+= Adonai Malach Geut Lavesh | Salmo 93,1 | psalm
+Adonai malach geut lavesh | יהוה מלך גאות לבש | Il Signore regna, si è rivestito di maestà | The Lord reigns, he is robed in majesty
+lavesh Adonai oz hitazar | לבש יהוה עז התאזר | il Signore si è rivestito, si è cinto di forza | the Lord is robed, he is girded with strength
+
+= Bou Nishtachaveh | Salmo 95,6-7 | psalm
+Bou nishtachaveh venichraah | באו נשתחוה ונכרעה | Venite, prostriamoci e inchiniamoci | Come, let us worship and bow down
+nivrechah lifnei Adonai osenu | נברכה לפני יהוה עשנו | inginocchiamoci davanti al Signore che ci ha fatti | let us kneel before the Lord our Maker
+ki hu Eloheinu vaanachnu am marito | כי הוא אלהינו ואנחנו עם מרעיתו | perché egli è il nostro Dio e noi il popolo del suo pascolo | for he is our God, and we are the people of his pasture
+
+= Hariu Ladonai Kol Haaretz | Salmo 98,1.4-6 | psalm
+Shiru ladonai shir chadash ki niflaot asah | שירו ליהוה שיר חדש כי נפלאות עשה | Cantate al Signore un canto nuovo, perché ha fatto meraviglie | Sing to the Lord a new song, for he has done marvellous things
+hariu ladonai kol haaretz | הריעו ליהוה כל הארץ | Acclamate il Signore, voi tutta la terra | Make a joyful noise to the Lord, all the earth
+pitzchu veranenu vezameru | פצחו ורננו וזמרו | gridate, esultate e cantate inni | break forth, sing for joy and sing praises
+zamru ladonai bechinor | זמרו ליהוה בכנור | Cantate inni al Signore con la cetra | Sing praises to the Lord with the lyre
+bachatzotzrot vekol shofar | בחצצרות וקול שופר | con le trombe e il suono dello shofar | with trumpets and the sound of the shofar
+hariu lifnei hamelech Adonai | הריעו לפני המלך יהוה | acclamate davanti al Re, il Signore | make a joyful noise before the King, the Lord
+
+= Romemu Adonai Eloheinu | Salmo 99,9 | psalm
+Romemu Adonai Eloheinu | רוממו יהוה אלהינו | Esaltate il Signore nostro Dio | Exalt the Lord our God
+vehishtachavu lehar kodsho | והשתחוו להר קדשו | e prostratevi verso il suo monte santo | and worship at his holy mountain
+ki kadosh Adonai Eloheinu | כי קדוש יהוה אלהינו | perché santo è il Signore nostro Dio | for the Lord our God is holy
+
+= Mah Rabu Maasecha | Salmo 104,24.33 | psalm
+Mah rabu maasecha Adonai | מה רבו מעשיך יהוה | Quanto sono numerose le tue opere, Signore | How many are your works, O Lord
+kulam bechochmah asita | כלם בחכמה עשית | le hai fatte tutte con sapienza | in wisdom you have made them all
+ashirah ladonai bechayai | אשירה ליהוה בחיי | Canterò al Signore finché vivrò | I will sing to the Lord as long as I live
+azamerah lelohai beodi | אזמרה לאלהי בעודי | inneggerò al mio Dio finché esisterò | I will sing praise to my God while I have my being
+
+= Mah Ashiv Ladonai | Salmo 116,12-13 | psalm
+Mah ashiv ladonai kol tagmulohi alai | מה אשיב ליהוה כל תגמולוהי עלי | Che cosa renderò al Signore per tutti i suoi benefici? | What shall I give back to the Lord for all his benefits to me?
+kos yeshuot esa uveshem Adonai ekra | כוס ישועות אשא ובשם יהוה אקרא | Alzerò il calice della salvezza e invocherò il nome del Signore | I will lift up the cup of salvation and call on the name of the Lord
+
+= Ner Leragli Devarecha | Salmo 119,105 | psalm
+Ner leragli devarecha veor lintivati | נר לרגלי דברך ואור לנתיבתי | La tua parola è una lampada al mio piede e una luce sul mio sentiero | Your word is a lamp to my feet and a light to my path
+
+= Yerushalayim Harim Saviv Lah | Salmo 125,2 | psalm
+Yerushalayim harim saviv lah | ירושלם הרים סביב לה | Gerusalemme è circondata dai monti | The mountains surround Jerusalem
+vadonai saviv leamo | ויהוה סביב לעמו | così il Signore circonda il suo popolo | so the Lord surrounds his people
+meatah vead olam | מעתה ועד עולם | da ora e per sempre | from now and for evermore
+
+= Im Adonai Lo Yivneh Vayit | Salmo 127,1 | psalm
+Im Adonai lo yivneh vayit | אם יהוה לא יבנה בית | Se il Signore non costruisce la casa | Unless the Lord builds the house
+shav amelu vonav bo | שוא עמלו בוניו בו | invano faticano i suoi costruttori | its builders labour in vain
+
+= Hineh Barchu et Adonai | Salmo 134 | psalm
+Hineh barchu et Adonai kol avdei Adonai | הנה ברכו את יהוה כל עבדי יהוה | Ecco, benedite il Signore, voi tutti servi del Signore | Behold, bless the Lord, all you servants of the Lord
+haomdim bevet Adonai balelot | העמדים בבית יהוה בלילות | che state nella casa del Signore durante la notte | who stand in the house of the Lord by night
+seu yedechem kodesh uvarchu et Adonai | שאו ידכם קדש וברכו את יהוה | Alzate le mani verso il santuario e benedite il Signore | Lift up your hands to the holy place and bless the Lord
+yevarechecha Adonai mitzion | יברכך יהוה מציון | Il Signore ti benedica da Sion | May the Lord bless you from Zion
+oseh shamayim vaaretz | עשה שמים וארץ | egli che ha fatto cielo e terra | he who made heaven and earth
+
+= Hodu Lelohei Haelohim | Salmo 136,2-4 | psalm
+Hodu lelohei haelohim ki leolam chasdo | הודו לאלהי האלהים כי לעולם חסדו | Lodate il Dio degli dèi, perché il suo amore è per sempre | Give thanks to the God of gods, for his love endures for ever
+hodu laadonei haadonim ki leolam chasdo | הודו לאדני האדנים כי לעלם חסדו | Lodate il Signore dei signori, perché il suo amore è per sempre | Give thanks to the Lord of lords, for his love endures for ever
+leoseh niflaot gedolot levado | לעשה נפלאות גדלות לבדו | lui solo ha fatto grandi meraviglie | to him who alone does great wonders
+
+= Haleli Nafshi | Salmo 146,1-2.10 | psalm
+Haleli nafshi et Adonai | הללי נפשי את יהוה | Loda il Signore, anima mia | Praise the Lord, O my soul
+ahalelah Adonai bechayai | אהללה יהוה בחיי | Loderò il Signore finché vivrò | I will praise the Lord as long as I live
+yimloch Adonai leolam | ימלך יהוה לעולם | Il Signore regna per sempre | The Lord will reign for ever
+Elohayich Tzion ledor vador | אלהיך ציון לדר ודר | il tuo Dio, o Sion, di generazione in generazione | your God, O Zion, to all generations
+
+= Shabechi Yerushalayim | Salmo 147,12-13 | psalm
+Shabechi Yerushalayim et Adonai | שבחי ירושלם את יהוה | Loda il Signore, Gerusalemme | Praise the Lord, O Jerusalem
+haleli Elohayich Tzion | הללי אלהיך ציון | loda il tuo Dio, Sion | praise your God, O Zion
+ki chizak berichei shearayich | כי חזק בריחי שעריך | perché ha rinforzato le sbarre delle tue porte | for he has strengthened the bars of your gates
+berach banayich bekirbech | ברך בניך בקרבך | ha benedetto i tuoi figli in mezzo a te | he has blessed your children within you
+
+= Hallelu et Adonai Min Hashamayim | Salmo 148,1-2 | psalm
+Hallelu et Adonai min hashamayim | הללו את יהוה מן השמים | Lodate il Signore dai cieli | Praise the Lord from the heavens
+halleluhu bameromim | הללוהו במרומים | lodatelo nell’alto dei cieli | praise him in the heights
+halleluhu chol malachav | הללוהו כל מלאכיו | Lodatelo, voi tutti suoi angeli | Praise him, all his angels
+halleluhu kol tzevaav | הללוהו כל צבאיו | lodatelo, voi tutte sue schiere | praise him, all his hosts
+
+= Yismach Yisrael Beosav | Salmo 149,1-3 | psalm
+Shiru ladonai shir chadash | שירו ליהוה שיר חדש | Cantate al Signore un canto nuovo | Sing to the Lord a new song
+tehilato bikhal chasidim | תהלתו בקהל חסידים | la sua lode nell’assemblea dei fedeli | his praise in the assembly of the faithful
+yismach Yisrael beosav | ישמח ישראל בעשיו | Gioisca Israele nel suo creatore | Let Israel rejoice in his Maker
+benei Tzion yagilu vemalkam | בני ציון יגילו במלכם | i figli di Sion esultino nel loro Re | let the children of Zion be joyful in their King
+yehalelu shemo vemachol | יהללו שמו במחול | Lodino il suo nome con la danza | Let them praise his name with dancing
+
+= Ki Yeled Yulad Lanu | Isaia 9,5 | song
+Ki yeled yulad lanu ben nitan lanu | כי ילד ילד לנו בן נתן לנו | Un bambino è nato per noi, un figlio ci è stato dato | For to us a child is born, to us a son is given
+vatehi hamisrah al shichmo | ותהי המשרה על שכמו | e il dominio è sulle sue spalle | and the government is on his shoulders
+vayikra shemo pele yoetz El gibor | ויקרא שמו פלא יועץ אל גבור | Il suo nome sarà Consigliere mirabile, Dio potente | His name will be called Wonderful Counsellor, Mighty God
+avi ad sar shalom | אבי עד שר שלום | Padre eterno, Principe della pace | Everlasting Father, Prince of Peace
+
+= Veyatza Choter | Isaia 11,1-2 | song
+Veyatza choter migeza Yishai | ויצא חטר מגזע ישי | Un germoglio spunterà dal tronco di Iesse | A shoot will come out of the stump of Jesse
+venetzer misharashav yifreh | ונצר משרשיו יפרה | e un virgulto dalle sue radici darà frutto | and a branch from his roots will bear fruit
+venachah alav ruach Adonai | ונחה עליו רוח יהוה | Su di lui si poserà lo Spirito del Signore | The Spirit of the Lord will rest on him
+
+= Zamru Adonai Ki Geut Asah | Isaia 12,5-6 | song
+Zamru Adonai ki geut asah | זמרו יהוה כי גאות עשה | Cantate al Signore, perché ha fatto cose grandiose | Sing praises to the Lord, for he has done glorious things
+tzahali varoni yoshevet Tzion | צהלי ורני יושבת ציון | Grida di gioia ed esulta, tu che abiti in Sion | Shout and sing for joy, you who dwell in Zion
+ki gadol bekirbech kedosh Yisrael | כי גדול בקרבך קדוש ישראל | perché grande in mezzo a te è il Santo d’Israele | for great in your midst is the Holy One of Israel
+
+= Vekovei Adonai | Isaia 40,31 | song
+Vekovei Adonai yachalifu choach | וקוי יהוה יחליפו כח | Quelli che sperano nel Signore rinnovano le forze | Those who wait for the Lord will renew their strength
+yaalu ever kanesharim | יעלו אבר כנשרים | si alzano in volo come aquile | they will mount up with wings like eagles
+yarutzu velo yigau | ירוצו ולא ייגעו | corrono e non si stancano | they will run and not be weary
+yelchu velo yiafu | ילכו ולא ייעפו | camminano e non si affaticano | they will walk and not faint
+
+= Al Tira Ki Gealticha | Isaia 43,1-2 | song
+Al tira ki gealticha | אל תירא כי גאלתיך | Non temere, perché ti ho riscattato | Do not fear, for I have redeemed you
+karati veshimcha li atah | קראתי בשמך לי אתה | ti ho chiamato per nome, tu sei mio | I have called you by name, you are mine
+ki taavor bamayim itcha ani | כי תעבר במים אתך אני | Quando attraverserai le acque, io sarò con te | When you pass through the waters, I will be with you
+
+= Pitzchu Ranenu Yachdav | Isaia 52,9 | song
+Pitzchu ranenu yachdav chorvot Yerushalayim | פצחו רננו יחדו חרבות ירושלם | Prorompete insieme in canti di gioia, rovine di Gerusalemme | Break forth together into singing, you ruins of Jerusalem
+ki nicham Adonai amo gaal Yerushalayim | כי נחם יהוה עמו גאל ירושלם | perché il Signore ha consolato il suo popolo, ha riscattato Gerusalemme | for the Lord has comforted his people, he has redeemed Jerusalem
+
+= Achen Cholayenu Hu Nasa | Isaia 53,4-6 | song
+Achen cholayenu hu nasa | אכן חלינו הוא נשא | Eppure egli ha portato le nostre malattie | Surely he has borne our griefs
+umachovenu sevalam | ומכאבינו סבלם | e si è caricato dei nostri dolori | and carried our sorrows
+vehu mecholal mipshaenu | והוא מחלל מפשענו | Egli è stato trafitto per le nostre colpe | He was pierced for our transgressions
+meduka meavonotenu | מדכא מעונתינו | schiacciato per le nostre iniquità | crushed for our iniquities
+musar shelomenu alav | מוסר שלומנו עליו | il castigo che ci dà pace è caduto su di lui | the punishment that brought us peace was upon him
+uvachavurato nirpa lanu | ובחברתו נרפא לנו | e per le sue ferite siamo stati guariti | and by his wounds we are healed
+
+= Ki Heharim Yamushu | Isaia 54,10 | song
+Ki heharim yamushu vehagevaot temutenah | כי ההרים ימושו והגבעות תמוטנה | Anche se i monti si spostassero e i colli vacillassero | Though the mountains may move and the hills be shaken
+vechasdi meitech lo yamush | וחסדי מאתך לא ימוש | il mio amore non si allontanerà da te | my love shall not depart from you
+
+= Ki Vesimchah Tetzeu | Isaia 55,12 | song
+Ki vesimchah tetzeu uveshalom tuvalun | כי בשמחה תצאו ובשלום תובלון | Partirete con gioia e sarete guidati in pace | For you shall go out with joy and be led forth in peace
+heharim vehagevaot yiftzechu lifnechem rinah | ההרים והגבעות יפצחו לפניכם רנה | I monti e i colli proromperanno in canti davanti a voi | The mountains and the hills shall break into singing before you
+vechol atzei hasadeh yimchau chaf | וכל עצי השדה ימחאו כף | e tutti gli alberi dei campi batteranno le mani | and all the trees of the field shall clap their hands
+
+= Al Chomotayich Yerushalayim | Isaia 62,6 | song
+Al chomotayich Yerushalayim hifkadti shomrim | על חומתיך ירושלם הפקדתי שמרים | Sulle tue mura, Gerusalemme, ho posto sentinelle | On your walls, O Jerusalem, I have set watchmen
+kol hayom vechol halailah tamid lo yecheshu | כל היום וכל הלילה תמיד לא יחשו | per tutto il giorno e tutta la notte non taceranno mai | all the day and all the night they shall never be silent
+
+= Az Tismach Betulah | Geremia 31,13 | song
+Az tismach betulah bemachol | אז תשמח בתולה במחול | Allora la fanciulla gioirà nella danza | Then the young woman shall rejoice in the dance
+uvachurim uzekenim yachdav | ובחרים וזקנים יחדו | e i giovani e i vecchi insieme | and the young men and the old together
+vehafachti evlam lesason | והפכתי אבלם לששון | Cambierò il loro lutto in gioia | I will turn their mourning into joy
+
+= Chasdei Adonai Ki Lo Tamnu | Lamentazioni 3,22-24 | song
+Chasdei Adonai ki lo tamnu | חסדי יהוה כי לא תמנו | Per l’amore del Signore non siamo finiti | Because of the Lord’s love we are not consumed
+ki lo chalu rachamav | כי לא כלו רחמיו | perché le sue misericordie non hanno fine | for his mercies never come to an end
+chadashim labekarim rabah emunatecha | חדשים לבקרים רבה אמונתך | si rinnovano ogni mattina, grande è la tua fedeltà | they are new every morning, great is your faithfulness
+chelki Adonai amrah nafshi | חלקי יהוה אמרה נפשי | Il Signore è la mia parte, dice l’anima mia | The Lord is my portion, says my soul
+
+= Veerastich Li Leolam | Osea 2,21-22 | song
+Veerastich li leolam | וארשתיך לי לעולם | Ti farò mia sposa per sempre | I will betroth you to me for ever
+veerastich li betzedek uvemishpat | וארשתיך לי בצדק ובמשפט | ti farò mia sposa nella giustizia e nel diritto | I will betroth you to me in righteousness and justice
+uvechesed uverachamim | ובחסד וברחמים | nell’amore e nella misericordia | in love and in mercy
+veerastich li beemunah veyadaat et Adonai | וארשתיך לי באמונה וידעת את יהוה | ti farò mia sposa nella fedeltà, e conoscerai il Signore | I will betroth you to me in faithfulness, and you shall know the Lord
+
+= Roni Bat Tzion | Sofonia 3,14 | song
+Roni bat Tzion hariu Yisrael | רני בת ציון הריעו ישראל | Canta di gioia, figlia di Sion, acclamate, o Israele | Sing, O daughter of Zion, shout, O Israel
+simchi vealzi bechol lev bat Yerushalayim | שמחי ועלזי בכל לב בת ירושלם | gioisci ed esulta con tutto il cuore, figlia di Gerusalemme | be glad and rejoice with all your heart, O daughter of Jerusalem
+
+= Roni Vesimchi | Zaccaria 2,14 | song
+Roni vesimchi bat Tzion | רני ושמחי בת ציון | Canta e gioisci, figlia di Sion | Sing and rejoice, O daughter of Zion
+ki hineni va veshachanti vetochech | כי הנני בא ושכנתי בתוכך | perché ecco, io vengo ad abitare in mezzo a te | for behold, I come and I will dwell in your midst
+
+= Gili Meod Bat Tzion | Zaccaria 9,9 | song
+Gili meod bat Tzion | גילי מאד בת ציון | Esulta grandemente, figlia di Sion | Rejoice greatly, O daughter of Zion
+hineh malkech yavo lach | הנה מלכך יבוא לך | ecco, il tuo Re viene a te | behold, your King is coming to you
+tzadik venosha hu | צדיק ונושע הוא | egli è giusto e vittorioso | righteous and victorious is he
+
+= Mayim Rabim | Cantico 8,6-7 | song
+Simeni chachotam al libecha | שימני כחותם על לבך | Mettimi come un sigillo sul tuo cuore | Set me as a seal upon your heart
+ki azah chamavet ahavah | כי עזה כמות אהבה | perché forte come la morte è l’amore | for love is strong as death
+mayim rabim lo yuchlu lechabot et haahavah | מים רבים לא יוכלו לכבות את האהבה | Le grandi acque non possono spegnere l’amore | Many waters cannot quench love
+
+= ~ | |
+Nisa meal hashamayim | נישא מעל השמים | innalzato al di sopra dei cieli | exalted above the heavens
+Ram venisa | רם ונישא | alto ed elevato | high and exalted
+Shochen betoch libi | שוכן בתוך לבי | dimori nel mio cuore | you dwell in my heart
+Shochen betocheinu | שוכן בתוכנו | dimora in mezzo a noi | he dwells among us
+Atah kadosh | אתה קדוש | Tu sei santo | You are holy
+Kadosh atah | קדוש אתה | Santo sei tu | Holy are you
+Atah gadol | אתה גדול | Tu sei grande | You are great
+Atah gibor | אתה גיבור | Tu sei potente | You are mighty
+Atah tov | אתה טוב | Tu sei buono | You are good
+Atah Eli | אתה אלי | Tu sei il mio Dio | You are my God
+Atah malki | אתה מלכי | Tu sei il mio Re | You are my King
+Atah Elohai | אתה אלוהי | Tu sei il mio Dio | You are my God
+Ani ohev otcha | אני אוהב אותך | Io ti amo | I love you
+Anachnu ohavim otcha | אנחנו אוהבים אותך | Noi ti amiamo | We love you
+Odeh lecha | אודה לך | Ti ringrazierò | I will thank you
+Todah lecha | תודה לך | Grazie a te | Thank you
+Todah Adonai | תודה יהוה | Grazie, Signore | Thank you, Lord
+Ashir lecha | אשיר לך | Canterò a te | I will sing to you
+Ashir ladonai | אשירה ליהוה | Canterò al Signore | I will sing to the Lord
+Ahallelcha | אהללך | Ti loderò | I will praise you
+Avarechecha | אברכך | Ti benedirò | I will bless you
+Aromimcha | ארוממך | Ti esalterò | I will exalt you
+Melech haolam | מלך העולם | Re dell’universo | King of the universe
+Melech malchei hamelachim | מלך מלכי המלכים | Re dei re dei re | King of kings of kings
+Melech hakavod | מלך הכבוד | il Re della gloria | the King of glory
+Adon hakol | אדון הכל | Signore di tutto | Lord of all
+Adonai Eloheinu | יהוה אלהינו | il Signore, nostro Dio | the Lord our God
+Adonai hu haElohim | יהוה הוא האלהים | Il Signore è Dio | The Lord is God
+Adonai melech Adonai malach | יהוה מלך יהוה מלך | Il Signore regna, il Signore ha regnato | The Lord reigns, the Lord has reigned
+Ein kamocha | אין כמוך | Nessuno è come te | There is none like you
+Ein od milvado | אין עוד מלבדו | Non c’è altro Dio fuori di lui | There is none besides him
+Ruach hakodesh | רוח הקודש | Spirito Santo | Holy Spirit
+Yeshua hamashiach | ישוע המשיח | Gesù, il Messia | Jesus the Messiah
+Yeshua adoni | ישוע אדוני | Gesù, mio Signore | Jesus, my Lord
+Seh haElohim | שה האלהים | Agnello di Dio | Lamb of God
+Ben haElohim | בן האלהים | Figlio di Dio | Son of God
+Avinu shebashamayim | אבינו שבשמים | Padre nostro che sei nei cieli | Our Father in heaven
+Bo Yeshua | בוא ישוע | Vieni, Gesù | Come, Jesus
+Leolam vaed | לעולם ועד | per sempre, in eterno | for ever and ever
+Leolam | לעולם | per sempre | for ever
+Ledor vador | לדור ודור | di generazione in generazione | from generation to generation
+Bechol levavi | בכל לבבי | con tutto il mio cuore | with all my heart
+Kol hakavod lecha | כל הכבוד לך | A te tutta la gloria | All the glory to you
+Shabbat shalom | שבת שלום | Un sabato di pace | A peaceful Sabbath
+Am Yisrael chai | עם ישראל חי | Il popolo d’Israele vive | The people of Israel live
+Adonai | יהוה | Signore | Lord
+Elohim | אלהים | Dio | God
+Eloheinu | אלהינו | nostro Dio | our God
+Shalom | שלום | Pace | Peace
+Shalom aleichem | שלום עליכם | Pace a voi | Peace be with you
+Aleichem shalom | עליכם שלום | A voi la pace | With you be peace
+Veal kol Yisrael | ועל כל ישראל | e su tutto Israele | and for all Israel
+Veimru amen | ואמרו אמן | e dite: amen | and say: amen
+Baruch Adonai | ברוך יהוה | Benedetto il Signore | Blessed be the Lord
+Baruch hu uvaruch shemo | ברוך הוא וברוך שמו | Benedetto egli sia e benedetto il suo nome | Blessed be he and blessed be his name
+Baruch haba | ברוך הבא | Benedetto colui che viene | Blessed is he who comes
+Hodu ladonai | הודו ליהוה | Ringraziate il Signore | Give thanks to the Lord
+Hallelu et Adonai | הללו את יהוה | Lodate il Signore | Praise the Lord
+Yehi shem Adonai mevorach | יהי שם יהוה מבורך | Sia benedetto il nome del Signore | Blessed be the name of the Lord
+Meatah vead olam | מעתה ועד עולם | da ora e per sempre | from now and for ever
+Mah gadlu maasecha Adonai | מה גדלו מעשיך יהוה | Come sono grandi le tue opere, Signore | How great are your works, O Lord
+Gadol Adonai | גדול יהוה | Grande è il Signore | Great is the Lord
+Kadosh Adonai | קדוש יהוה | Santo è il Signore | Holy is the Lord
+Tov Adonai | טוב יהוה | Buono è il Signore | Good is the Lord
+Adonai roi | יהוה רועי | Il Signore è il mio pastore | The Lord is my shepherd
+El shaddai | אל שדי | Dio onnipotente | God Almighty
+El elyon | אל עליון | Dio altissimo | God Most High
+Melech Yisrael | מלך ישראל | Re d’Israele | King of Israel
+Elohei Yisrael | אלהי ישראל | Dio d’Israele | God of Israel
+Elohei Avraham Yitzchak veYaakov | אלהי אברהם יצחק ויעקב | Dio di Abramo, Isacco e Giacobbe | God of Abraham, Isaac and Jacob
+Adonai Tzevaot | יהוה צבאות | Signore degli eserciti | Lord of hosts
+Avinu | אבינו | Padre nostro | Our Father
+Yeshua | ישוע | Gesù | Jesus
+Hamashiach | המשיח | il Messia | the Messiah
+Yeshua melech | ישוע מלך | Gesù è Re | Jesus is King
+Yeshua hu haadon | ישוע הוא האדון | Gesù è il Signore | Jesus is the Lord
+Ruach Adonai | רוח יהוה | lo Spirito del Signore | the Spirit of the Lord
+Yerushalayim | ירושלים | Gerusalemme | Jerusalem
+Yerushalayim shel zahav | ירושלים של זהב | Gerusalemme d’oro | Jerusalem of gold
+Ki tov | כי טוב | perché è buono | for he is good
+Bashamayim uvaaretz | בשמים ובארץ | nei cieli e sulla terra | in heaven and on earth
+Abba | אבא | Padre | Father
+Adonai echad | יהוה אחד | Il Signore è uno | The Lord is one
+Adonai tzidkenu | יהוה צדקנו | Il Signore nostra giustizia | The Lord our righteousness
+Al kol hanissim | על כל הנסים | Per tutti i miracoli | For all the miracles
+Al tira | אל תירא | Non temere | Do not fear
+Am Yisrael | עם ישראל | Popolo d’Israele | People of Israel
+Aromem otcha | ארומם אותך | Ti esalterò | I will exalt you
+Aromimcha Adonai | ארוממך יהוה | Ti esalterò, Signore | I will exalt you, O Lord
+Ashirah ladonai | אשירה ליהוה | Canterò al Signore | I will sing to the Lord
+Asher hayah | אשר היה | Colui che era | Who was
+Vehoveh | והווה | e che è | and who is
+Veyavo | ויבוא | e che viene | and who is to come
+Atah karov | אתה קרוב | Tu sei vicino | You are near
+Tamid atah imi | תמיד אתה עמי | Tu sei sempre con me | You are always with me
+Bakoach yemino | בכח ימינו | con la forza della sua destra | by the power of his right hand
+Baruch haba beshem | ברוך הבא בשם | Benedetto colui che viene nel nome | Blessed is he who comes in the name
+Behar hakodesh | בהר הקדש | sul monte santo | on the holy mountain
+Bimromav | במרומיו | nei suoi cieli altissimi | in his high places
+Biyerushalayim | בירושלים | a Gerusalemme | in Jerusalem
+Biyerushalayim habenuyah | בירושלים הבנויה | nella Gerusalemme ricostruita | in rebuilt Jerusalem
+Leshanah habaah biyerushalayim | לשנה הבאה בירושלים | L’anno prossimo a Gerusalemme | Next year in Jerusalem
+Ein kamocha bashamayim | אין כמוך בשמים | Nessuno è come te nei cieli | There is none like you in heaven
+El gibor | אל גבור | Dio potente | Mighty God
+Elohei avi | אלהי אבי | Dio di mio padre | God of my father
+Elohei Tzevaot | אלהי צבאות | Dio degli eserciti | God of hosts
+Hallelu | הללו | Lodate | Praise
+Haleluyah | הללויה | Alleluia | Hallelujah
+Har kodsho | הר קדשו | il suo monte santo | his holy mountain
+Hishtachavu lefanav | השתחוו לפניו | Prostratevi davanti a lui | Bow down before him
+Vehishtachavu ladonai behar hakodesh | והשתחוו ליהוה בהר הקדש | e si prostreranno al Signore sul monte santo | and they shall worship the Lord on the holy mountain
+Hod vehadar | הוד והדר | Splendore e maestà | Splendour and majesty
+Hod vehadar levusho | הוד והדר לבושו | Splendore e maestà sono la sua veste | Splendour and majesty are his clothing
+Hu yaaseh shalom | הוא יעשה שלום | egli farà la pace | he will make peace
+Yaaseh shalom | יעשה שלום | Farà la pace | He will make peace
+Shalom aleinu | שלום עלינו | la pace su di noi | peace upon us
+Shalom aleinu veal kol Yisrael | שלום עלינו ועל כל ישראל | la pace su di noi e su tutto Israele | peace upon us and upon all Israel
+Oseh shalom | עושה שלום | Colui che fa la pace | He who makes peace
+Veimru | ואמרו | e dite | and say
+Imru amen | אמרו אמן | dite: amen | say: amen
+Hinei mishkan Elohim im benei adam | הנה משכן אלהים עם בני אדם | Ecco la dimora di Dio con gli uomini | Behold, the dwelling of God is with men
+Vehemah yihyu lo leam | והמה יהיו לו לעם | ed essi saranno il suo popolo | and they shall be his people
+Im eineinu nesuot | אם עינינו נשואות | se i nostri occhi sono rivolti in alto | if our eyes are lifted up
+Zeroacha hanetuyah | זרועך הנטויה | il tuo braccio disteso | your outstretched arm
+Im zeroacha hanetuyah | עם זרועך הנטויה | con il tuo braccio disteso | with your outstretched arm
+Shelo katzrah milehoshia | שלא קצרה מלהושיע | che non è troppo corto per salvare | which is not too short to save
+Ki gao gaah | כי גאה גאה | perché ha trionfato gloriosamente | for he has triumphed gloriously
+Ki lecha | כי לך | perché a te | for to you
+Lecha hagevurah | לך הגבורה | Tua è la potenza | Yours is the might
+Lecha kol hagevurah | לך כל הגבורה | A te tutta la potenza | All the might is yours
+Lecha hamilchamah | לך המלחמה | Tua è la battaglia | Yours is the battle
+Lecha hanitzachon | לך הנצחון | Tua è la vittoria | Yours is the victory
+Lecha todah | לך תודה | grazie a te | thanks to you
+Sharim lecha todah | שרים לך תודה | Ti cantiamo grazie | We sing thanks to you
+Lifnei kes kevodecha | לפני כסא כבודך | davanti al trono della tua gloria | before the throne of your glory
+Lo lanu | לא לנו | Non a noi | Not to us
+Lo lanu ki lecha | לא לנו כי לך | Non a noi, ma a te | Not to us, but to you
+Lo nira | לא נירא | Non temeremo | We will not fear
+Lo vechayil | לא בחיל | Non con la potenza | Not by might
+Lo vechoach | לא בכח | Non con la forza | Not by power
+Velo vechoach | ולא בכח | né con la forza | nor by power
+Malchuto leolam vaed | מלכותו לעולם ועד | il suo regno è in eterno, per sempre | his kingdom is for ever and ever
+Baruch shem kevod malchuto | ברוך שם כבוד מלכותו | Benedetto il nome del suo regno glorioso | Blessed be the name of his glorious kingdom
+Mekayem hahavtachot | מקיים ההבטחות | che mantiene le promesse | who keeps his promises
+Shomer habrit | שומר הברית | che custodisce il patto | who keeps the covenant
+Min haolam vead haolam | מן העולם ועד העולם | dall’eternità e per l’eternità | from everlasting to everlasting
+Moshi | מושיעי | mio salvatore | my saviour
+Nagilah venismechah | נגילה ונשמחה | Esultiamo e rallegriamoci | Let us rejoice and be glad
+Venitein lo kavod | וניתן לו כבוד | e diamogli gloria | and let us give him glory
+Naaseh venishma | נעשה ונשמע | Faremo e ascolteremo | We will do and we will hear
+Od avinu chai | עוד אבינו חי | Il nostro padre vive ancora | Our father still lives
+Rainu | ראינו | Abbiamo visto | We have seen
+Shaalu shelom | שאלו שלום | Pregate per la pace | Pray for the peace
+Shabbat | שבת | Sabato | Sabbath
+Hevenu shalom | הבאנו שלום | Abbiamo portato la pace | We have brought peace
+Sheasita lanu | שעשית לנו | che hai fatto per noi | which you have done for us
+Sheod taaseh | שעוד תעשה | che ancora farai | which you will yet do
+Sus verochvo | סוס ורכבו | cavallo e cavaliere | horse and rider
+Ramah vayam | רמה בים | ha gettato nel mare | he has thrown into the sea
+Ten lanu | תן לנו | Dacci | Give us
+Ten lanu lirot | תן לנו לראות | Facci vedere | Let us see
+Veal haniflaot | ועל הנפלאות | e per le meraviglie | and for the wonders
+Veemet Adonai leolam | ואמת יהוה לעולם | e la fedeltà del Signore è per sempre | and the faithfulness of the Lord is for ever
+Yeshua Adoneinu | ישוע אדוננו | Gesù nostro Signore | Jesus our Lord
+Yeshua moshii | ישוע מושיעי | Gesù mio salvatore | Jesus my saviour
+Bizchut damo shel Yeshua | בזכות דמו של ישוע | per il sangue di Gesù | through the blood of Jesus
+Yoshev hatehilot | יושב התהילות | Tu che siedi sulle lodi | You who are enthroned on the praises
+Yoshev tehilot | יושב תהלות | che siedi sulle lodi | enthroned on the praises
+Hineh ma tov | הנה מה טוב | Ecco, com’è bello | Behold, how good it is
+Uma naim | ומה נעים | e com’è dolce | and how pleasant
+Vehi sheamda laavoteinu | והיא שעמדה לאבותינו | È questa che ha sostenuto i nostri padri | It is this that has stood by our fathers
+Shelo echad bilvad | שלא אחד בלבד | perché non uno solo | for not only one
+Amad aleinu lechaloteinu | עמד עלינו לכלותנו | si è levato contro di noi per distruggerci | has risen against us to destroy us
+Lechaloteinu | לכלותנו | per distruggerci | to destroy us
+Vehakadosh baruch hu matzileinu | והקדוש ברוך הוא מצילנו | e il Santo, benedetto egli sia, ci salva | and the Holy One, blessed be he, saves us
+Matzileinu miyadam | מצילנו מידם | ci salva dalla loro mano | saves us from their hand
+Azai melech | אזי מלך | allora Re | then King
+Shemo nikra | שמו נקרא | fu proclamato il suo nome | his name was proclaimed
+Vehu yihyeh | והוא יהיה | ed egli sarà | and he will be
+Betifarah | בתפארה | nella gloria | in glory
+Ruach Adonai alai | רוח יהוה עלי | Lo Spirito del Signore è su di me | The Spirit of the Lord is upon me
+Avo el mizbach Elohim | אבוא אל מזבח אלהים | Verrò all’altare di Dio | I will come to the altar of God
+Beir Eloheinu behar kodsho | בעיר אלהינו בהר קדשו | nella città del nostro Dio, sul suo monte santo | in the city of our God, on his holy mountain
+Hu yimcheh kol dimah meeineihem | הוא ימחה כל דמעה מעיניהם | Egli asciugherà ogni lacrima dai loro occhi | He will wipe away every tear from their eyes
+Haleluyah ki malach Adonai Eloheinu | הללויה כי מלך יהוה אלהינו | Alleluia, perché regna il Signore nostro Dio | Hallelujah, for the Lord our God reigns
+Haleluyah ki malach Elohei Tzevaot | הללויה כי מלך אלהי צבאות | Alleluia, perché regna il Dio degli eserciti | Hallelujah, for the God of hosts reigns
+Kol berech tichra | כל ברך תכרע | Ogni ginocchio si piegherà | Every knee shall bow
+Vechol lashon todeh | וכל לשון תודה | e ogni lingua confesserà | and every tongue shall confess
+Od avinu | עוד אבינו | Il nostro padre ancora | Our father still

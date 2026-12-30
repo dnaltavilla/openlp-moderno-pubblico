@@ -1,0 +1,24 @@
+recursive-include openlp *.py
+recursive-include openlp *.sqlite
+recursive-include openlp *.csv
+recursive-include openlp *.html
+recursive-include openlp *.js
+recursive-include openlp *.css
+recursive-include openlp *.png
+recursive-include openlp *.svg
+recursive-include openlp *.ps
+recursive-include openlp *.json
+recursive-include openlp *.gz
+recursive-include openlp/core/lib/json *.txt
+recursive-include openlp/core/display/html/fonts *.txt
+recursive-include openlp *.ttf
+recursive-include documentation *
+recursive-include resources *
+recursive-include scripts *
+recursive-include tests *
+include copyright.txt
+include LICENSE
+include README.txt
+include openlp/.version
+include package.json
+include karma.conf.js

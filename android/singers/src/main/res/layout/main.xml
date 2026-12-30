@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/tabs" android:orientation="horizontal">
+        <Button android:layout_width="0dp" android:layout_height="52dp" android:id="@+id/tab_text" style="@style/Tab" android:layout_weight="1" android:text="@string/tab_text"/>
+        <Button android:layout_width="0dp" android:layout_height="52dp" android:id="@+id/tab_pdf" style="@style/Tab" android:layout_weight="1" android:text="@string/tab_pdf"/>
+        <ImageButton android:layout_width="56dp" android:layout_height="52dp" android:id="@+id/menu" android:background="?android:attr/selectableItemBackground" android:contentDescription="@string/menu" android:src="@drawable/ic_menu"/>
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <WebView android:layout_width="match_parent" android:layout_height="match_parent" android:id="@+id/web"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:id="@+id/pdf_panel" android:background="@color/background" android:clickable="true" android:focusable="false" android:orientation="vertical" android:visibility="gone">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/pdf_title" android:ellipsize="end" android:maxLines="1" android:paddingStart="16dp" android:paddingTop="6dp" android:paddingEnd="16dp" android:paddingBottom="6dp" android:textColor="@color/text" android:textSize="16sp"/>
+            <org.openlp.singers.PdfView android:layout_width="match_parent" android:layout_height="0dp" android:id="@+id/pdf" android:layout_weight="1" android:contentDescription="@string/tab_pdf"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:id="@+id/empty_panel" android:background="@color/background" android:clickable="true" android:focusable="false" android:gravity="center" android:orientation="vertical" android:padding="24dp" android:visibility="gone">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/empty_text" android:gravity="center" android:layout_marginBottom="20dp" android:textColor="@color/text" android:textSize="18sp"/>
+            <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/add_pdf" android:minHeight="52dp" android:text="@string/add_pdf" android:textAllCaps="false"/>
+            <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/open_library" android:minHeight="52dp" android:text="@string/library" android:textAllCaps="false"/>
+        </LinearLayout>
+        <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:id="@+id/connect_panel" android:background="@color/background" android:clickable="true" android:focusable="false" android:visibility="gone">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/connect_title" android:textColor="@color/text" android:textSize="24sp"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/connect_help" android:textColor="@color/tab_text" android:textSize="16sp"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/message" android:layout_marginTop="8dp" android:accessibilityLiveRegion="polite" android:textColor="@color/warning" android:textSize="16sp"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/computers" android:layout_marginTop="12dp" android:orientation="vertical"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/search_state" android:text="@string/search_running" android:textColor="@color/tab_text" android:textSize="14sp"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:labelFor="@+id/address" android:text="@string/manual_help" android:textColor="@color/tab_text" android:textSize="14sp"/>
+                <EditText android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@id/address" android:autofillHints="" android:hint="@string/address_hint" android:inputType="textUri" android:minHeight="52dp" android:textColor="@color/text"/>
+                <Button android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/connect" android:text="@string/connect" android:textAllCaps="false" android:minHeight="52dp"/>
+            </LinearLayout>
+        </ScrollView>
+    </FrameLayout>
+</LinearLayout>

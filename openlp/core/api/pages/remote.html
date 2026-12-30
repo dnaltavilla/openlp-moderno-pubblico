@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OpenLP</title>
+<style>
+:root { color-scheme: light; --back: #eceff6; --card: #fff; --line: #cfd6e2; --text: #1b1f27; --soft: #5a6474;
+  --main: #2456a8; --on-main: #fff; --live: #1f7a3a; --live-back: #d5f0dc; --bad: #a3261c; --size: 1; }
+:root[data-look=dark] { color-scheme: dark; --back: #12161b; --card: #1d232b; --line: #38424e; --text: #f1f4f8; --soft: #a9b4c2; --main: #8ab8ff;
+    --on-main: #0d2038; --live: #5fd184; --live-back: #1c3d28; --bad: #ff9d92; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+/* The chosen size is for all that is read. What is around it keeps its size, so that it always has enough room. */
+html { font-size: calc(100% * var(--size)); }
+header, nav, #bar, #keys-sample { font-size: calc(1rem / var(--size)); }
+body { background: var(--back); color: var(--text); display: flex; flex-direction: column; font: 1rem/1.35 system-ui,
+  sans-serif; height: 100dvh; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+button, input, select { background: var(--card); border: 1px solid var(--line); border-radius: 12px; color: inherit;
+  font: inherit; min-height: 48px; padding: 8px 14px; }
+button, select { cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; opacity: .45; }
+input, select { width: 100%; }
+:focus-visible { outline: 3px solid #e39a2d; outline-offset: 2px; }
+.main { background: var(--main); border-color: var(--main); color: var(--on-main); font-weight: 600; }
+svg { fill: none; height: 24px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2;
+  width: 24px; }
+
+header { align-items: center; background: var(--card); border-bottom: 1px solid var(--line); display: flex; flex: none;
+  gap: 10px; min-height: 56px; padding: 6px 14px; }
+#dot { border: 2px solid var(--soft); border-radius: 50%; flex: none; height: 16px; width: 16px; }
+.live #dot { background: #1db954; border-color: #1db954; }
+#what { background: none; border: 0; border-radius: 0; flex: 1; min-width: 0; padding: 0; text-align: start; }
+#state { display: block; color: var(--soft); font-size: .8em; font-weight: 600; }
+.live #state { color: var(--live); }
+#title { display: block; font-size: 1.05em; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#hidden { background: #b3261e; border: 0; border-radius: 0; color: #fff; flex: none; font-weight: 600; width: 100%; }
+
+main { display: flex; flex: 1; min-height: 0; }
+.view { display: flex; flex: 1; flex-direction: column; min-height: 0; min-width: 0; overflow-y: auto;
+  overscroll-behavior: contain; padding: 12px; }
+/* A long song must not squeeze what is above it */
+.view > * { flex: none; }
+#freeze { flex: none; font-weight: 600; margin: 8px 12px 0; }
+#freeze[data-on] { background: var(--live-back); border-color: var(--live); }
+#show-tools { display: flex; flex: none; gap: 8px; margin: 8px 12px 0; }
+#show-tools button { flex: 1 1 auto; font-weight: 600; padding: 8px 10px; }
+#interrupt, #close { border-color: #b3261e; color: var(--bad); }
+#mute[aria-pressed=true] { background: var(--main); border-color: var(--main); color: var(--on-main); }
+#loading { background: var(--main); color: var(--on-main); flex: none; font-weight: 600; padding: 10px 14px; }
+#loading::before { animation: turn .8s linear infinite; border: 3px solid currentColor; border-radius: 50%; border-right-color: transparent; content: ''; display: inline-block; height: 1em; margin-inline-end: 10px; vertical-align: -2px; width: 1em; }
+@keyframes turn { to { transform: rotate(1turn); } }
+#interrupt[data-on] { background: var(--live-back); border-color: var(--live); color: var(--text); }
+#paused { align-items: center; background: #7a4b00; border-radius: 14px; color: #fff; display: flex; flex: none; gap: 8px;
+  margin: 8px 12px 0; padding: 6px 6px 6px 14px; }
+#paused span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#paused button { flex: none; min-height: 44px; }
+#paused-go { background: #fff; border: 0; color: #1b1f27; font-weight: 600; }
+#paused-close { align-items: center; background: none; border: 0; color: #fff; display: flex; padding: 6px; }
+.empty { color: var(--soft); margin: 24px 8px; text-align: center; }
+h2 { color: var(--soft); font-size: .85rem; font-weight: 600; margin: 14px 4px 6px; }
+h2:first-child { margin-top: 0; }
+#translation h2 { margin-top: 14px; }
+
+/* A row is one big button. What it does is always the same: it goes live. */
+.row { align-items: stretch; background: var(--card); border: 1px solid var(--line); border-radius: 14px; display: flex;
+  flex: none; margin-bottom: 8px; overflow: hidden; }
+.row .go { background: none; border: 0; border-radius: 0; display: block; flex: 1; min-height: 64px; min-width: 0;
+  padding: 10px 14px; text-align: start; }
+.row .go:active { background: var(--live-back); }
+.row b { display: block; font-size: 1.08rem; font-weight: 600; overflow-wrap: anywhere; }
+.row span { color: var(--soft); display: block; font-size: .9rem; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; }
+.row .note { color: var(--text); font-style: italic; white-space: normal; }
+.row .side, .row .eye { align-items: center; background: none; border: 0; border-inline-start: 1px solid var(--line);
+  border-radius: 0; color: var(--main); display: flex; flex: none; justify-content: center; width: 60px; }
+.row .eye { color: var(--soft); width: 52px; }
+.row .side.done { color: var(--live); }
+.row .side.remove { color: var(--bad); }
+.row[aria-current=true] { background: var(--live-back); border-color: var(--live); box-shadow: inset 5px 0 0 var(--live); }
+.row.busy .go { opacity: .5; }
+
+#find { background: var(--back); margin: -12px -12px 8px; padding: 12px 12px 4px; position: sticky; top: -12px; z-index: 2; }
+#text { font-size: 1.1rem; min-height: 54px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.chips button { border-radius: 22px; min-height: 44px; min-width: 48px; padding: 6px 14px; }
+.chips [aria-pressed=true], .choice [aria-pressed=true] { background: var(--main); border-color: var(--main);
+  color: var(--on-main); font-weight: 600; }
+
+.versions { flex: none; }
+.versions .row { margin-bottom: 0; }
+.versions .chips { margin: 6px 4px 12px; }
+
+#tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+#tools:not(:has(> :not([hidden]))) { display: none; }
+#tools button, #tools a { flex: 1; }
+#verses { background: var(--back); margin: -12px -12px 4px; overflow-x: auto; padding: 10px 12px 6px; position: sticky;
+  top: -12px; z-index: 2; flex-wrap: nowrap; }
+@media (pointer: coarse) { #kinds { flex-wrap: nowrap; margin: 8px -12px; overflow-x: auto; padding: 0 12px;
+  scrollbar-width: none; } }
+#kinds button, #verses button { flex: none; }
+.slide { background: var(--card); border: 1px solid var(--line); border-radius: 14px; display: block; flex: none;
+  font-size: 1.08rem; margin-bottom: 8px; min-height: 60px; padding: 10px 14px; text-align: start;
+  width: 100%; }
+.slide small { color: var(--soft); display: block; font-size: .8rem; font-weight: 600; }
+.slide i { color: var(--soft); display: block; font-size: .9em; }
+.slide p { margin: 0; overflow-wrap: anywhere; }
+/* The parts of a verse are one card, with a line which holds them together */
+.slide.part { border-inline-start: 4px solid color-mix(in srgb, var(--main) 45%, var(--card)); padding-inline-start: 16px; }
+.slide.goes-on { border-bottom: 0; border-end-end-radius: 0; border-end-start-radius: 0; margin-bottom: 0; }
+.slide.follows { border-start-end-radius: 0; border-start-start-radius: 0; border-top: 0; min-height: 0; }
+.progress { align-items: center; color: var(--soft); display: flex; font-size: .75rem; gap: 8px; margin-top: 6px; }
+.bar { background: linear-gradient(to right, color-mix(in srgb, var(--main) 60%, var(--card)) var(--done), color-mix(in srgb, var(--line) 45%, transparent) var(--done));
+  border-radius: 2px; flex: 0 0 72px; height: 4px; }
+.slide[aria-current=true] .bar { background: linear-gradient(to right, var(--live) var(--done), color-mix(in srgb, var(--live) 25%, transparent) var(--done)); }
+.slide img { display: block; margin: 4px auto; max-height: 34vh; max-width: 100%; }
+.slide[aria-current=true] { background: var(--live-back); border: 2px solid var(--live); }
+.slide.part[aria-current=true] { border-inline-start-width: 4px; }
+/* The livestream shows only some of the lines */
+.slide.streamed p { opacity: .6; }
+.slide.streamed p.on-air { font-weight: 600; opacity: 1; }
+.on-air-step { border: 1px solid var(--live); border-radius: 999px; color: var(--live); display: inline-block; font-size: .75rem; font-weight: 600;
+  margin-top: 6px; padding: 1px 8px; }
+.on-air-text { color: var(--soft); display: block; font-size: .8em; }
+/* It always has its place, so that nothing moves when it appears */
+#to-live { bottom: 0; box-shadow: 0 2px 12px #0006; margin: 0 auto; position: sticky; visibility: hidden; z-index: 2; }
+#to-live.shown { visibility: visible; }
+#next-item { flex: none; margin: 6px 0 12px; text-align: start; width: 100%; }
+
+.choice { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+/* One thing below the other: also a long name has enough room, in every language */
+.list { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.list > * { align-items: center; background: none; border: 0; border-radius: 0; color: inherit; display: flex; gap: 10px;
+  min-height: 54px; padding: 6px 14px; text-align: start; text-decoration: none; width: 100%; }
+.list > :not([hidden]) ~ * { border-top: 1px solid var(--line); }
+.list > :focus-visible { outline-offset: -3px; }
+.list > a::after, .list > button:not(.action)::after { border: solid var(--soft); border-width: 2px 2px 0 0; content: "";
+  flex: none; height: 9px; margin-inline-start: auto; margin-inline-end: 4px; transform: rotate(45deg); width: 9px; }
+.list > .action { color: var(--main); font-weight: 600; justify-content: center; }
+.list span { flex: 1; min-width: 30%; }
+/* A choice with long names goes below its own name, instead of being cut */
+.list label, .list > div { flex-wrap: wrap; }
+.list label span, .list > div span { flex: 1 0 auto; max-width: 100%; }
+.list label input:not([type=checkbox]) { flex: 4 1 9rem; }
+.list select { background-color: transparent; border: 0; color: var(--soft); flex: 0 0 auto; margin-inline-start: auto; max-width: 100%; min-height: 44px;
+  padding: 4px; text-align: end; text-align-last: end; text-overflow: ellipsis; width: auto; }
+.list select option { background: var(--card); color: var(--text); }
+.list input:not([type=checkbox]) { background: none; border: 0; color: var(--soft); flex: 1.4; min-height: 44px; min-width: 0;
+  padding: 4px; text-align: end; }
+.list input[type=checkbox] { flex: none; height: 24px; min-height: 0; width: 24px; }
+.size-keys { align-items: center; display: flex; flex: none; gap: 10px; margin: 0 0 0 auto; }
+.list div button { flex: none; min-height: 44px; min-width: 58px; }
+a.button { align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  color: inherit; display: flex; justify-content: center; min-height: 48px; padding: 8px 14px; text-align: center;
+  text-decoration: none; }
+.choice button { text-wrap: balance; }
+form.line { display: flex; gap: 8px; }
+form.line input { flex: 1; min-width: 0; }
+.check { align-items: center; display: flex; gap: 10px; min-height: 44px; }
+.check input { flex: none; height: 24px; min-height: 0; width: 24px; }
+#version { color: var(--soft); font-size: .85rem; margin: 16px 0; text-align: center; }
+
+#bar { background: var(--card); border-top: 1px solid var(--line); display: grid; flex: none; gap: 8px;
+  padding: 8px 12px; }
+.keys, .keys > div { display: grid; gap: 8px; }
+.keys > div { grid-template-columns: var(--widths); }
+.keys button { align-items: center; display: flex; gap: 2px; justify-content: center; line-height: 1.15; min-height: 58px;
+  min-width: 0; padding: 6px 4px; }
+.keys span { min-width: 0; }
+/* A name which has not enough room beside the arrow */
+.keys .tight { flex-direction: column; font-size: .85em; gap: 0; }
+.keys .tiny { font-size: .72em; letter-spacing: -.01em; padding: 6px 2px; }
+.keys .broken span { max-width: 100%; overflow-wrap: anywhere; }
+.keys .large { gap: 6px; }
+.keys.tall button { min-height: 92px; }
+.keys svg { flex: none; height: 22px; width: 22px; }
+.keys .blue { background: #2456a8; border-color: #2456a8; color: #fff; font-weight: 600; }
+.keys .green { background: #1f7a3a; border-color: #1f7a3a; color: #fff; font-weight: 600; }
+.keys .orange { background: #a14f00; border-color: #a14f00; color: #fff; font-weight: 600; }
+.keys .violet { background: #6b3fa0; border-color: #6b3fa0; color: #fff; font-weight: 600; }
+.keys .red, .keys [aria-pressed=true] { background: #b3261e; border-color: #b3261e; color: #fff; font-weight: 600; }
+#keys-sample { background: var(--back); margin: 0 -4px; padding: 8px 4px; position: sticky; top: -20px; z-index: 2; }
+#keys-sample .picked { box-shadow: 0 0 0 2px var(--back), 0 0 0 5px var(--main); }
+#keys-one { margin: 12px 0; }
+#key-remove { color: var(--bad); }
+#key-remove, #keys-add { margin-top: 8px; width: 100%; }
+.moves { display: flex; gap: 8px; margin-top: 8px; }
+.moves button { align-items: center; display: flex; flex: 1; justify-content: center; min-width: 44px; padding: 4px; }
+.moves svg { height: 22px; width: 22px; }
+.hint { color: var(--soft); margin: 4px 0; }
+#theme-list { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); margin-top: 12px; }
+#theme-list button { overflow-wrap: anywhere; padding: 6px 6px 8px; }
+#theme-list img { background: #000; border-radius: 8px; display: block; height: auto; margin-bottom: 6px; width: 100%; }
+#theme-list [aria-pressed=true] { background: var(--live-back); border: 2px solid var(--live); font-weight: 600; }
+nav { background: var(--card); border-top: 1px solid var(--line); display: flex; flex: none;
+  padding-bottom: env(safe-area-inset-bottom); }
+nav button { align-items: center; background: none; border: 0; border-radius: 0; color: var(--soft); display: flex; flex: 1;
+  flex-direction: column; font-size: .8em; gap: 2px; min-height: 58px; min-width: 0; padding: 6px 2px; }
+nav [aria-current=page] { box-shadow: inset 0 3px 0 var(--main); color: var(--main); font-weight: 600; }
+
+#toast { align-items: center; background: #1f5c2e; border-radius: 14px; box-shadow: 0 4px 18px #0007; color: #fff;
+  display: flex; flex-wrap: wrap; gap: 10px; left: 50%; pointer-events: none; max-width: calc(100vw - 32px); padding: 12px 16px; position: fixed;
+  top: 66px; transform: translateX(-50%); width: max-content; z-index: 10; }
+#toast.error { background: #97231a; }
+#toast button { background: #fff; border: 0; color: #1b1b1f; pointer-events: auto; }
+dialog { background: var(--back); border: 1px solid var(--line); border-radius: 18px; color: inherit; max-width: 24rem;
+  padding: 18px; width: calc(100vw - 32px); }
+dialog.wide { max-height: calc(100dvh - 32px); max-width: 34rem; overflow-y: auto; }
+dialog::backdrop { background: #000a; }
+/* The buttons are always there, however long the words are */
+#preview { max-height: calc(100dvh - 24px); overflow: hidden; }
+#preview[open] { display: flex; flex-direction: column; }
+#preview > * { flex: none; }
+#preview h1 { max-height: 4.2em; overflow: auto; overflow-wrap: anywhere; }
+#preview-slides { flex: 1 1 auto; min-height: 60px; overflow-y: auto; }
+#preview-slides .slide { min-height: 0; }
+#preview-live { background: #a14f00; border-radius: 12px; color: #fff; font-weight: 600; margin: 0 0 10px; overflow-wrap: anywhere; padding: 8px 12px; }
+#preview .buttons { flex-wrap: wrap; }
+#preview .buttons button { flex: 1 1 auto; }
+dialog h1 { font-size: 1.2rem; margin: 0 0 8px; }
+dialog label { display: block; margin: 10px 0 4px; }
+dialog .list label { display: flex; margin: 0; }
+dialog .check { display: flex; }
+dialog .buttons { display: flex; gap: 8px; margin-top: 12px; }
+dialog .buttons button { flex: 1; }
+.problem { color: var(--bad); margin: 8px 0 0; }
+.problem:empty { display: none; }
+#translation-why { color: var(--soft); margin: 4px 4px 0; }
+
+/* On a tablet what is live is always there, beside the list */
+@media (min-width: 820px) {
+  #live-view { border-inline-start: 1px solid var(--line); flex: 1.3; }
+  nav [data-view=live] { display: none; }
+}
+@media (max-width: 819px) { body:not([data-view=live]) #live-view, body[data-view=live] main > :not(#live-view) { display: none; } }
+@media (max-height: 480px) { header { min-height: 44px; } #bar button, #bar.tall button, nav button { min-height: 46px; } }
+#lines-list { margin-top: 10px; }
+</style>
+<script src="/openlp-login.js"></script>
+<script src="/openlp-texts.js"></script>
+<script src="/openlp-connection.js"></script>
+<script src="/openlp-app-update.js"></script>
+</head>
+<body data-view="service">
+<header>
+  <div id="dot" aria-hidden="true"></div>
+  <button id="what" type="button"><span id="state"></span><span id="title"></span></button>
+  <div id="app-switch" hidden></div>
+</header>
+<button id="hidden" hidden></button>
+<button id="freeze" type="button" hidden></button>
+<div id="loading" role="status" hidden></div>
+<div id="show-tools" role="group"><button id="mute" type="button" hidden></button><button id="interrupt" type="button" hidden></button><button id="close" type="button" data-t="close" hidden></button></div>
+<div id="paused" role="status" hidden><span id="paused-text"></span><button id="paused-go" type="button" data-t="pauseGoOn"></button><button id="paused-close" type="button"></button></div>
+<main>
+  <section id="service-view" class="view">
+    <div id="items"></div>
+    <div class="chips"><button id="change" aria-pressed="false" hidden></button><button id="empty-service" hidden></button></div>
+  </section>
+  <section id="search-view" class="view" hidden>
+    <form id="find" role="search">
+      <input id="text" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <div id="kinds" class="chips" hidden></div>
+      <select id="bible" hidden></select>
+    </form>
+    <div id="results"></div>
+  </section>
+  <section id="more-view" class="view" hidden>
+    <h2 data-t="screen"></h2>
+    <div id="modes" class="choice"></div>
+    <div id="lines-list" class="list" hidden>
+      <label><span data-t="linesName"></span><select id="lines"></select></label>
+      <label><span data-t="projector"></span><input id="projector" type="checkbox"></label>
+    </div>
+    <div id="translation" hidden>
+      <h2 data-t="translation"></h2>
+      <div class="list">
+        <label><span data-t="language"></span><select id="language"></select></label>
+        <label><span data-t="forAll"></span><input id="for-all" type="checkbox"></label>
+        <button id="translate" class="action"></button>
+        <p id="translation-why" role="status" hidden></p>
+      </div>
+    </div>
+    <h2 data-t="alert"></h2>
+    <form id="alert" class="line"><input id="alert-text" maxlength="500" required><button class="main" data-t="send"></button></form>
+    <h2 data-t="songs"></h2>
+    <div class="list"><a href="/song-editor#live" data-t="editLive"></a><a href="/song-editor" data-t="newSong"></a>
+      <button id="themes" data-t="themes"></button></div>
+    <h2 data-t="pages"></h2>
+    <div class="list"><a href="/presenter" data-t="present"></a><a href="/singers" data-t="singers"></a>
+      <a href="/stage" data-t="stage"></a><a href="/chords" data-t="chords"></a><a href="/main" data-t="mainView"></a></div>
+    <h2 data-t="look"></h2>
+    <div class="list">
+      <label><span data-t="lookName"></span><select id="look"></select></label>
+      <label><span data-t="language"></span><select id="page-language"></select></label>
+      <div><span data-t="size"></span><p class="size-keys"><button id="smaller">A−</button><output id="size-now"></output><button id="bigger">A+</button></p></div>
+      <button id="keys-open" data-t="keys"></button>
+    </div>
+    <h2 data-t="tapHeading"></h2>
+    <div class="list"><label><span data-t="tapName"></span><select id="tap"></select></label></div>
+    <h2 data-t="device"></h2>
+    <div class="list"><button id="login-open" data-t="login"></button><button id="logout" data-t="logout" hidden></button>
+      <button id="computer" type="button" hidden></button></div>
+    <p id="version">Remote REMOTE_VERSION</p>
+  </section>
+  <section id="live-view" class="view">
+    <div id="verses" class="chips" hidden></div>
+    <div id="tools"><button id="quick" hidden></button><a id="edit" class="button" href="/song-editor#live" data-t="edit" hidden></a><button id="theme" data-t="themeOne" hidden></button></div>
+    <div id="slides"></div>
+    <button id="next-item" hidden></button>
+    <button id="to-live" class="main" type="button" data-t="toLive"></button>
+  </section>
+</main>
+<div id="bar" class="keys"></div>
+<nav>
+  <button data-view="service"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="service"></span></button>
+  <button data-view="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg><span data-t="search"></span></button>
+  <button data-view="live"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg><span data-t="live"></span></button>
+  <button data-view="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span data-t="more"></span></button>
+</nav>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="login"><form method="dialog">
+  <h1 data-t="login"></h1>
+  <div id="ask"></div>
+  <label for="code" data-t="code"></label><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="8">
+  <p class="hint" data-t="codeHelp"></p>
+  <details><summary data-t="withPassword"></summary>
+  <label for="username" data-t="username"></label><input id="username" autocomplete="username" autocapitalize="off">
+  <label for="password" data-t="password"></label><input id="password" type="password" autocomplete="current-password">
+  </details>
+  <label class="check"><input id="remember" type="checkbox" checked><span data-t="remember"></span></label>
+  <p id="problem" class="problem" role="alert"></p>
+  <div class="buttons"><button id="cancel" type="button" data-t="cancel"></button><button class="main" data-t="login"></button></div>
+</form></dialog>
+<dialog id="preview" class="wide" aria-labelledby="preview-title">
+  <h1 id="preview-title" dir="auto"></h1>
+  <p id="preview-live" hidden></p>
+  <div id="preview-slides" tabindex="0" aria-live="polite"></div>
+  <div class="buttons"><button id="preview-cancel" type="button" data-t="cancel"></button><button id="preview-add" type="button" data-t="addShort"></button><button id="preview-go" type="button" class="main" data-t="goLive"></button></div>
+</dialog>
+<dialog id="theme-dialog" class="wide" aria-labelledby="theme-heading">
+  <h1 id="theme-heading"></h1>
+  <div id="theme-scope" class="choice"><button id="theme-one" data-t="onlyThis"></button><button id="theme-all" data-t="everything"></button></div>
+  <div id="theme-list"></div>
+  <div class="buttons"><button id="theme-usual" data-t="usualTheme" hidden></button><button id="theme-close" class="main" data-t="done"></button></div>
+</dialog>
+<dialog id="keys-dialog" class="wide" aria-labelledby="keys-heading">
+  <h1 id="keys-heading" data-t="keys"></h1>
+  <p class="hint" data-t="keysHint"></p>
+  <div id="keys-sample" class="keys"></div>
+  <div id="keys-one"></div>
+  <button id="keys-add" data-t="keyAdd"></button>
+  <label class="check"><input id="keys-tall" type="checkbox"><span data-t="tall"></span></label>
+  <div class="buttons"><button id="keys-reset" data-t="reset"></button><button id="keys-close" class="main" data-t="done"></button></div>
+</dialog>
+<script>
+'use strict';
+const TEXTS = {
+  en: {
+    service: 'Service', search: 'Search', live: 'Live', more: 'More', previous: 'Back', next: 'Next', screen: 'Screen',
+    show: 'Show', blank: 'Black screen', blankOn: 'Remove the black', theme: 'Show the background',
+    freeze: 'Pause the sharing', unfreeze: '▶ Resume the sharing',
+    interrupt: '■ Stop', goOn: '▶ Resume', mute: '🔇 Mute', unmute: '🔊 Sound on', close: '✕ Close', loading: 'Loading {title}…',
+    paused: 'Paused: {title}', pausedAt: 'Paused: {title}, slide {number}', pauseGoOn: '▶ Resume', pauseEnd: 'The presentation is over',
+    themeOn: 'Hide the background', desktop: 'Show the desktop', desktopOn: 'Hide the desktop',
+    showAll: 'Show everything', isLive: 'LIVE', nothing: 'Nothing is live',
+    hidden: 'The screen is hidden. Tap to show it.', hiddenShort: 'HIDDEN', lost: 'No connection to OpenLP…',
+    emptyService: 'The service is empty. Search for a song and tap it, or add it with +.', change: 'Remove items',
+    done: 'Done', newService: 'New service', sureNew: 'Empty the service? What was not saved on the computer is lost.',
+    yes: 'Yes', find: 'Song, words, Bible verse…', recent: 'Used recently', favourites: 'Favourites and all the songs',
+    none: 'Nothing found. Try fewer letters.', add: 'Add {title} to the service', remove: 'Remove {title}',
+    added: 'Added to the service: {title}', nextItem: 'Then: {title}', all: 'All', edit: 'Edit',
+    noSlides: 'Tap something in the service or in the search to send it live.', slide: 'Slide {number}',
+    translation: 'Translation', translate: 'Translate', translateOff: 'Without translation', busy: 'Translating…',
+    forAll: 'For all the songs', noTranslation: 'The translation did not work.',
+    translationProblems: {'same-language': 'This song is already in this language: there is nothing to translate.',
+      'package-missing': 'The language package is missing. The computer now asks to download it: confirm it there.',
+      'no-language': 'This language is not among the chosen ones. On the computer: Settings, Translation.',
+      'not-possible': 'What is live now has no words to translate.',
+      'failed': 'The translation has failed. Check the internet connection of the computer, or the service in Settings, Translation.'}, alert: 'Message on the screen',
+    send: 'Send', sent: 'Message sent.', noAlert: 'Not sent: the alerts are switched off on the computer.', songs: 'Songs', versions: 'Versions',
+    editLive: 'Edit the live song', newSong: 'Write or edit a song', pages: 'Other pages', present: 'Present from this device',
+    singers: 'Words for the singers', stage: 'Stage view', chords: 'Chords', themes: 'Themes',
+    mainView: 'What is on the screen',
+    size: 'Size of the words', device: 'This device', login: 'Log in', logout: 'Forget this device', username: 'User name',
+    password: 'Password', remember: 'Remember this device', cancel: 'Cancel', wrong: 'Wrong user name or password.',
+    code: 'Code shown by OpenLP', codeHelp: 'On the computer: Present, below the QR code.', withPassword: 'Log in with user name and password',
+    wrongCode: 'This code is wrong, or it is too old. Look at the computer for a new one.',
+    blocked: 'Too many attempts. Wait a minute.', noAnswer: 'OpenLP cannot be reached. Check the Wi-Fi and try again.',
+    notLive: 'It did not go live: the file or the program which shows it could be missing. The computer tells more.', slow: 'OpenLP is busy. Look at the screen before you try again.',
+    projector: 'Projector output', linesName: 'Lines per slide', linesAll: 'Whole verse', linesOne: '1 line', linesMore: '{number} lines',
+    tapHeading: 'Sending live', tapName: 'When an item is tapped', tapAsk: 'Ask if something else is live', tapAlways: 'Always show the preview first',
+    tapNever: 'Send it live at once', preview: 'Preview of {title}', goLive: 'Send live', addShort: 'Add to the service', liveNow: 'Live now: {title}. It will be replaced.',
+    noPreview: 'No preview for this item.', moreSlides: 'And {number} more slides', previewBusy: 'Preparing the preview…',
+    failed: 'It did not work. Try again.', gone: 'It is not there any more: look at the computer.', saved: 'Song saved.', bible: 'Bible',
+    look: 'Look and language', lookName: 'Look', language: 'Language', automatic: 'Automatic', light: 'Light', dark: 'Dark',
+    keys: 'Customise the command bar', keyAction: 'What it does', keySize: 'Width',
+    keyColor: 'Colour', keyName: 'Name', sizes: 'Narrow|Medium|Wide', colors: 'Normal|Blue|Green|Orange|Violet|Red',
+    tall: 'Taller buttons', reset: 'Reset', keyNextItem: 'Next item', themeOne: 'Theme', onlyThis: 'Only this one',
+    everything: 'Everything', usualTheme: 'The usual theme', noThemes: 'There are no themes.',
+    keyItemBack: 'Previous item', keyChorus: 'Chorus', keyStart: 'Start of the song', keyOn: 'Name when it is on',
+    keyAdd: 'Add a button', keyRemove: 'Remove', keysHint: 'Tap a button to change it.', toLive: 'Back to the live verse',
+    moves: 'Move to the left|Move to the right|Move up|Move down',
+    hiddenTheme: 'Only the background is shown. Tap to show the words.', hiddenDesktop: 'The desktop is shown. Tap to go back.'
+  },
+  it: {
+    service: 'Scaletta', search: 'Cerca', live: 'In diretta', more: 'Altro', previous: 'Indietro', next: 'Avanti', screen: 'Schermo',
+    show: 'Mostra', blank: 'Schermo nero', blankOn: 'Mostra schermo', theme: 'Mostra sfondo',
+    freeze: 'Metti in pausa la condivisione', unfreeze: '▶ Riprendi la condivisione',
+    interrupt: '■ Ferma', goOn: '▶ Riprendi', mute: '🔇 Silenzia', unmute: '🔊 Riattiva audio', close: '✕ Chiudi', loading: 'Caricamento di {title}…',
+    paused: 'In pausa: {title}', pausedAt: 'In pausa: {title}, slide {number}', pauseGoOn: '▶ Riprendi', pauseEnd: 'Termina la presentazione',
+    themeOn: 'Nascondi sfondo', desktop: 'Mostra desktop', desktopOn: 'Nascondi desktop', showAll: 'Mostra tutto',
+    isLive: 'IN DIRETTA', nothing: 'Nessun elemento in diretta',
+    hidden: 'Schermo nascosto. Toccare per mostrarlo.', hiddenShort: 'NASCOSTO', lost: 'Connessione a OpenLP assente…',
+    emptyService: 'La scaletta è vuota. Aggiungere elementi dalla ricerca con +.', change: 'Modifica scaletta',
+    done: 'Fatto', newService: 'Nuova scaletta', sureNew: 'Creare una nuova scaletta? Le modifiche non salvate andranno perse.',
+    yes: 'Sì', find: 'Brano, parole, versetto…', recent: 'Usati di recente', favourites: 'Preferiti e tutti i brani',
+    none: 'Nessun risultato.', add: 'Aggiungi {title} alla scaletta', remove: 'Rimuovi {title}',
+    added: 'Aggiunto alla scaletta: {title}', nextItem: 'Poi: {title}', all: 'Tutto', edit: 'Modifica',
+    noSlides: 'Selezionare un elemento dalla scaletta o dalla ricerca per mandarlo in diretta.', slide: 'Slide {number}',
+    translation: 'Traduzione', translate: 'Traduci', translateOff: 'Senza traduzione', busy: 'Traduzione in corso…',
+    forAll: 'Per tutti i brani', noTranslation: 'Traduzione non riuscita.',
+    translationProblems: {'same-language': 'Il brano è già in questa lingua: nessuna traduzione necessaria.',
+      'package-missing': 'Pacchetto lingua mancante. Il computer ne propone ora il download: confermare lì.',
+      'no-language': 'Lingua non compresa tra quelle scelte. Sul computer: Impostazioni, Traduzione.',
+      'not-possible': 'L’elemento in diretta non ha un testo da tradurre.',
+      'failed': 'Traduzione non riuscita. Verificare la connessione a Internet del computer o il servizio in Impostazioni, Traduzione.'}, alert: 'Messaggio sullo schermo',
+    send: 'Invia', sent: 'Messaggio inviato.', noAlert: 'Messaggio non inviato: il plugin Avvisi non è attivo.', songs: 'Brani', versions: 'Versioni',
+    editLive: 'Modifica il brano in diretta', newSong: 'Scrivi o modifica un brano', pages: 'Altre pagine', present: 'Presenta da questo dispositivo',
+    singers: 'Testo per i cantanti', stage: 'Vista palco', chords: 'Accordi', themes: 'Temi',
+    mainView: 'Vista del pubblico',
+    size: 'Dimensione del testo', device: 'Questo dispositivo', login: 'Accedi', logout: 'Rimuovi questo dispositivo', username: 'Nome utente',
+    password: 'Password', remember: 'Ricorda questo dispositivo', cancel: 'Annulla', wrong: 'Nome utente o password errati.',
+    code: 'Codice mostrato da OpenLP', codeHelp: 'Sul computer: finestra Presenta, sotto il codice QR.', withPassword: 'Accedi con nome utente e password',
+    wrongCode: 'Codice errato o scaduto. Sul computer è disponibile quello nuovo.',
+    blocked: 'Troppi tentativi. Riprovare tra un minuto.', noAnswer: 'OpenLP non risponde. Verificare la rete e riprovare.',
+    notLive: 'Elemento non mandato in diretta: file o programma mancante. Dettagli sul computer.', slow: 'OpenLP è occupato. Verificare lo schermo prima di riprovare.',
+    projector: 'Uscita al proiettore', linesName: 'Righe per slide', linesAll: 'Strofa intera', linesOne: '1 riga', linesMore: '{number} righe',
+    tapHeading: 'Invio in diretta', tapName: 'Al tocco di un elemento', tapAsk: 'Chiedi conferma se c’è altro in diretta', tapAlways: 'Mostra sempre prima l’anteprima',
+    tapNever: 'Manda subito in diretta', preview: 'Anteprima di {title}', goLive: 'Manda in diretta', addShort: 'Aggiungi alla scaletta', liveNow: 'Ora in diretta: {title}. Verrà sostituito.',
+    noPreview: 'Anteprima non disponibile per questo elemento.', moreSlides: 'E altre {number} slide', previewBusy: 'Preparazione dell’anteprima…',
+    failed: 'Operazione non riuscita. Riprovare.', gone: 'Elemento non più disponibile.', saved: 'Brano salvato.', bible: 'Bibbia',
+    look: 'Aspetto e lingua', lookName: 'Aspetto', language: 'Lingua', automatic: 'Automatico', light: 'Chiaro', dark: 'Scuro',
+    keys: 'Personalizza la barra dei comandi', keyAction: 'Funzione', keySize: 'Larghezza',
+    keyColor: 'Colore', keyName: 'Nome', sizes: 'Stretto|Medio|Largo', colors: 'Normale|Blu|Verde|Arancione|Viola|Rosso',
+    tall: 'Pulsanti più alti', reset: 'Ripristina', keyNextItem: 'Elemento successivo', keyNextItemShort: 'Elemento dopo', themeOne: 'Tema', onlyThis: 'Solo questo',
+    everything: 'Tutto', usualTheme: 'Tema predefinito', noThemes: 'Nessun tema disponibile.',
+    keyItemBack: 'Elemento precedente', keyItemBackShort: 'Elemento prima', keyChorus: 'Ritornello', keyStart: 'Inizio del brano', keyOn: 'Nome da attivo',
+    keyAdd: 'Aggiungi un pulsante', keyRemove: 'Rimuovi', keysHint: 'Selezionare un pulsante per modificarlo.', toLive: 'Torna alla strofa in diretta',
+    moves: 'Sposta a sinistra|Sposta a destra|Sposta su|Sposta giù',
+    hiddenTheme: 'Solo sfondo. Toccare per mostrare il testo.', hiddenDesktop: 'Desktop visibile. Toccare per tornare alle slide.'
+  }
+};
+const language = openlpTexts.find(TEXTS);
+const T = openlpTexts.get(TEXTS, language);
+const get = id => document.getElementById(id);
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (all, name) => name in values ? values[name] : all);
+const memory = window.openlpLogin;
+const isWide = matchMedia('(min-width: 820px)');
+// Some browsers do not allow a page to remember anything
+const store = {
+  get(name) { try { return JSON.parse(localStorage.getItem('openlp-remote-' + name)); } catch (error) { return null; } },
+  set(name, value) { try { localStorage.setItem('openlp-remote-' + name, JSON.stringify(value)); } catch (error) { /* forgotten */ } }
+};
+const make = (tag, values, ...children) => {
+  const element = Object.assign(document.createElement(tag), values);
+  element.append(...children);
+  return element;
+};
+const icon = path => {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  line.setAttribute('d', path);
+  svg.append(line);
+  return svg;
+};
+window.openlpAppUpdate.addComputer(get('computer'));
+const EYE = 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', PLUS = 'M12 5v14M5 12h14', DONE = 'M5 12l5 5 9-10', CROSS = 'M6 6l12 12M18 6L6 18';
+
+let state = {}, items = [], live = null, shownSlides = '', row = -1, isLost = false, isRemoving = false;
+let lastItem = null, verses = [], plugins = [], hasPlugins = false, kind = 'all', searchCount = 0, translation = null, size = store.get('size') || 1;
+
+document.documentElement.lang = language;
+document.querySelectorAll('[data-t]').forEach(item => { item.textContent = T[item.dataset.t]; });
+get('text').placeholder = T.find;
+get('text').setAttribute('aria-label', T.search);
+get('alert-text').setAttribute('aria-label', T.alert);
+get('bible').setAttribute('aria-label', T.bible);
+get('empty-service').textContent = T.newService;
+
+// ---- Talking to OpenLP
+let toastTimer = 0;
+function tell(text, isError, choices) {
+  const toast = get('toast');
+  toast.className = isError ? 'error' : '';
+  toast.replaceChildren(make('span', {textContent: text}), ...(choices || []).map(([name, action]) =>
+    make('button', {textContent: name, onclick: () => { toast.hidden = true; if (action) { action(); } }})));
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, choices ? 15000 : isError ? 7000 : 2200);
+}
+let loginWaiting = null;
+// The app for Android has this page and the one of the presenter, and the user could have logged in there
+window.openlpApp = {
+  hasSwitch: window.openlpAppUpdate.addSwitch(get('app-switch'), 'remote'),
+  shown: () => { if (loginWaiting && memory.get() && memory.get() !== askLogin.token) { location.reload(); } }
+};
+// In a browser the other page is in another tab
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { window.openlpApp.shown(); } });
+function askLogin() {
+  // Several requests can be refused at the same time, and one login is enough for all of them
+  if (!loginWaiting) {
+    loginWaiting = new Promise(resolve => { askLogin.finish = isIn => { loginWaiting = null; get('login').close(); resolve(isIn); }; });
+    askLogin.token = memory.get();
+    get('problem').textContent = '';
+    get('login').showModal();
+  }
+  return loginWaiting;
+}
+async function request(method, path, body) {
+  const token = memory.get();
+  const headers = {'Content-Type': 'application/json'};
+  if (token) { headers.Authorization = token; }
+  try {
+    const response = await fetch('/api/v2/' + path, {method, headers, cache: 'no-store', body: body && JSON.stringify(body)});
+    if (response.status === 401 && !['core/login', 'core/pair'].includes(path)) { memory.forget(token); showLogin(); }
+    return {status: response.status, data: await response.json().catch(() => null)};
+  } catch (error) {
+    return {status: 0, data: null};
+  }
+}
+// What the user has asked for: it logs in when that is needed, and tells what went wrong
+async function command(method, path, body, problems) {
+  let result = await request(method, path, body);
+  if (result.status === 401) {
+    if (!await askLogin()) { return null; }
+    result = await request(method, path, body);
+  }
+  if (result.status >= 200 && result.status < 300) { return result; }
+  const known = problems || {};
+  tell(result.data && known[result.data.error] || known[result.status] || (result.status === 0 ? T.noAnswer : result.status === 503 ? T.slow : T.failed), true);
+  return null;
+}
+get('login').querySelector('form').onsubmit = async event => {
+  event.preventDefault();
+  const code = get('code').value.trim();
+  const result = code ? await request('POST', 'core/pair', {code}) :
+    await request('POST', 'core/login', {username: get('username').value, password: get('password').value,
+      remember: get('remember').checked});
+  if (result.data && result.data.token) { letIn(result.data.token); } else { get('problem').textContent = result.status === 429 ? T.blocked : result.status ? code ? T.wrongCode : T.wrong : T.noAnswer; }
+};
+function letIn(token) {
+  memory.set(token, get('remember').checked);
+  get('password').value = get('code').value = '';
+  showLogin();
+  if (askLogin.finish) { askLogin.finish(true); }
+  loadPlugins();
+  loadTranslation();
+  loadLines();
+}
+const endRequest = memory.addRequest(get('ask'), letIn);
+get('cancel').onclick = () => askLogin.finish(false);
+get('login').oncancel = event => { event.preventDefault(); askLogin.finish(false); };
+// The button of the phone to go back can close it without asking
+get('login').onclose = () => { endRequest(); if (loginWaiting) { askLogin.finish(false); } };
+function showLogin() {
+  get('logout').hidden = !memory.get();
+  get('login-open').hidden = Boolean(memory.get());
+}
+get('login-open').onclick = askLogin;
+get('logout').onclick = async () => {
+  await request('DELETE', 'core/device');
+  memory.forget();
+  showLogin();
+};
+
+// ---- The views
+// How often a page was chosen, to notice when the user has gone somewhere else in the meantime
+let openings = 0;
+function open(view) {
+  openings++;
+  if (view === 'live' && isWide.matches) { view = 'service'; }
+  document.body.dataset.view = view;
+  for (const name of ['service', 'search', 'more']) { get(name + '-view').hidden = view !== name; }
+  document.querySelectorAll('nav button').forEach(button => {
+    if (button.dataset.view === view) { button.setAttribute('aria-current', 'page'); } else { button.removeAttribute('aria-current'); }
+  });
+  if (view === 'search') {
+    if (!get('text').value) { search(); }
+    // On a phone the keyboard only opens when this happens right after the tap
+    get('text').focus();
+  }
+  updateWhat();
+  if (view === 'live') { showRow('jump'); }
+  if (view === 'more') { loadTranslation(); loadLines(); }
+}
+document.querySelectorAll('nav button').forEach(button => { button.onclick = () => open(button.dataset.view); });
+isWide.onchange = () => open(document.body.dataset.view);
+
+// ---- Going live: from everywhere, with one tap or after a look at it
+async function goLive(element, path, body) {
+  if (element.classList.contains('busy')) { return false; }
+  follow();
+  shownRow = -1;
+  const before = openings;
+  element.classList.add('busy');
+  const name = element.querySelector('b'), timer = setTimeout(() => { ownLoading = name ? name.textContent : '…'; showLoading(); }, 400);
+  const result = await command('POST', path, body, {409: T.notLive});
+  clearTimeout(timer);
+  ownLoading = '';
+  showLoading();
+  element.classList.remove('busy');
+  if (!result) { return false; }
+  document.activeElement && document.activeElement.blur();
+  await loadLive();
+  if (!isWide.matches && openings === before) { open('live'); }
+  return true;
+}
+const TAPS = {ask: T.tapAsk, always: T.tapAlways, never: T.tapNever};
+get('tap').append(...Object.entries(TAPS).map(([value, name]) => new Option(name, value)));
+get('tap').value = Object.hasOwn(TAPS, store.get('tap') || '') ? store.get('tap') : 'ask';
+get('tap').onchange = event => store.set('tap', event.target.value);
+let previewed = null;
+// What is it: {id (only in the service), title, load: [method, path, body], go(element), add() or nothing}
+const isLiveNow = what => Boolean(live && live.id && live.id === what.id);
+function tapItem(element, what) {
+  const isOther = Boolean(live && live.id) && !isLiveNow(what);
+  if (get('tap').value === 'always' || get('tap').value === 'ask' && isOther) { return openPreview(element, what); }
+  return what.go(element);
+}
+function showReplaced() {
+  if (!previewed) { return; }
+  get('preview-live').hidden = !live || !live.id || isLiveNow(previewed.what);
+  get('preview-live').textContent = live && live.id ? fill(T.liveNow, {title: live.title}) : '';
+}
+async function openPreview(element, what) {
+  if (previewed) { return; }
+  const mine = previewed = {element, what};
+  const tellThere = text => get('preview-slides').replaceChildren(make('p', {className: 'empty', textContent: text}));
+  get('preview-title').textContent = what.title;
+  get('preview-add').hidden = !what.add;
+  tellThere(T.previewBusy);
+  showReplaced();
+  // The second tap of a quick double one must not send it live
+  get('preview-go').disabled = get('preview-add').disabled = true;
+  setTimeout(() => { get('preview-go').disabled = get('preview-add').disabled = false; }, 450);
+  get('preview').showModal();
+  get('preview-slides').focus();
+  const result = await command(...what.load, {404: T.gone});
+  if (previewed !== mine) { return; }
+  if (!result) { get('preview').close(); return; }
+  const {slides, count} = result.data;
+  if (!slides.some(slide => slide.lines.length || slide.image)) { tellThere(T.noPreview); return; }
+  get('preview-slides').replaceChildren(...slides.map((slide, index) => make('div', {className: 'slide'},
+    ...(slide.tag && result.data.plugin === 'songs' && (!index || slides[index - 1].tag !== slide.tag) ? [make('small', {textContent: slide.tag})] : []),
+    ...(slide.image ? [make('img', {src: slide.image, alt: fill(T.slide, {number: index + 1}), loading: 'lazy'})] : []),
+    ...slide.lines.map(line => make('p', {textContent: line, dir: 'auto'})),
+    ...slide.translation.map(line => make('i', {textContent: line, dir: 'auto'})))),
+    ...(count > slides.length ? [make('p', {className: 'empty', textContent: fill(T.moreSlides, {number: count - slides.length})})] : []));
+  get('preview-slides').scrollTop = 0;
+}
+get('preview').onclose = () => { previewed = null; };
+get('preview-cancel').onclick = () => get('preview').close();
+get('preview-go').onclick = () => { const {element, what} = previewed; get('preview').close(); what.go(element); };
+get('preview-add').onclick = () => { const {what} = previewed; get('preview').close(); what.add(); };
+function makeEye(what) {
+  const eye = make('button', {className: 'eye', type: 'button', title: fill(T.preview, what)}, icon(EYE));
+  eye.setAttribute('aria-label', fill(T.preview, what));
+  eye.onclick = () => openPreview(eye.parentElement, what);
+  return eye;
+}
+function makeRow(title, details, what, side) {
+  const go = make('button', {className: 'go', type: 'button'}, make('b', {textContent: title, dir: 'auto'}),
+    ...details.filter(([text]) => text).map(([text, name]) => make('span', {textContent: text, className: name || '', dir: 'auto'})));
+  const element = make('div', {className: 'row'}, go);
+  go.onclick = () => tapItem(element, what);
+  if (side && side.classList.contains('remove')) { element.append(side); } else { element.append(makeEye(what), ...(side ? [side] : [])); }
+  return element;
+}
+
+// ---- The service
+async function loadService() {
+  const result = await request('GET', 'service/items');
+  if (result.status !== 200) { return; }
+  const selected = result.data.find(item => item.selected);
+  if (selected) { lastItem = selected; }
+  // A list which is made again between a finger and its tap would lose the tap
+  if (JSON.stringify(result.data) === JSON.stringify(items) && get('items').children.length) { showNextItem(); return; }
+  items = result.data;
+  showService();
+}
+function showService() {
+  get('items').replaceChildren(...items.map(item => {
+    let side = null;
+    if (isRemoving) {
+      side = make('button', {className: 'side remove', type: 'button'}, icon(CROSS));
+      side.setAttribute('aria-label', fill(T.remove, item));
+      side.onclick = async () => { if (await command('POST', 'service/delete_item', {id: item.id}, {404: T.gone})) { loadService(); } };
+    }
+    const element = makeRow(item.title, [[item.notes, 'note']],
+      {id: item.id, title: item.title, load: ['GET', `service/preview/${item.id}`, undefined],
+        go: one => goLive(one, 'service/show', {id: item.id})}, side);
+    element.querySelectorAll('.go, .eye').forEach(button => { button.disabled = !item.is_valid; });
+    if (item.selected) { element.setAttribute('aria-current', 'true'); }
+    return element;
+  }));
+  if (!items.length) { get('items').append(make('p', {className: 'empty', textContent: T.emptyService})); isRemoving = false; }
+  get('change').hidden = !items.length;
+  get('change').textContent = isRemoving ? T.done : T.change;
+  get('change').setAttribute('aria-pressed', isRemoving);
+  get('empty-service').hidden = !isRemoving;
+  showNextItem();
+}
+get('change').onclick = () => { isRemoving = !isRemoving; showService(); };
+get('empty-service').onclick = () => tell(T.sureNew, true, [[T.yes, async () => {
+  if (await command('GET', 'service/new')) { isRemoving = false; setTimeout(loadService, 300); }
+}], [T.cancel]]);
+function getItem(isBefore) {
+  // An item which was changed on the computer has got another id
+  let index = lastItem ? items.findIndex(item => item.id === lastItem.id) : -1;
+  if (lastItem && index < 0) { index = items.findIndex(item => item.title === lastItem.title); }
+  if (index < 0 && (lastItem || isBefore)) { return undefined; }
+  return (isBefore ? items.slice(0, index).reverse() : items.slice(index + 1)).find(item => item.is_valid);
+}
+function showNextItem() {
+  const item = getItem();
+  get('next-item').hidden = !item || !live || !live.id;
+  if (item) { get('next-item').textContent = fill(T.nextItem, item); }
+  updateKeys();
+}
+get('next-item').onclick = event => {
+  const item = getItem();
+  if (item) { goLive(event.currentTarget, 'service/show', {id: item.id}); }
+};
+
+// ---- The search. The songs come first and at once, then everything else.
+const LIVE_SEARCH = {bibles: text => /\d/.test(text)};
+async function loadPlugins() {
+  const result = await request('GET', 'core/plugins');
+  if (result.status !== 200) { return; }
+  hasPlugins = true;
+  plugins = result.data.filter(plugin => plugin.key !== 'songs');
+  const kinds = [['all', T.all], ['songs', T.songs], ...plugins.map(plugin => [plugin.key, plugin.name])];
+  get('kinds').hidden = !plugins.length;
+  get('kinds').replaceChildren(...kinds.map(([key, name]) => {
+    const button = make('button', {textContent: name, type: 'button', onclick: () => {
+      kind = key;
+      for (const one of get('kinds').children) { one.setAttribute('aria-pressed', one === button); }
+      showBibles();
+      search();
+    }});
+    button.setAttribute('aria-pressed', key === kind);
+    return button;
+  }));
+}
+async function showBibles() {
+  const isNeeded = kind === 'bibles' || (kind === 'all' && LIVE_SEARCH.bibles(get('text').value));
+  if (!isNeeded || !plugins.some(plugin => plugin.key === 'bibles')) { get('bible').hidden = true; return; }
+  const result = await request('GET', 'plugins/bibles/search-options');
+  const option = result.status === 200 && result.data.find(one => one.name === 'primary bible');
+  get('bible').hidden = !option || option.list.length < 2;
+  if (option) {
+    get('bible').replaceChildren(...option.list.map(name => new Option(name, name)));
+    get('bible').value = option.selected;
+  }
+}
+get('bible').onchange = async () => {
+  if (await command('POST', 'plugins/bibles/search-options', {option: 'primary bible', value: get('bible').value})) { search(); }
+};
+function makeResult(plugin, id, title, details) {
+  const add = make('button', {className: 'side', type: 'button'}, icon(PLUS));
+  add.setAttribute('aria-label', fill(T.add, {title}));
+  add.onclick = async () => {
+    add.disabled = true;
+    const result = await command('POST', `plugins/${plugin}/add`, {id}, {404: T.gone});
+    add.disabled = false;
+    if (!result) { return; }
+    add.classList.add('done');
+    add.replaceChildren(icon(DONE));
+    tell(fill(T.added, {title}));
+    setTimeout(() => { add.classList.remove('done'); add.replaceChildren(icon(PLUS)); loadService(); }, 1500);
+    remember(plugin, id, title, details);
+  };
+  return makeRow(title, details, {title, load: ['POST', `plugins/${plugin}/preview`, {id}], add: () => add.click(), go: async element => {
+    if (await goLive(element, `plugins/${plugin}/live`, {id})) { remember(plugin, id, title, details); }
+  }}, add);
+}
+function remember(plugin, id, title, details) {
+  const others = (store.get('recent') || []).filter(one => one.plugin !== plugin || one.id !== id);
+  store.set('recent', [{plugin, id, title, details}, ...others].slice(0, 8));
+}
+function makeSong(song) {
+  const details = [[song.line], [[song.authors.join(', '), ...song.numbers].filter(Boolean).join(' · ')]];
+  if (!song.versions.length) { return makeResult('songs', song.id, song.title, details); }
+  // One song with several versions: the default one is chosen until another one is
+  const chips = make('div', {className: 'chips'});
+  chips.setAttribute('role', 'group');
+  chips.setAttribute('aria-label', T.versions);
+  const box = make('div', {className: 'versions'});
+  const choose = version => {
+    const title = version.id === song.id ? song.title : `${song.title} – ${version.name}`;
+    box.replaceChildren(makeResult('songs', version.id, title, details), chips);
+    [...chips.children].forEach((chip, index) => chip.setAttribute('aria-pressed', song.versions[index].id === version.id));
+  };
+  chips.append(...song.versions.map(version =>
+    make('button', {type: 'button', textContent: version.name, dir: 'auto', onclick: () => choose(version)})));
+  choose(song.versions[0]);
+  return box;
+}
+let lastSearch = '';
+async function search() {
+  const number = ++searchCount;
+  const text = get('text').value.trim();
+  const isOther = lastSearch !== text;
+  lastSearch = text;
+  const groups = [];
+  let hasFailed = false;
+  const show = (name, rows) => {
+    if (number !== searchCount) { return false; }
+    if (rows.length) { groups.push(make('h2', {textContent: name}), ...rows); }
+    get('results').replaceChildren(...groups);
+    return true;
+  };
+  if (!text && kind === 'all') { show(T.recent, (store.get('recent') || []).map(one => makeResult(one.plugin, one.id, one.title, one.details))); }
+  if (kind === 'all' || kind === 'songs') {
+    let result = await request('GET', 'plugins/songs/find?text=' + encodeURIComponent(text));
+    if (result.status === 401 && number === searchCount && await askLogin()) { search(); return; }
+    hasFailed = result.status !== 200;
+    if (!show(text ? T.songs : T.favourites, (result.data || []).map(makeSong))) { return; }
+  }
+  if (isOther) { get('search-view').scrollTop = 0; }
+  for (const plugin of text ? plugins : []) {
+    const isWanted = kind === plugin.key || (kind === 'all' && (LIVE_SEARCH[plugin.key] || (() => text.length > 2))(text));
+    if (!isWanted) { continue; }
+    const result = await request('GET', `plugins/${plugin.key}/search?text=` + encodeURIComponent(text));
+    if (result.status === 401 && number === searchCount && await askLogin()) { search(); return; }
+    hasFailed = hasFailed || result.status !== 200;
+    if (!show(plugin.name, (result.data || []).slice(0, 30).map(([id, title, detail]) => plugin.key === 'bibles' ?
+      makeResult(plugin.key, id, id, [[title]]) : makeResult(plugin.key, id, title, [[detail]])))) { return; }
+  }
+  if ((text || hasFailed) && !groups.length && number === searchCount) {
+    get('results').replaceChildren(make('p', {className: 'empty', textContent: hasFailed ? T.noAnswer : T.none}));
+  }
+}
+let searchTimer = 0;
+get('text').oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { search(); showBibles(); }, 180); };
+get('find').onsubmit = event => { event.preventDefault(); clearTimeout(searchTimer); search(); get('text').blur(); };
+
+// ---- What is live
+let isLoading = false, isStale = false, isConnected = false;
+async function loadLive() {
+  if (isLoading) { isStale = true; return; }
+  isLoading = true;
+  try { await readLive(); } finally { isLoading = false; }
+  if (isStale) { isStale = false; await loadLive(); }
+}
+async function readLive() {
+  const result = await request('GET', 'controller/live-text');
+  isLost = result.status !== 200;
+  if (!isLost) {
+    const before = live, old = live && live.id;
+    live = result.data;
+    if (before && before.pictures && old === live.id) {
+      // The pictures of an item do not change, and there can be many of them
+      Object.assign(live, {pictures: true, slides: before.slides});
+    } else if (!live.is_text && live.id) {
+      const more = await request('GET', 'controller/live-items');
+      const slides = more.status === 200 && more.data && more.data.slides || [];
+      live.pictures = slides.length > 0;
+      live.slides = slides.map((slide, index) => ({tag: '', lines: [slide.title && slide.title !== live.title ? slide.title : ''].filter(Boolean),
+        translation: [], image: slide.img, name: fill(T.slide, {number: index + 1})}));
+    }
+    showSlides();
+    // An item which was changed on the computer gets another id, but it is still the same one for whoever is reading it
+    const isNew = !before || old !== live.id && (before.title !== live.title || before.plugin !== live.plugin ||
+      before.slides.length !== live.slides.length);
+    if (old !== live.id) { loadTranslation(); }
+    row = live.selected;
+    showRow(isNew ? 'jump' : '');
+  }
+  if (!isConnected && !isLost) {
+    // The connection which tells about the changes does not work, for example because of a firewall
+    const news = await request('GET', 'controller/state');
+    const mode = news.status === 200 && news.data.display;
+    if (mode) { state.frozen = news.data.is_frozen; state.ndi = news.data.ndi; showNdi(); }
+    if (mode) { Object.assign(state, {blank: mode === 'blank', theme: mode === 'theme', display: mode === 'desktop'}); }
+  }
+  showState();
+}
+// How much of its verse has been shown with this slide
+function makeProgress(slide) {
+  if (!slide.parts) { return []; }
+  const bar = make('span', {className: 'bar'});
+  bar.style.setProperty('--done', slide.progress + '%');
+  return [make('span', {className: 'progress'}, bar,
+    make('span', {textContent: `${slide.part}/${slide.parts}`}))];
+}
+const getPlace = slide => !slide.parts ? '' : ' part' + (slide.part > 1 ? ' follows' : '') + (slide.part < slide.parts ? ' goes-on' : '');
+function showSlides() {
+  const content = live.pictures ? `${live.id} ${live.slides.length}` : JSON.stringify([live.id, live.slides]);
+  if (content === shownSlides) { return; }
+  shownSlides = content;
+  const place = get('live-view').scrollTop;
+  verses = [];
+  get('slides').replaceChildren(...live.slides.map((slide, index) => {
+    const previous = live.slides[index - 1];
+    const isNew = slide.tag && (!previous || previous.tag !== slide.tag || previous.lines.join() === slide.lines.join()) && !(slide.part > 1);
+    if (isNew) { verses.push([slide.tag, index]); }
+    const button = make('button', {className: 'slide' + getPlace(slide), type: 'button', onclick: () => showSlide(index, 'stay')},
+      ...(isNew && live.plugin === 'songs' ? [make('small', {textContent: slide.tag})] : slide.name ? [make('small', {textContent: slide.name})] : []),
+      ...(slide.image ? [make('img', {src: slide.image, alt: '', loading: 'lazy'})] : []),
+      ...slide.lines.map(line => make('p', {textContent: line, dir: 'auto'})),
+      ...slide.translation.map(line => make('i', {textContent: line, dir: 'auto'})), ...makeProgress(slide));
+    return button;
+  }));
+  if (!live.slides.length) { get('slides').append(make('p', {className: 'empty', textContent: T.noSlides})); }
+  get('verses').hidden = live.plugin !== 'songs' || verses.length < 3;
+  get('verses').replaceChildren(...verses.map(([tag, index]) => {
+    const button = make('button', {textContent: tag, type: 'button', onclick: () => showSlide(index)});
+    button.dataset.index = index;
+    return button;
+  }));
+  get('edit').hidden = live.plugin !== 'songs';
+  get('theme').hidden = !live.is_text;
+  showNextItem();
+  scrollLive(place, 'auto');
+}
+// The page follows what is live, but it never takes the words away from somebody who is looking at another verse:
+// then there is a button to go back.
+let shownRow = -1, isAway = false, isTouched = false, lastByHand = 0, movingUntil = 0;
+const getSlides = () => [...get('slides').children].filter(slide => slide.classList.contains('slide'));
+const follow = () => { isAway = false; lastByHand = 0; };
+function scrollLive(top, behavior) {
+  const view = get('live-view');
+  if (Math.abs(view.scrollTop - top) < 2) { return; }
+  movingUntil = Date.now() + (behavior === 'smooth' ? 900 : 100);
+  view.scrollTo({top, behavior});
+}
+function checkAway() {
+  const view = get('live-view'), slide = getSlides()[row];
+  if (view.clientHeight && slide) {
+    const top = slide.offsetTop - view.offsetTop - view.scrollTop;
+    isAway = top + slide.offsetHeight < 90 || top > view.clientHeight - 40;
+  } else if (!slide) { isAway = false; }
+  get('to-live').classList.toggle('shown', isAway);
+}
+get('live-view').addEventListener('scroll', () => {
+  if (Date.now() < movingUntil) { return; }
+  lastByHand = Date.now();
+  checkAway();
+}, {passive: true});
+for (const name of ['touchstart', 'wheel', 'pointerdown']) {
+  get('live-view').addEventListener(name, () => { movingUntil = 0; isTouched = name === 'touchstart'; }, {passive: true});
+}
+for (const name of ['touchend', 'touchcancel']) { addEventListener(name, () => { isTouched = false; }, {passive: true}); }
+get('to-live').onclick = () => { follow(); showRow('move'); };
+// Which lines of the slide are in the livestream, when it shows them one after the other
+function showNdi() {
+  const news = state.ndi, slides = getSlides();
+  for (const old of get('slides').querySelectorAll('.on-air-step, .on-air-text')) { old.remove(); }
+  slides.forEach((slide, index) => {
+    const isHere = Boolean(news) && index === row && news.slide === row;
+    slide.classList.toggle('streamed', isHere && Boolean(news.lines));
+    // OpenLP only counts the lines which have words
+    const lines = [...slide.querySelectorAll('p')].filter(line => /\p{L}/u.test(line.textContent));
+    lines.forEach((line, number) => line.classList.toggle('on-air', isHere && Boolean(news.lines) && news.lines.includes(number)));
+    if (!isHere) { return; }
+    slide.append(make('span', {className: 'on-air-step', textContent: `NDI ${news.step}/${news.steps}`}));
+    if (!news.lines) { slide.append(make('span', {className: 'on-air-text', textContent: news.text.join(' / '), dir: 'auto'})); }
+  });
+}
+// how: 'jump' goes there at once, 'move' goes there, 'stay' does not scroll, and without it the page follows if it can
+function showRow(how) {
+  const slides = getSlides(), isMoved = row !== shownRow;
+  slides.forEach((slide, index) => {
+    if (index === row) { slide.setAttribute('aria-current', 'true'); } else { slide.removeAttribute('aria-current'); }
+  });
+  const current = [...get('verses').children].filter(button => Number(button.dataset.index) <= row).pop();
+  for (const button of get('verses').children) { button.setAttribute('aria-pressed', button === current); }
+  showNdi();
+  const view = get('live-view');
+  if (!slides[row] || !view.clientHeight) { checkAway(); return; }
+  shownRow = row;
+  if (current && (isMoved || how)) { get('verses').scrollLeft = current.offsetLeft - get('verses').clientWidth / 2; }
+  const isByHand = isAway || isTouched || Date.now() - lastByHand < 1500;
+  if (how === 'stay' || !how && (!isMoved || isByHand)) { checkAway(); return; }
+  // Only as far as it is needed. The next slide has to be there too.
+  const following = slides[Math.min(row + 1, slides.length - 1)];
+  const highest = row ? slides[row].offsetTop - view.offsetTop - 70 : 0;
+  const lowest = following.offsetTop - view.offsetTop + following.offsetHeight + 12 - view.clientHeight;
+  const top = Math.min(highest, Math.max(lowest, view.scrollTop));
+  scrollLive(Math.max(0, top), how === 'jump' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+  isAway = false;
+  get('to-live').classList.remove('shown');
+  setTimeout(checkAway, 950);
+}
+// Two quick taps must arrive in their order
+let moves = Promise.resolve();
+const inOrder = move => { moves = moves.then(move).catch(() => {}); return moves; };
+async function showSlide(index, how) {
+  // It is shown at once, and corrected when OpenLP says something else
+  row = index;
+  follow();
+  showRow(how || 'move');
+  await inOrder(async () => { if (!await command('POST', 'controller/show', {id: index}) || !isConnected) { loadLive(); } });
+}
+const step = async action => {
+  follow();
+  await inOrder(() => command('POST', 'controller/progress', {action}));
+  if (!isConnected) { setTimeout(loadLive, 150); }
+};
+document.addEventListener('keydown', event => {
+  if (event.target.closest('input, select, dialog') || event.ctrlKey || event.altKey || event.metaKey) { return; }
+  const action = {ArrowRight: 'next', PageDown: 'next', ArrowLeft: 'previous', PageUp: 'previous'}[event.key];
+  if (action) { event.preventDefault(); step(action); }
+});
+
+// ---- The screen
+const MODES = [['show', T.showAll], ['blank', T.blank], ['theme', T.theme], ['desktop', T.desktop]];
+const getMode = () => state.blank ? 'blank' : state.theme ? 'theme' : state.display ? 'desktop' : 'show';
+const setMode = async mode => {
+  await command('POST', 'core/display', {display: mode});
+  if (!isConnected) { setTimeout(loadLive, 150); }
+};
+get('modes').append(...MODES.map(([mode, name]) => make('button', {textContent: name, type: 'button', onclick: () => setMode(mode)})));
+get('hidden').onclick = () => setMode('show');
+// PowerPoint, a file from a phone or a shared screen: it is really closed, and does not come back by itself
+const PRESENTED = ['presentations', 'images', 'screenshare'];
+get('interrupt').onclick = async () => {
+  if (getMode() !== 'show') { setMode('show'); return; }
+  await command('POST', 'controller/interrupt', {interrupted: true});
+  if (!isConnected) { setTimeout(loadLive, 150); }
+};
+get('mute').onclick = async () => {
+  await command('POST', 'controller/mute', {muted: !state.muted});
+  if (!isConnected) { setTimeout(loadLive, 150); }
+};
+get('close').onclick = async () => {
+  await command('POST', 'controller/close', {});
+  if (!isConnected) { setTimeout(loadLive, 150); }
+};
+// What takes long is told at once, and what the computer says about it afterwards
+let ownLoading = '';
+function showLoading() {
+  const title = state.loading || ownLoading;
+  get('loading').hidden = !title || isLost;
+  get('loading').textContent = title ? fill(T.loading, {title}) : '';
+}
+get('freeze').onclick = async () => {
+  await command('POST', 'controller/freeze', {frozen: !state.frozen});
+  if (!isConnected) { setTimeout(loadLive, 150); }
+};
+// A presentation which has given its place to a verse or to a song goes on where it was
+const changePaused = async action => {
+  await command('POST', 'controller/paused', {action}, {404: T.gone});
+  if (!isConnected) { setTimeout(loadLive, 150); }
+};
+get('paused-go').onclick = () => changePaused('resume');
+get('paused-close').append(icon(CROSS));
+get('paused-close').title = T.pauseEnd;
+get('paused-close').setAttribute('aria-label', T.pauseEnd);
+get('paused-close').onclick = () => changePaused('forget');
+// What is live: from another page it goes there, and there it shows the desktop, or the words again
+get('what').onclick = () => {
+  if (!isWide.matches && document.body.dataset.view !== 'live') { open('live'); return; }
+  if (live && live.id) { setMode(getMode() === 'show' ? 'desktop' : 'show'); }
+};
+// What a tap on the title does, for who can not see it or points at it with a mouse
+function updateWhat() {
+  const isThere = isWide.matches || document.body.dataset.view === 'live', isOn = Boolean(live && live.id);
+  get('what').title = !isThere ? T.live : !isOn ? '' : getMode() === 'show' ? T.desktop : T.showAll;
+}
+function showState() {
+  const isOn = Boolean(live && live.id), mode = getMode(), isShown = mode === 'show';
+  document.body.classList.toggle('live', isOn && isShown && !isLost);
+  get('state').textContent = isLost ? T.lost : !isOn ? T.nothing : isShown ? T.isLive : T.hiddenShort;
+  get('title').textContent = isOn ? live.title : 'OpenLP';
+  updateWhat();
+  get('hidden').hidden = isShown || isLost;
+  get('hidden').textContent = mode === 'theme' ? T.hiddenTheme : mode === 'desktop' ? T.hiddenDesktop : T.hidden;
+  // A shared screen can have been disconnected in the meantime. The bar above shows it again if it is still there.
+  get('interrupt').hidden = isLost || !isOn || !PRESENTED.includes(live.plugin) || !isShown && live.plugin === 'screenshare';
+  get('interrupt').textContent = isShown ? T.interrupt : T.goOn;
+  get('close').hidden = isLost || !isOn || !live.is_presentation || live.plugin === 'screenshare';
+  get('mute').hidden = isLost || !isOn || typeof state.muted !== 'boolean';
+  get('mute').textContent = state.muted ? T.unmute : T.mute;
+  get('mute').setAttribute('aria-pressed', Boolean(state.muted));
+  get('show-tools').hidden = [...get('show-tools').children].every(button => button.hidden);
+  showLoading();
+  // Only what a device or a window sends can be paused with its last picture
+  get('freeze').hidden = isLost || !isOn || !isShown || live.plugin !== 'screenshare';
+  get('freeze').textContent = state.frozen ? T.unfreeze : T.freeze;
+  get('freeze').toggleAttribute('data-on', Boolean(state.frozen));
+  get('interrupt').toggleAttribute('data-on', !isShown);
+  const paused = state.paused;
+  get('paused').hidden = isLost || !paused;
+  if (paused) { get('paused-text').textContent = fill(paused.count > 1 ? T.pausedAt : T.paused, {title: paused.title, number: paused.selected + 1}); }
+  [...get('modes').children].forEach((button, index) => button.setAttribute('aria-pressed', MODES[index][0] === mode));
+  showReplaced();
+  updateKeys();
+}
+
+// ---- The buttons at the bottom. Which ones there are, their place, their width, their colour and their name can be changed.
+const BACK = 'M15 5l-7 7 7 7', FORWARD = 'M9 5l7 7-7 7', UP = 'M5 15l7-7 7 7', DOWN = 'M5 9l7 7 7-7';
+const hasKey = action => keys.some(line => line.some(key => key.action === action));
+const switchMode = mode => ({isOn: () => getMode() === mode, run: () => setMode(getMode() === mode ? 'show' : mode)});
+// Without a button of its own, what hides the words is switched off with the black one
+const isBlack = () => getMode() !== 'show' && (getMode() === 'blank' || !hasKey(getMode()));
+const isNothing = () => !live || !live.id;
+const getChoruses = () => live && live.plugin === 'songs' && live.chorus ?
+  verses.filter(([tag]) => tag.toUpperCase().startsWith(live.chorus)).map(verse => verse[1]) : [];
+const goToItem = isBefore => event => {
+  const item = getItem(isBefore);
+  if (item) { goLive(event.currentTarget, 'service/show', {id: item.id}); }
+};
+const KEYS = {
+  previous: {id: 'previous', name: T.previous, before: BACK, isOff: isNothing, run: () => step('previous')},
+  next: {id: 'next', name: T.next, after: FORWARD, isOff: isNothing, run: () => step('next')},
+  blank: {id: 'black', name: T.blank, on: () => getMode() === 'blank' ? T.blankOn : T.show, isOn: isBlack,
+    run: () => setMode(isBlack() ? 'show' : 'blank')},
+  theme: {id: 'key-theme', name: T.theme, on: () => T.themeOn, ...switchMode('theme')},
+  desktop: {id: 'key-desktop', name: T.desktop, on: () => T.desktopOn, ...switchMode('desktop')},
+  show: {id: 'key-show', name: T.showAll, isOff: () => getMode() === 'show', run: () => setMode('show')},
+  chorus: {id: 'key-chorus', name: T.keyChorus, isOff: () => !getChoruses().length, run: () => {
+    const rows = getChoruses();
+    showSlide(rows.find(one => one > row) ?? rows[0]);
+  }},
+  start: {id: 'key-start', name: T.keyStart, isOff: () => isNothing() || !live.slides.length, run: () => showSlide(0)},
+  itemBack: {id: 'key-item-back', name: T.keyItemBack, short: T.keyItemBackShort || T.keyItemBack, before: BACK, isOff: () => !getItem(true), run: goToItem(true)},
+  item: {id: 'key-item', name: T.keyNextItem, short: T.keyNextItemShort || T.keyNextItem, after: FORWARD, isOff: () => get('next-item').hidden, run: goToItem(false)},
+  translate: {id: 'key-translate', name: T.translate, on: () => T.translateOff, isOff: () => get('quick').hidden || get('quick').disabled,
+    isOn: () => Boolean(translation && translation.on && !get('quick').hidden), run: () => get('quick').click()},
+  themes: {id: 'key-themes', name: T.themeOne, isOff: () => false, run: () => openThemes(false)},
+  edit: {id: 'key-edit', name: T.edit, isOff: () => get('edit').hidden, run: () => { location.href = '/song-editor#live'; }}
+};
+const WIDTHS = {small: .85, medium: 1.1, large: 1.7}, COLORS = ['', 'blue', 'green', 'orange', 'violet', 'red'];
+const MAX_LINES = 3, MAX_IN_LINE = 5;
+const makeKey = (action, size, color) => ({action, size: size || 'medium', color: color || '', name: '', on: ''});
+const getFirstKeys = () => [[makeKey('previous'), makeKey('blank', 'small'), makeKey('next', 'large', 'blue')]];
+let keys = readKeys(), isTall = store.get('tall') === true, picked = null;
+function readKeys() {
+  let saved = store.get('keys');
+  // They were always three, in one line
+  if (Array.isArray(saved) && saved.length && !Array.isArray(saved[0])) { saved = [saved]; }
+  const isText = text => text === undefined || typeof text === 'string';
+  // What is not understood, for example after an update, becomes the usual buttons
+  const isGood = Array.isArray(saved) && saved.length > 0 && saved.length <= MAX_LINES && saved.every(line => Array.isArray(line) &&
+    line.length > 0 && line.length <= MAX_IN_LINE && line.every(key => key && Object.hasOwn(KEYS, key.action) &&
+      Object.hasOwn(WIDTHS, key.size) && COLORS.includes(key.color) && isText(key.name) && isText(key.on)));
+  if (!isGood || new Set(saved.flat().map(key => key.action)).size !== saved.flat().length) { return getFirstKeys(); }
+  return saved.map(line => line.map(({action, size, color, name, on}) => ({action, size, color, name: name || '', on: on || ''})));
+}
+function makeKeys(place, isSample) {
+  place.classList.toggle('tall', isTall);
+  place.replaceChildren(...keys.map(line => {
+    const element = make('div', {}, ...line.map(key => {
+      const kind = KEYS[key.action];
+      const button = make('button', {type: 'button', className: `${key.size} ${key.color}`,
+        onclick: isSample ? () => { picked = key; showKeys(); showKeyChoices(); } : kind.run},
+        ...(kind.before ? [icon(kind.before)] : []), make('span', {textContent: key.name || kind.short || kind.name}), ...(kind.after ? [icon(kind.after)] : []));
+      if (isSample) { button.classList.toggle('picked', key === picked); } else { button.id = kind.id; }
+      return button;
+    }));
+    element.style.setProperty('--widths', line.map(key => `minmax(0, ${WIDTHS[key.size]}fr)`).join(' '));
+    return element;
+  }));
+}
+function getWordWidth(button) {
+  const range = document.createRange(), style = getComputedStyle(button), sign = button.querySelector('svg');
+  range.selectNodeContents(button.querySelector('span'));
+  const beside = sign && style.flexDirection === 'row' ? sign.getBoundingClientRect().width + parseFloat(style.columnGap || 0) : 0;
+  return range.getBoundingClientRect().width + beside + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+}
+function fitKeys(place) {
+  for (const button of place.querySelectorAll('button')) {
+    button.classList.remove('tight', 'tiny', 'broken');
+    // Smaller letters are better than a word in two pieces
+    for (const name of ['tight', 'tiny', 'broken']) {
+      if (getWordWidth(button) <= button.clientWidth) { break; }
+      button.classList.add(name);
+    }
+  }
+}
+window.addEventListener('resize', () => { fitKeys(get('bar')); fitKeys(get('keys-sample')); });
+function updateKeys() {
+  let isChanged = false;
+  const buttons = get('bar').querySelectorAll('button');
+  keys.flat().forEach((key, index) => {
+    const button = buttons[index], kind = KEYS[key.action], text = button && button.querySelector('span');
+    if (!button) { return; }
+    if (kind.isOff) { button.disabled = kind.isOff(); }
+    let name = key.name || kind.short || kind.name;
+    if (kind.isOn) {
+      const isOn = kind.isOn();
+      button.setAttribute('aria-pressed', isOn);
+      if (isOn) { name = key.on || kind.on(); }
+    }
+    if (text.textContent !== name) { text.textContent = name; isChanged = true; }
+  });
+  if (isChanged) { fitKeys(get('bar')); }
+}
+function showKeys() {
+  store.set('keys', keys);
+  store.set('tall', isTall);
+  makeKeys(get('bar'), false);
+  makeKeys(get('keys-sample'), true);
+  updateKeys();
+  fitKeys(get('bar'));
+  fitKeys(get('keys-sample'));
+}
+const findKey = key => { const line = keys.findIndex(one => one.includes(key)); return [line, line < 0 ? -1 : keys[line].indexOf(key)]; };
+const getFreeKeys = () => Object.keys(KEYS).filter(action => !hasKey(action));
+function moveKey(key, across, down, isTest) {
+  const [line, place] = findKey(key), from = keys[line];
+  if (across) {
+    if (!from[place + across]) { return false; }
+    if (!isTest) { from.splice(place, 1); from.splice(place + across, 0, key); }
+    return true;
+  }
+  const to = keys[line + down];
+  // Beyond the first or the last line there is a new one
+  if (to ? to.length >= MAX_IN_LINE : from.length < 2 || keys.length >= MAX_LINES) { return false; }
+  if (!isTest) {
+    from.splice(place, 1);
+    if (to) { to.splice(place, 0, key); } else { keys.splice(down < 0 ? 0 : keys.length, 0, [key]); }
+    keys = keys.filter(one => one.length);
+  }
+  return true;
+}
+function showKeyChoices() {
+  const field = (name, element) => {
+    return make('label', {}, make('span', {textContent: name}), element);
+  };
+  const choose = (values, names, value, action) => {
+    const select = make('select', {onchange: event => { action(event.target.value); showKeys(); }});
+    select.append(...values.map((one, index) => new Option(names[index], one)));
+    select.value = value;
+    return select;
+  };
+  const write = (name, usual) => make('input', {value: picked[name], maxLength: 24, placeholder: usual,
+    oninput: event => { picked[name] = event.target.value.trim(); showKeys(); }});
+  if (!keys.flat().includes(picked)) { picked = keys[0][0]; showKeys(); }
+  const key = picked, kind = KEYS[key.action], names = T.moves.split('|');
+  const usualOn = {blank: T.blankOn, theme: T.themeOn, desktop: T.desktopOn, translate: T.translateOff}[key.action];
+  const move = ([path, across, down], index) => {
+    const button = make('button', {type: 'button', title: names[index], disabled: !moveKey(key, across, down, true),
+      onclick: () => { moveKey(key, across, down); showKeys(); showKeyChoices(); }}, icon(path));
+    button.setAttribute('aria-label', names[index]);
+    return button;
+  };
+  get('keys-one').replaceChildren(
+    make('div', {className: 'list'},
+      field(T.keyAction, choose(Object.keys(KEYS), Object.values(KEYS).map(one => one.name), key.action, action => {
+        // Two buttons which do the same would be of no use: they exchange what they do
+        const other = keys.flat().find(one => one.action === action);
+        if (other) { Object.assign(other, {action: key.action, name: '', on: ''}); }
+        Object.assign(key, {action, name: '', on: ''});
+        setTimeout(showKeyChoices);
+      })),
+      field(T.keyName, write('name', kind.short || kind.name)),
+      ...(usualOn ? [field(T.keyOn, write('on', usualOn))] : []),
+      field(T.keySize, choose(Object.keys(WIDTHS), T.sizes.split('|'), key.size, size => { key.size = size; })),
+      field(T.keyColor, choose(COLORS, T.colors.split('|'), key.color, color => { key.color = color; }))),
+    make('div', {className: 'moves'}, ...[[BACK, -1, 0], [FORWARD, 1, 0], [UP, 0, -1], [DOWN, 0, 1]].map(move)),
+    make('button', {id: 'key-remove', type: 'button', textContent: T.keyRemove, disabled: keys.flat().length < 2, onclick: () => {
+      keys = keys.map(line => line.filter(one => one !== key)).filter(line => line.length);
+      showKeys();
+      showKeyChoices();
+    }}));
+  get('keys-add').disabled = !getFreeKeys().length || keys.length >= MAX_LINES && keys.every(line => line.length >= MAX_IN_LINE);
+  get('keys-tall').checked = isTall;
+}
+get('keys-add').onclick = () => {
+  picked = makeKey(getFreeKeys()[0]);
+  // Four in a line can still be read on a phone. After that a new line begins, as long as there is one.
+  const line = keys.find(one => one.length < 4) || (keys.length < MAX_LINES ? null : keys.find(one => one.length < MAX_IN_LINE));
+  if (line) { line.push(picked); } else { keys.unshift([picked]); }
+  showKeys();
+  showKeyChoices();
+};
+get('keys-open').onclick = () => { picked = keys[0][0]; showKeyChoices(); get('keys-dialog').showModal(); showKeys(); };
+get('keys-tall').onchange = event => { isTall = event.target.checked; showKeys(); };
+get('keys-reset').onclick = () => { keys = getFirstKeys(); isTall = false; showKeys(); showKeyChoices(); };
+get('keys-close').onclick = () => get('keys-dialog').close();
+
+// ---- The theme of what is live, or of everything
+let themes = null, isThemeForAll = false;
+async function openThemes(isForAll) {
+  const result = await command('GET', 'controller/theme-choice');
+  if (!result) { return; }
+  isThemeForAll = isForAll || !result.data.possible;
+  showThemes(result.data);
+  get('theme-dialog').showModal();
+}
+function showThemes(data) {
+  themes = data;
+  get('theme-heading').textContent = data.possible && !isThemeForAll ? `${T.themeOne}: ${data.title}` : T.themes;
+  get('theme-scope').hidden = !data.possible;
+  get('theme-one').setAttribute('aria-pressed', !isThemeForAll);
+  get('theme-all').setAttribute('aria-pressed', isThemeForAll);
+  get('theme-usual').hidden = isThemeForAll || !data.is_own;
+  get('theme-list').replaceChildren(...data.themes.map(theme => {
+    const button = make('button', {type: 'button', onclick: () => setTheme(theme.name)},
+      ...(theme.thumbnail ? [make('img', {src: theme.thumbnail, alt: ''})] : []), make('span', {textContent: theme.name}));
+    button.setAttribute('aria-pressed', theme.name === data.theme);
+    return button;
+  }));
+  if (!data.themes.length) { get('theme-list').append(make('p', {className: 'empty', textContent: T.noThemes})); }
+}
+async function setTheme(theme) {
+  for (const button of get('theme-list').children) { button.disabled = true; }
+  const result = await command('POST', 'controller/theme-choice', {theme, for_all: isThemeForAll}, {404: T.gone, 409: T.gone});
+  if (!result) { get('theme-dialog').close(); return; }
+  showThemes(result.data);
+  loadLive();
+}
+get('theme').onclick = () => openThemes(false);
+get('themes').onclick = () => openThemes(true);
+get('theme-one').onclick = () => { isThemeForAll = false; showThemes(themes); };
+get('theme-all').onclick = () => { isThemeForAll = true; showThemes(themes); };
+get('theme-usual').onclick = () => setTheme(null);
+get('theme-close').onclick = () => get('theme-dialog').close();
+
+// ---- The look and the language of all the pages, on this device
+get('look').append(new Option(T.automatic, ''), new Option(T.light, 'light'), new Option(T.dark, 'dark'));
+get('look').value = openlpTexts.getChoice('look');
+get('look').onchange = event => openlpTexts.setChoice('look', event.target.value);
+get('page-language').append(new Option(T.automatic, ''),
+  ...Object.entries(openlpTexts.names).map(([code, name]) => new Option(name, code)));
+get('page-language').value = openlpTexts.getChoice('language');
+get('page-language').onchange = event => {
+  openlpTexts.setChoice('language', event.target.value);
+  history.replaceState(null, '', '#more');
+  location.reload();
+};
+
+// ---- The translation
+let translationTimer = 0, wasBusy = false;
+async function loadTranslation() {
+  clearTimeout(translationTimer);
+  if (!memory.get() && !state.isOpen) {
+    const system = await request('GET', 'core/system');
+    if (system.status !== 200 || system.data.login_required) { return; }
+    state.isOpen = true;
+  }
+  const result = await request('GET', 'controller/translation');
+  showTranslation(result.status === 200 ? result.data : null);
+}
+function showTranslation(data) {
+  translation = data;
+  const isPossible = Boolean(data && data.languages.length && (data.possible || data.for_all));
+  get('translation').hidden = !isPossible;
+  get('quick').hidden = !isPossible || !data.possible;
+  if (!isPossible) { updateKeys(); return; }
+  const codes = data.languages.map(item => item.code).join();
+  if (get('language').dataset.codes !== codes) {
+    get('language').dataset.codes = codes;
+    get('language').replaceChildren(...data.languages.map(item => new Option(item.name, item.code)));
+  }
+  if (document.activeElement !== get('language')) { get('language').value = data.language; }
+  if (get('language').selectedIndex < 0) { get('language').selectedIndex = 0; }
+  for (const button of [get('quick'), get('translate')]) {
+    button.textContent = data.busy ? T.busy : data.on ? T.translateOff : T.translate;
+    button.disabled = data.busy;
+  }
+  get('for-all').checked = data.for_all;
+  updateKeys();
+  // Why nothing is seen, as long as this is so
+  const why = !data.busy && data.problem && T.translationProblems[data.problem] || '';
+  get('translation-why').hidden = !why;
+  get('translation-why').textContent = why;
+  if (wasBusy && !data.busy) {
+    if (!data.visible && (data.on || data.problem)) { tell(why || T.noTranslation, data.problem !== 'same-language'); }
+    loadLive();
+  }
+  wasBusy = data.busy;
+  if (data.busy) { translationTimer = setTimeout(loadTranslation, 700); }
+}
+async function setTranslation(isVisible) {
+  const result = await command('POST', 'controller/translation',
+    {visible: isVisible, language: get('language').value, for_all: get('for-all').checked}, {409: T.noTranslation, ...T.translationProblems});
+  if (result) {
+    showTranslation(result.data);
+    loadLive();
+    if (isVisible && T.translationProblems[result.data.problem]) { tell(T.translationProblems[result.data.problem], result.data.problem !== 'same-language'); }
+  } else { loadTranslation(); }
+}
+get('quick').onclick = get('translate').onclick = () => setTranslation(!translation.on);
+get('language').onchange = () => { if (translation.on) { setTranslation(true); } };
+get('for-all').onchange = () => setTranslation(translation.on);
+
+// ---- How many lines of a verse are shown at once
+async function loadLines() {
+  if (!memory.get() && !state.isOpen) { return; }
+  const result = await request('GET', 'controller/lines-per-slide');
+  get('lines-list').hidden = result.status !== 200;
+  if (result.status !== 200 || document.activeElement === get('lines')) { return; }
+  if (!get('lines').length) {
+    get('lines').replaceChildren(...Array.from({length: result.data.most + 1}, (_, count) =>
+      new Option(!count ? T.linesAll : count === 1 ? T.linesOne : fill(T.linesMore, {number: count}), count)));
+  }
+  get('lines').value = result.data.lines;
+  const now = await request('GET', 'controller/state');
+  if (now.status === 200) { get('projector').checked = now.data.projector_output; }
+}
+get('projector').onchange = async () => {
+  await command('POST', 'controller/projector-output', {on: get('projector').checked});
+  loadLines();
+};
+get('lines').onchange = async () => {
+  await command('POST', 'controller/lines-per-slide', {lines: Number(get('lines').value)});
+  get('lines').blur();
+  loadLines();
+  loadLive();
+};
+
+// ---- The rest
+get('alert').onsubmit = async event => {
+  event.preventDefault();
+  const text = get('alert-text').value.trim();
+  if (text && await command('POST', 'plugins/alerts', {text}, {400: T.noAlert})) {
+    tell(T.sent);
+    get('alert-text').value = '';
+    get('alert-text').blur();
+  }
+};
+function resize(change) {
+  size = Math.round(Math.min(2, Math.max(.7, (Number(size) || 1) + change)) * 10) / 10;
+  store.set('size', size);
+  get('size-now').textContent = Math.round(size * 100) + '%';
+  get('smaller').disabled = size <= .7;
+  get('bigger').disabled = size >= 2;
+  document.documentElement.style.setProperty('--size', size);
+}
+get('smaller').onclick = () => resize(-.1);
+get('bigger').onclick = () => resize(.1);
+
+// ---- OpenLP tells when something changes
+let soon = 0;
+function onState(news) {
+  const old = state;
+  state = {...news, isOpen: old.isOpen};
+  if (news.item !== old.item) { loadLive(); loadService(); }
+  else {
+    if (live && live.id === news.item && row !== news.slide) { row = news.slide; showRow(); }
+    showNdi();
+    if (news.service !== old.service) { loadService(); }
+    // The words could have been changed
+    clearTimeout(soon);
+    soon = setTimeout(loadLive, 400);
+  }
+  showState();
+}
+async function connect() {
+  const again = () => window.openlpConnection.wait(1500 + Math.random() * 1500).then(connect);
+  const result = await request('GET', 'core/system');
+  if (result.status !== 200) { isLost = true; showState(); again(); return; }
+  if (!hasPlugins) { loadPlugins(); }
+  try {
+    const socket = new WebSocket(`ws://${location.hostname}:${result.data.websocket_port}`);
+    socket.onmessage = async event => {
+      isConnected = true;
+      onState(JSON.parse(typeof event.data === 'string' ? event.data : await event.data.text()).results);
+    };
+    socket.onclose = () => { isConnected = false; again(); };
+  } catch (error) { again(); }
+}
+// If the other connection does not work, this is enough
+let turn = 0;
+setInterval(() => {
+  turn += 1;
+  if (!document.hidden && (turn % 5 === 0 || !isConnected)) { loadLive(); loadService(); }
+}, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadLive(); loadService(); } });
+window.addEventListener('openlp-back', () => { loadLive(); loadService(); });
+
+resize(0);
+showLogin();
+showKeys();
+showState();
+open({'#live': 'live', '#more': 'more'}[location.hash] || 'service');
+if (location.hash) { history.replaceState(null, '', location.pathname); }
+try {
+  if (sessionStorage.getItem('openlp-notice')) { sessionStorage.removeItem('openlp-notice'); tell(T.saved); }
+} catch (error) { /* It is only a message */ }
+loadPlugins();
+loadService();
+loadLive();
+connect();
+</script>
+</body>
+</html>

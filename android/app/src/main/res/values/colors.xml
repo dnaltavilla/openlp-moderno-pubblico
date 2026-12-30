@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#11161B</color>
+    <color name="bar">#1D4F91</color>
+    <color name="text">#FFFFFF</color>
+    <color name="warning">#FFD27A</color>
+    <color name="tabs">#1A2129</color>
+    <color name="tab_text">#B8C4D0</color>
+    <color name="tab_selected">#2B62AD</color>
+    <color name="guide">#6EA8FF</color>
+    <color name="guide_done">#4ADE80</color>
+</resources>

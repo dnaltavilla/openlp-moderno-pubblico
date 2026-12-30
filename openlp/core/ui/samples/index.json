@@ -1,0 +1,28 @@
+{
+  "songs": [
+    {
+      "language": "it",
+      "title": "Italiano",
+      "file_name": "songs_it.sqlite",
+      "sha256": "837dcada50ba66fd17fd5d2b675e4c9718d5b9e24f3efac00702a7c02112bd1f"
+    }
+  ],
+  "bibles": [
+    {
+      "language": "it",
+      "title": "Italiano",
+      "translations": [
+        {
+          "title": "Riveduta 1927",
+          "file_name": "Riveduta_1927.sqlite",
+          "sha256": "d882386e7274b663231c000a8e9328ab5ed20052631a7ce431cee6a08f7c3dda"
+        },
+        {
+          "title": "Diodati 1885",
+          "file_name": "Diodati_1885.sqlite",
+          "sha256": "437b81fb155dd315870901ac4460c3ee6d8fa7ee54606c690c25d42656dc8b74"
+        }
+      ]
+    }
+  ]
+}

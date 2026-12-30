@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The key which signs the app is made by scripts/build_android.py, and is only on the computer which builds it. Android
+// only installs an update when it is signed with the same key.
+def signing = new Properties()
+def signingFile = rootProject.file('signing/signing.properties')
+if (signingFile.exists()) {
+    signingFile.withInputStream { signing.load(it) }
+}
+
+android {
+    namespace = 'org.openlp.singers'
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = 'org.openlp.singers'
+        minSdk = 24
+        targetSdk = 34
+        versionCode = 5
+        versionName = '1.1'
+    }
+    signingConfigs {
+        release {
+            if (signingFile.exists()) {
+                storeFile = rootProject.file('signing/' + signing.getProperty('file'))
+                storePassword = signing.getProperty('password')
+                keyAlias = signing.getProperty('alias')
+                keyPassword = signing.getProperty('password')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled = false
+            signingConfig = signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    lint {
+        abortOnError = true
+        // The app only talks with OpenLP in the local network
+        disable 'UsesCleartextTraffic', 'GradleDependency', 'OldTargetApi', 'AndroidGradlePluginVersion'
+    }
+}
+

@@ -1,0 +1,65 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The key which signs the app is made by scripts/build_android.py, and is only on the computer which builds it. Android
+// only installs an update when it is signed with the same key.
+def signing = new Properties()
+def signingFile = rootProject.file('signing/signing.properties')
+if (signingFile.exists()) {
+    signingFile.withInputStream { signing.load(it) }
+}
+
+android {
+    namespace = 'org.openlp.presenter'
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = 'org.openlp.presenter'
+        minSdk = 24
+        targetSdk = 34
+        versionCode = 18
+        versionName = '1.3'
+        ndk {
+            // Phones and tablets, and the emulator and Chromebooks
+            abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+        }
+    }
+    signingConfigs {
+        release {
+            if (signingFile.exists()) {
+                storeFile = rootProject.file('signing/' + signing.getProperty('file'))
+                storePassword = signing.getProperty('password')
+                keyAlias = signing.getProperty('alias')
+                keyPassword = signing.getProperty('password')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled = false
+            signingConfig = signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    packaging {
+        jniLibs {
+            // Compressed, as it is downloaded from the computer
+            useLegacyPackaging = true
+        }
+    }
+    lint {
+        abortOnError = true
+        // The app only talks with OpenLP in the local network. It is not in the Play Store, which does not want every app
+        // to ask for going on without the battery optimization.
+        disable 'BatteryLife', 'UsesCleartextTraffic', 'GradleDependency', 'OldTargetApi', 'AndroidGradlePluginVersion'
+    }
+}
+
+dependencies {
+    // WebRTC of the Chromium project, BSD license, built by https://github.com/webrtc-sdk/android
+    implementation 'io.github.webrtc-sdk:android:150.7871.10'
+}

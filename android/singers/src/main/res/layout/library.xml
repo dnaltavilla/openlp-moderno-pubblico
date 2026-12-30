@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/tabs" android:gravity="center_vertical" android:orientation="horizontal">
+        <ImageButton android:layout_width="56dp" android:layout_height="56dp" android:id="@+id/back" android:background="?android:attr/selectableItemBackground" android:contentDescription="@string/back" android:src="@drawable/ic_back"/>
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/library" android:textColor="@color/text" android:textSize="20sp"/>
+        <ProgressBar android:layout_width="28dp" android:layout_height="28dp" android:id="@+id/busy" android:layout_marginEnd="16dp" android:visibility="invisible"/>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="8dp">
+        <Button android:layout_width="0dp" android:layout_height="wrap_content" android:id="@+id/add" android:layout_weight="1" style="?android:attr/buttonBarButtonStyle" android:maxLines="2" android:minHeight="52dp" android:text="@string/add" android:textAllCaps="false"/>
+        <Button android:layout_width="0dp" android:layout_height="wrap_content" android:id="@+id/import_all" android:layout_weight="1" style="?android:attr/buttonBarButtonStyle" android:maxLines="2" android:minHeight="52dp" android:text="@string/import_all" android:textAllCaps="false"/>
+        <Button android:layout_width="0dp" android:layout_height="wrap_content" android:id="@+id/export_all" android:layout_weight="1" style="?android:attr/buttonBarButtonStyle" android:maxLines="2" android:minHeight="52dp" android:text="@string/export_all" android:textAllCaps="false"/>
+    </LinearLayout>
+    <EditText android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/search" android:autofillHints="" android:hint="@string/search_songs" android:inputType="text" android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:minHeight="48dp" android:textColor="@color/text"/>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <ListView android:layout_width="match_parent" android:layout_height="match_parent" android:id="@+id/sheets"/>
+        <TextView android:layout_width="match_parent" android:layout_height="match_parent" android:id="@+id/no_sheets" android:gravity="center" android:padding="24dp" android:textColor="@color/tab_text" android:textSize="17sp"/>
+    </FrameLayout>
+</LinearLayout>
