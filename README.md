@@ -8,7 +8,7 @@ Changed since December 2026: a new look, remote control and presenting from the 
 
 The installers for Windows, macOS and Linux and the apps for Android are in the page of the [releases](../../releases). The programs are not signed: Windows and macOS ask for a confirmation the first time.
 
-What is new, with pictures: [English](documentation/OpenLP-4.0-News-English.pdf), [italiano](documentation/OpenLP-4.0-News.pdf).
+[What is new, with pictures](documentation/OpenLP-4.0-News-English.pdf) (PDF).
 
 ## Change it
 

@@ -1,20 +1,20 @@
-Versione modificata e **non ufficiale** di OpenLP, di prova e senza garanzie.
+Modified and **unofficial** version of OpenLP. It is a test version, without any warranty.
 
 **Windows**
-- `...-Windows-AMD64-Setup.exe`: OpenLP normale. Aggiorna o sostituisce quello installato.
-- `...-Windows-AMD64-Separato-Setup.exe`: **OpenLP Separato**, icona arancione. Resta accanto a un altro OpenLP, senza modificarlo.
+- `...-Windows-AMD64-Setup.exe`: the normal OpenLP. It updates or replaces the one which is installed.
+- `...-Windows-AMD64-Separato-Setup.exe`: **OpenLP Separato** ("separate"), with an orange icon. It stays beside another OpenLP and does not change it.
 
-**Mac**
-- `...-Darwin-arm64.dmg` per Apple Silicon (M1 o successivo), `...-Darwin-x86_64.dmg` per Intel: OpenLP normale, prende il posto di quello installato.
-- `...-Separato.dmg`: **OpenLP Separato**, icona arancione. Resta accanto a un altro OpenLP, senza modificarlo.
+**macOS**
+- `...-Darwin-arm64.dmg` for Apple Silicon (M1 or later), `...-Darwin-x86_64.dmg` for Intel: the normal OpenLP, which takes the place of the one which is installed.
+- `...-Separato.dmg`: **OpenLP Separato**, with an orange icon. It stays beside another OpenLP and does not change it.
 
 **Linux**
-- `...-Linux-x86_64.tar.gz`: cartella con il programma, da estrarre.
+- `...-Linux-x86_64.tar.gz`: a folder with the program, to be extracted.
 
 **Android**
-- `OpenLP-Android.apk`: OpenLP Presenter, con Remote, presentazioni e condivisione dello schermo.
-- `OpenLP-Singers.apk`: OpenLP Singers, per chi canta.
+- `OpenLP-Android.apk`: OpenLP Presenter, with the remote, presentations and sharing of the screen.
+- `OpenLP-Singers.apk`: OpenLP Singers, for those who sing.
 
-I programmi non sono firmati: Windows può mostrare un avviso di SmartScreen, da confermare con "Ulteriori informazioni" e "Esegui comunque". Il Mac chiede conferma in Impostazioni di Sistema, Privacy e sicurezza, "Apri comunque". `SHA256.txt` contiene le impronte dei file.
+The programs are not signed. Windows can show a SmartScreen warning: choose "More info", then "Run anyway". macOS asks for a confirmation in System Settings, Privacy & Security, "Open Anyway". `SHA256.txt` has the checksums of the files for Windows and Android.
 
-*Modified, unofficial version of OpenLP. Test version, without any warranty. The source code is in this repository, at the tag of the release. GNU GPL, version 3 or later.*
+The source code is in this repository, at the tag of the release. GNU GPL, version 3 or later.
