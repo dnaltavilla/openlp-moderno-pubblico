@@ -24,7 +24,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from openlp.core.api.http.server import HttpServer, HttpWorker
+from openlp.core.api.http.server import MAX_BODY_SIZE, HttpServer, HttpWorker
 from openlp.core.common.registry import Registry
 from openlp.core.common.settings import Settings
 
@@ -94,7 +94,8 @@ def test_worker_start(mocked_get_path: MagicMock, mocked_create_server: MagicMoc
 
     # THEN: The right calls should have been made
     assert mocked_application.static_folder == str(Path('remotes') / 'static')
-    mocked_create_server.assert_called_once_with(mocked_application, host='127.0.0.1', port=32565)
+    mocked_create_server.assert_called_once_with(mocked_application, host='127.0.0.1', port=32565,
+                                                 max_request_body_size=MAX_BODY_SIZE)
     assert worker.server is mocked_server
     mocked_server.run.assert_called_once_with()
     mocked_quit.emit.assert_called_once_with()

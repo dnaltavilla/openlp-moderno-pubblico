@@ -3041,6 +3041,10 @@ Estensione del file non supportata</translation>
         <translation>Il backup è stato ripristinato.</translation>
     </message>
     <message>
+        <source>The restore was interrupted before anything was changed. Your data is as it was before. To restore the backup, choose it again.</source>
+        <translation>Il ripristino è stato interrotto prima di modificare qualcosa. I tuoi dati sono come prima. Per ripristinare il backup, sceglilo di nuovo.</translation>
+    </message>
+    <message>
         <source>The backup could not be restored:
 {error}</source>
         <translation>Impossibile ripristinare il backup:

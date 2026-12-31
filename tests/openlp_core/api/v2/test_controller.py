@@ -357,6 +357,8 @@ def test_live_items_in_gui_thread(registry: Registry, settings: Settings):
     assert results == [({'args': (True, 1), 'id': str(item.unique_identifier)}, 1)]
 
 
+# The number on Innari.it is only there when OpenLP is in Italian, as it can be on the computer with the tests
+@patch('openlp.plugins.songs.lib.innari.is_offered', MagicMock(return_value=False))
 def test_live_text(flask_client: FlaskClient, registry: Registry, settings: Settings):
     """Test that the words of the whole live item are there for everybody, with the translation"""
     settings.setValue('api/authentication enabled', True)
@@ -378,6 +380,40 @@ def test_live_text(flask_client: FlaskClient, registry: Registry, settings: Sett
     assert flask_client.get('/api/v2/controller/live-text').json['slides'] == []
     controller.service_item = None
     assert flask_client.get('/api/v2/controller/live-text').json['id'] == ''
+
+
+def test_live_text_innari(flask_client: FlaskClient, registry: Registry, settings: Settings):
+    """Test that the app for the singers gets the number of the song on Innari.it, only when OpenLP offers the site"""
+    controller = MagicMock(selected_row=0)
+    item = controller.service_item = MagicMock(title='Song', unique_identifier='innari', edit_id=7, display_slides=[],
+                                               is_creating_slides=False, **{'is_text.return_value': True})
+    item.name = 'songs'
+    Registry().register('live_controller', controller)
+    Registry().register('songs_plugin', MagicMock())
+
+    def get():
+        return flask_client.get('/api/v2/controller/live-text').json
+
+    with patch('openlp.plugins.songs.lib.innari.is_offered', return_value=False):
+        assert 'innari' not in get()
+    with patch('openlp.plugins.songs.lib.innari.is_offered', return_value=True), \
+            patch('openlp.plugins.songs.lib.versions.get_innari_source') as mocked_source, \
+            patch('openlp.core.api.lib.time.monotonic', return_value=1000) as mocked_time:
+        mocked_source.return_value = (123, MagicMock())
+        assert get()['innari'] == '123'
+        # A whole choir asks for it
+        assert get()['innari'] == '123'
+        assert mocked_source.call_count == 1
+        # The user has changed the link
+        mocked_source.return_value = None
+        mocked_time.return_value = 1010
+        assert get()['innari'] == ''
+        # Something else is live
+        mocked_source.return_value = (5, MagicMock())
+        item.unique_identifier = 'other'
+        assert get()['innari'] == '5'
+        item.name = 'bibles'
+        assert get()['innari'] == ''
 
 
 @pytest.mark.parametrize('method', ['get', 'post'])
@@ -456,3 +492,15 @@ def test_interrupt_needs_login(flask_client: FlaskClient, registry: Registry, se
     Registry().register('live_controller', controller)
     assert flask_client.post('/api/v2/controller/interrupt', json={'interrupted': True}).status_code == 401
     controller.set_interrupted.assert_not_called()
+
+
+def test_get_themes_without_pictures(flask_client: FlaskClient, registry: Registry, settings: Settings, tmp_path: Path):
+    """The themes are listed also when the picture of one of them is missing"""
+    (tmp_path / 'thumbnails').mkdir()
+    (tmp_path / 'thumbnails' / 'Blu.png').write_bytes(b'x')
+    registry.register('theme_manager', MagicMock(theme_path=tmp_path, global_theme='Rosso'))
+    registry.register_function('get_theme_names', lambda: ['Blu', 'Rosso'])
+    response = flask_client.get('/api/v2/controller/themes')
+    assert response.status_code == 200
+    assert response.get_json() == [{'name': 'Blu', 'selected': False, 'thumbnail': 'data:image/png;base64,eA=='},
+                                   {'name': 'Rosso', 'selected': True, 'thumbnail': ''}]

@@ -19,8 +19,9 @@ PREPARED = Path(os.environ['OPENLP_PREPARED'])
 VERSION = (PREPARED / '.version').read_text()
 IS_MAC = sys.platform == 'darwin'
 # These are not needed to run, or are so big that they have to be left out also when they are installed
+# PyMuPDF is only for the tests, and has another licence (AGPL)
 EXCLUDES = ['tkinter', 'matplotlib', 'IPython', 'pytest', 'av', 'PyInstaller', 'hatchling', 'hatch_vcs',
-            'setuptools_scm', 'torch', 'paddle', 'openvino', 'tensorrt', 'MNN']
+            'fitz', 'pymupdf', 'setuptools_scm', 'torch', 'paddle', 'openvino', 'tensorrt', 'MNN']
 
 datas = [(str(PREPARED / '.version'), '.'), (str(PREPARED / 'i18n'), 'i18n'), (str(ROOT / 'LICENSE'), '.')]
 for path in (ROOT / 'openlp').rglob('*'):
@@ -42,7 +43,7 @@ if IS_MAC:
     hiddenimports += ['Pyro5', 'applescript']
 # The optional components, when they are installed
 excluded = os.environ.get('OPENLP_WITHOUT', '').split(',')
-for name in ('rapidocr', 'vosk', 'cyndilib', 'ctranslate2', 'sentencepiece', 'pysword', 'pymysql', 'psycopg2', 'fitz'):
+for name in ('rapidocr', 'vosk', 'cyndilib', 'ctranslate2', 'sentencepiece', 'pysword', 'pymysql', 'psycopg2'):
     if name in excluded:
         EXCLUDES.append(name)
     elif importlib.util.find_spec(name):

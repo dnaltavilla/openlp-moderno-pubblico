@@ -41,6 +41,9 @@ log = logging.getLogger(__name__)
 GUI_THREAD_TIMEOUT = 15
 # A preview is only there to recognize an item. A whole chapter or a long presentation would be too much for a phone.
 MAX_PREVIEW_SLIDES = 60
+# How long the number of the live song on Innari.it is kept, in seconds
+INNARI_TIME = 5
+_innari_cache = {}
 # After this many wrong passwords in a minute nobody can log in for the rest of that minute
 MAX_FAILED_LOGINS = 10
 _failed_logins = deque(maxlen=MAX_FAILED_LOGINS)
@@ -182,6 +185,30 @@ def get_ndi_state():
     return manager.shown if manager else None
 
 
+def _get_innari_id(item):
+    """
+    Get the number which the live song has on Innari.it, for the app for the singers. A whole choir asks for it all the
+    time, so it is only looked for again after some seconds: the user could have linked the song in the meantime.
+
+    :param item: The live item
+    :return: The number as text, which is empty if the song is not there, or None if OpenLP does not offer the site
+    """
+    from openlp.plugins.songs.lib import innari
+    if not innari.is_offered():
+        return None
+    plugin = Registry().get('songs_plugin')
+    if item.name != 'songs' or not item.edit_id or not plugin:
+        return ''
+    key = item.unique_identifier, item.edit_id
+    if _innari_cache.get('key') != key or time.monotonic() - _innari_cache['time'] > INNARI_TIME:
+        from openlp.plugins.songs.lib.db import Song
+        from openlp.plugins.songs.lib.versions import get_innari_source
+        song = plugin.manager.get_object(Song, item.edit_id)
+        source = get_innari_source(plugin.manager, song) if song else None
+        _innari_cache.update(key=key, time=time.monotonic(), number=str(source[0]) if source else '')
+    return _innari_cache['number']
+
+
 def get_live_text(controller):
     """
     Get the words of the whole live item, in the order in which they are shown, for whoever sings from a phone.
@@ -201,7 +228,9 @@ def get_live_text(controller):
         slides = _get_text_slides(item) if item.is_text() else []
         # The app for the singers finds the sheet of the song by these names
         names = item.data_string if item.name == 'songs' and isinstance(item.data_string, dict) else {}
-        return {'id': str(item.unique_identifier), 'title': item.title, 'is_text': item.is_text(),
+        innari_id = _get_innari_id(item)
+        return {**({} if innari_id is None else {'innari': innari_id}),
+                'id': str(item.unique_identifier), 'title': item.title, 'is_text': item.is_text(),
                 'alternate_title': names.get('alternate_title') or '', 'version': names.get('version_name') or '',
                 'plugin': item.name, 'selected': controller.selected_row or 0, 'slides': slides,
                 # A PDF or some pictures can come from the page of the presenter too

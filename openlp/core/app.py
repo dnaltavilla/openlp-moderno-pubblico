@@ -49,7 +49,7 @@ from openlp.core.common.registry import Registry
 from openlp.core.common.settings import Settings, check_for_variant_migration
 from openlp.core.display.screens import ScreenList
 from openlp.core.display.webengine import init_webview_custom_schemes, set_webview_display_path
-from openlp.core.lib.backup import BackupError, restore_pending_backup
+from openlp.core.lib.backup import BackupError, RestoreInterruptedError, restore_pending_backup
 from openlp.core.lib.filelock import FileLock
 from openlp.core.lib.fonts import load_fonts
 from openlp.core.lib.ndi import end_stuck_process
@@ -381,6 +381,12 @@ def restore_backup_on_start(settings):
     """
     try:
         path = restore_pending_backup(settings)
+    except RestoreInterruptedError:
+        log.warning('The restore was interrupted before anything was changed')
+        QtWidgets.QMessageBox.critical(None, translate('OpenLP', 'Backup'), translate(
+            'OpenLP', 'The restore was interrupted before anything was changed. Your data is as it was before. '
+                      'To restore the backup, choose it again.'))
+        return
     except BackupError as error:
         log.exception('The backup could not be restored')
         QtWidgets.QMessageBox.critical(None, translate('OpenLP', 'Backup'), translate(

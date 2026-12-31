@@ -70,4 +70,10 @@
     <string name="guide_pdf_text">In “My PDF” you can give a sheet to the song which is live. It opens by itself whenever that song goes live. All your files are in the menu, where they can be exported to another device.</string>
     <string name="guide_turn_title">Scroll and turn</string>
     <string name="guide_turn_text">Zoom with two fingers and scroll with one. A Bluetooth pedal turns the page. You find this guide again in the menu at the top right.</string>
+    <string name="tab_innari" translatable="false">Innari.it</string>
+    <string name="open_first">To open first</string>
+    <string name="open_first_help">When a song does not have it, the other one opens. Without either, the words are shown.</string>
+    <string name="innari_missing">“%s” is not linked to Innari.it. It can be searched for here.</string>
+    <string name="innari_offline">Innari.it can not be reached. Check the Internet connection, then tap here to try again.</string>
+    <string name="innari_google">Google does not allow its login inside an app. On Innari.it, use the login with user name and password.</string>
 </resources>

@@ -39,8 +39,9 @@ import org.json.JSONObject;
 import java.util.List;
 
 /**
- * The words of the song which is live, from the page of OpenLP for the singers, and the PDF which the singer has for it.
- * When the song changes its PDF opens, and a song without a PDF shows the words.
+ * The words of the song which is live, from the page of OpenLP for the singers, the PDF which the singer has for it, and
+ * its page on Innari.it. When the song changes the PDF or the page opens, as the singer prefers, and a song which has
+ * neither shows the words.
  */
 public class MainActivity extends Activity {
     static final String EXTRA_SHEET = "sheet";
@@ -49,12 +50,19 @@ public class MainActivity extends Activity {
     private static final String PENDING = "pending";
     private static final int PICK = 1;
     /** The same as versionCode in build.gradle, and in the page */
-    private static final int VERSION = 5;
+    private static final int VERSION = 6;
+    /** What opens first when a song has both */
+    private static final String IS_INNARI_FIRST = "innari_first";
+    /** Whether OpenLP offers Innari.it, so that its tab is there also before the next connection */
+    private static final String HAS_INNARI = "has_innari";
     private static final String APP_PATH = "/openlp-singers.apk";
     private static final int RETRY_TIME = 5000;
     private static final int WAIT_TIME = 10000;
     /** After this time the user is told that the page is not there yet */
     private static final int SLOW_TIME = 2500;
+
+    /** What is shown below the tabs */
+    private enum Mode { TEXT, PDF, INNARI }
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Discovery discovery = new Discovery(this, this::showComputers);
@@ -81,7 +89,12 @@ public class MainActivity extends Activity {
     private Library.Sheet chosen;
     /** The sheet which is shown */
     private Library.Sheet shown;
-    private boolean isPdfWanted;
+    private Mode mode = Mode.TEXT;
+    private Innari innari;
+    private View innariPanel;
+    private View innariTab;
+    /** The page of the song opens as soon as it can be read, unless the singer chooses something else */
+    private boolean isInnariComing;
     /** The song for which the user is choosing a PDF */
     private Song pending;
     private String shownComputers = "";
@@ -99,8 +112,12 @@ public class MainActivity extends Activity {
         connectPanel = findViewById(R.id.connect_panel);
         textTab = findViewById(R.id.tab_text);
         pdfTab = findViewById(R.id.tab_pdf);
-        textTab.setOnClickListener(view -> select(false));
-        pdfTab.setOnClickListener(view -> select(true));
+        innariTab = findViewById(R.id.tab_innari);
+        innariPanel = findViewById(R.id.innari_panel);
+        textTab.setOnClickListener(view -> select(Mode.TEXT));
+        pdfTab.setOnClickListener(view -> select(Mode.PDF));
+        innariTab.setOnClickListener(view -> select(Mode.INNARI));
+        innariTab.setVisibility(getPreferences(MODE_PRIVATE).getBoolean(HAS_INNARI, false) ? View.VISIBLE : View.GONE);
         findViewById(R.id.menu).setOnClickListener(this::showMenu);
         findViewById(R.id.add_pdf).setOnClickListener(view -> pickPdf());
         findViewById(R.id.open_library).setOnClickListener(view -> openLibrary());
@@ -114,6 +131,7 @@ public class MainActivity extends Activity {
         });
         pdfView.setListener(() -> toast(R.string.wrong_file));
         setUpWebView();
+        setUpInnari();
         if (state != null) {
             pending = readSong(state.getString(PENDING));
         }
@@ -165,6 +183,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         discovery.stop();
+        innari.save();
         super.onStop();
     }
 
@@ -173,6 +192,7 @@ public class MainActivity extends Activity {
         handler.removeCallbacksAndMessages(null);
         pdfView.release();
         webView.destroy();
+        innari.release();
         super.onDestroy();
     }
 
@@ -181,7 +201,10 @@ public class MainActivity extends Activity {
         if (id != null) {
             intent.removeExtra(EXTRA_SHEET);
             chosen = library.getSheet(id);
-            isPdfWanted = chosen != null || isPdfWanted;
+            if (chosen != null) {
+                isInnariComing = false;
+                mode = Mode.PDF;
+            }
             showConnectPanel(false);
         }
     }
@@ -241,6 +264,43 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void setUpInnari() {
+        innari = new Innari(findViewById(R.id.innari_web), findViewById(R.id.innari_progress), new Innari.Listener() {
+            @Override
+            public void onReady() {
+                if (isInnariComing) {
+                    isInnariComing = false;
+                    mode = Mode.INNARI;
+                }
+                update();
+            }
+
+            @Override
+            public void onFailed() {
+                // Whatever is shown instead stays
+                isInnariComing = false;
+                update();
+            }
+
+            @Override
+            public void onGoogleLogin() {
+                new AlertDialog.Builder(MainActivity.this).setMessage(R.string.innari_google)
+                        .setPositiveButton(R.string.close, null).show();
+            }
+
+            @Override
+            public void onGone() {
+                recreate();
+            }
+        });
+        findViewById(R.id.innari_note).setOnClickListener(view -> {
+            if (innari.hasFailed()) {
+                innari.retry();
+                update();
+            }
+        });
+    }
+
     private void onPageReady() {
         isReady = true;
         handler.removeCallbacks(retry);
@@ -274,15 +334,66 @@ public class MainActivity extends Activity {
         told = text;
         song = null;
         try {
-            if (new JSONObject(text).optBoolean("isSong")) {
+            JSONObject data = new JSONObject(text);
+            if (data.optBoolean("isSong")) {
                 song = readSong(text);
             }
+            showInnariTab(data.has("innari"));
         } catch (JSONException ignored) {
             // Then it is not a song
         }
         chosen = null;
-        isPdfWanted = song != null && library.find(song) != null;
+        if (mode == Mode.INNARI) {
+            innari.runAfterLogin(() -> {
+                // In the meantime the singer could have chosen something else
+                if (mode == Mode.INNARI && !isDestroyed()) {
+                    openSong();
+                    update();
+                }
+            });
+        } else {
+            openSong();
+        }
         update();
+    }
+
+    /** The tab is only there for who uses the site with OpenLP */
+    private void showInnariTab(boolean isVisible) {
+        innariTab.setVisibility(isVisible ? View.VISIBLE : View.GONE);
+        getPreferences(MODE_PRIVATE).edit().putBoolean(HAS_INNARI, isVisible).apply();
+    }
+
+    /** Open what the singer prefers, or the other one if the song does not have it */
+    private void openSong() {
+        boolean hasPdf = song != null && library.find(song) != null;
+        boolean hasInnari = song != null && !song.innariId.isEmpty();
+        // The page needs some time and the Internet. Until it can be read there is something else to sing from.
+        mode = hasPdf ? Mode.PDF : Mode.TEXT;
+        isInnariComing = hasInnari && (!hasPdf || isInnariFirst());
+        if (isInnariComing) {
+            innari.open(song.innariId);
+        }
+    }
+
+    private boolean isInnariFirst() {
+        return getPreferences(MODE_PRIVATE).getBoolean(IS_INNARI_FIRST, false);
+    }
+
+    private void chooseFirst() {
+        CharSequence[] names = {getString(R.string.tab_pdf), getString(R.string.tab_innari)};
+        TextView help = new TextView(this);
+        int space = Math.round(24 * getResources().getDisplayMetrics().density);
+        help.setPadding(space, 0, space, 0);
+        help.setTextSize(16);
+        help.setText(R.string.open_first_help);
+        new AlertDialog.Builder(this).setTitle(R.string.open_first).setView(help)
+                .setSingleChoiceItems(names, isInnariFirst() ? 1 : 0, (dialog, which) -> {
+                    getPreferences(MODE_PRIVATE).edit().putBoolean(IS_INNARI_FIRST, which == 1).apply();
+                    dialog.dismiss();
+                    chosen = null;
+                    openSong();
+                    update();
+                }).setNegativeButton(R.string.cancel, null).show();
     }
 
     private static Song readSong(String text) {
@@ -294,10 +405,19 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void select(boolean isPdf) {
-        isPdfWanted = isPdf;
+    private void select(Mode wanted) {
+        mode = wanted;
+        isInnariComing = false;
+        if (mode == Mode.INNARI) {
+            if (song != null && !song.innariId.isEmpty()) {
+                innari.open(song.innariId);
+            } else if (innari.hasSong() || innari.hasFailed()) {
+                // The last song is over. What the singer has looked for stays.
+                innari.open("");
+            }
+        }
         // Without the page there are no words to show
-        showConnectPanel(!isPdf && !isReady);
+        showConnectPanel(mode == Mode.TEXT && !isReady);
         if (isConnecting && address != null) {
             setMessage(hasFailed ? R.string.not_reachable : R.string.connecting);
         }
@@ -307,12 +427,21 @@ public class MainActivity extends Activity {
     /** Show what belongs to the state */
     private void update() {
         shown = chosen != null ? chosen : song != null ? library.find(song) : null;
-        boolean isPdf = isPdfWanted && shown != null;
+        boolean isPdf = mode == Mode.PDF && shown != null;
         pdfView.show(isPdf ? library.getFile(shown) : null);
         pdfPanel.setVisibility(isPdf ? View.VISIBLE : View.GONE);
-        emptyPanel.setVisibility(isPdfWanted && shown == null ? View.VISIBLE : View.GONE);
-        textTab.setSelected(!isPdfWanted && !isConnecting);
-        pdfTab.setSelected(isPdfWanted && !isConnecting);
+        // It keeps its size, so that the page can be prepared
+        innariPanel.setVisibility(mode == Mode.INNARI ? View.VISIBLE : View.INVISIBLE);
+        TextView note = findViewById(R.id.innari_note);
+        boolean isMissing = song != null && song.innariId.isEmpty();
+        note.setVisibility(innari.hasFailed() || isMissing ? View.VISIBLE : View.GONE);
+        if (innari.hasFailed()) {
+            note.setText(R.string.innari_offline);
+        } else if (isMissing) {
+            note.setText(getString(R.string.innari_missing, song.getLabel()));
+        }
+        emptyPanel.setVisibility(mode == Mode.PDF && shown == null ? View.VISIBLE : View.GONE);
+        selectTabs();
         if (isPdf) {
             ((TextView) findViewById(R.id.pdf_title)).setText(shown.song.getLabel());
             // Without the focus Android does not pass on the first key of a pedal
@@ -321,6 +450,12 @@ public class MainActivity extends Activity {
         ((TextView) findViewById(R.id.empty_text)).setText(song == null ? getString(R.string.no_song)
                 : getString(R.string.no_pdf, song.getLabel()));
         findViewById(R.id.add_pdf).setVisibility(song == null ? View.GONE : View.VISIBLE);
+    }
+
+    private void selectTabs() {
+        textTab.setSelected(mode == Mode.TEXT && !isConnecting);
+        pdfTab.setSelected(mode == Mode.PDF && !isConnecting);
+        innariTab.setSelected(mode == Mode.INNARI && !isConnecting);
     }
 
     /** A pedal or a keyboard turns the pages */
@@ -345,8 +480,11 @@ public class MainActivity extends Activity {
         if (song != null) {
             menu.getMenu().add(0, 2, 1, library.has(song, null) ? R.string.change_pdf : R.string.add_pdf);
         }
-        menu.getMenu().add(0, 3, 2, R.string.connect_title);
-        menu.getMenu().add(0, 4, 3, R.string.guide);
+        if (innariTab.getVisibility() == View.VISIBLE) {
+            menu.getMenu().add(0, 5, 2, R.string.open_first);
+        }
+        menu.getMenu().add(0, 3, 3, R.string.connect_title);
+        menu.getMenu().add(0, 4, 4, R.string.guide);
         menu.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == 1) {
                 openLibrary();
@@ -354,6 +492,8 @@ public class MainActivity extends Activity {
                 pickPdf();
             } else if (item.getItemId() == 4) {
                 Guide.show(this, getPreferences(MODE_PRIVATE));
+            } else if (item.getItemId() == 5) {
+                chooseFirst();
             } else {
                 showConnectPanel(true);
             }
@@ -398,7 +538,8 @@ public class MainActivity extends Activity {
             // The song could have changed in the meantime
             if (song != null && library.find(song) == sheet) {
                 chosen = null;
-                isPdfWanted = true;
+                isInnariComing = false;
+                mode = Mode.PDF;
             }
             update();
         });
@@ -424,7 +565,7 @@ public class MainActivity extends Activity {
     }
 
     private void onPageSlow() {
-        if (!isPdfWanted && !isConnecting) {
+        if (mode == Mode.TEXT && !isConnecting) {
             showConnectPanel(true);
             setMessage(R.string.connecting);
         }
@@ -435,7 +576,7 @@ public class MainActivity extends Activity {
         handler.removeCallbacks(slow);
         // Android shows its own page with an error
         webView.setVisibility(View.INVISIBLE);
-        if (!isPdfWanted && !isConnecting) {
+        if (mode == Mode.TEXT && !isConnecting) {
             showConnectPanel(true);
         }
         setMessage(R.string.not_reachable);
@@ -450,7 +591,8 @@ public class MainActivity extends Activity {
         told = "";
         song = null;
         chosen = null;
-        isPdfWanted = false;
+        isInnariComing = false;
+        mode = Mode.TEXT;
         setMessage(R.string.connecting);
         openPage();
     }
@@ -464,8 +606,7 @@ public class MainActivity extends Activity {
         } else {
             discovery.stop();
         }
-        textTab.setSelected(!isPdfWanted && !isConnecting);
-        pdfTab.setSelected(isPdfWanted && !isConnecting);
+        selectTabs();
     }
 
     private void setMessage(int text) {
@@ -503,8 +644,8 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         if (isConnecting && isReady) {
             showConnectPanel(false);
-        } else if (isPdfWanted) {
-            select(false);
+        } else if (mode != Mode.TEXT) {
+            select(Mode.TEXT);
         } else if (address != null) {
             // It could be a mistake while singing
             new AlertDialog.Builder(this).setMessage(R.string.leave).setPositiveButton(R.string.close,

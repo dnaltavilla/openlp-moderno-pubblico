@@ -31,7 +31,19 @@ import urllib.error
 import urllib.request
 from json import loads, load, dump
 
+import certifi
+
 log = logging.getLogger(__name__)
+
+
+def create_ssl_context():
+    """
+    Get what checks that the server is the one it says to be, before it receives the key of the user. Besides the
+    certificates of the system it uses those which come with OpenLP, because on macOS Python does not find the former.
+    """
+    context = ssl.create_default_context()
+    context.load_verify_locations(cafile=certifi.where())
+    return context
 
 
 class PlanningCenterAPI:
@@ -86,7 +98,7 @@ class PlanningCenterAPI:
                 'Authorization': 'Basic {0}'.format(auth_token)
             }
         )
-        return urllib.request.urlopen(request, timeout=30)
+        return urllib.request.urlopen(request, timeout=30, context=create_ssl_context())
 
     def get_from_services_api(self, url_suffix):
         """
@@ -108,16 +120,13 @@ class PlanningCenterAPI:
                     return api_response_object
             else:
                 log.warning("Airplane Mode file not present:{filename}".format(filename=airplane_mode_filename))
-        if (not os.environ.get('PYTHONHTTPSVERIFY', '') and
-                getattr(ssl, '_create_unverified_context', None)):
-            ssl._create_default_https_context = ssl._create_unverified_context
         # create a password manager
         password_mgr = urllib.request.HTTPPasswordMgrWithDefaultRealm()
         password_mgr.add_password(realm=None, uri=self.api_url,
                                   user=self.application_id, passwd=self.secret)
         handler = urllib.request.HTTPBasicAuthHandler(password_mgr)
         # create "opener" (OpenerDirector instance)
-        opener = urllib.request.build_opener(handler)
+        opener = urllib.request.build_opener(handler, urllib.request.HTTPSHandler(context=create_ssl_context()))
         request_url = self.api_url + url_suffix
         try:
             api_response = opener.open(request_url, timeout=30)

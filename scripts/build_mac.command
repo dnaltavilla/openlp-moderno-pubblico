@@ -44,8 +44,8 @@ for name in ('bundle', 'ocr', 'speech', 'ndi', 'screen-sharing', 'translation', 
 print('\n'.join(line for line in wanted if not line.startswith('PyICU')))
 PYTHON
 # Newer versions are not always ready for a Mac with an Intel processor, and to build them takes very long
-.venv-mac/bin/python -m pip install --prefer-binary -r .venv-mac/requirements.txt
-.venv-mac/bin/python -m pip install --only-binary :all: PyICU || echo "PyICU was left out."
+.venv-mac/bin/python -m pip install --prefer-binary -c constraints.txt -r .venv-mac/requirements.txt
+.venv-mac/bin/python -m pip install --only-binary :all: -c constraints.txt PyICU || echo "PyICU was left out."
 
 .venv-mac/bin/python scripts/bundle_app.py --no-archive
 [ -n "$CI" ] || open dist

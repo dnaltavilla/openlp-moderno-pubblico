@@ -39,6 +39,8 @@ from openlp.core.api.deploy import install_bundled_remote
 from openlp.core.api.discovery import start_discovery
 
 log = logging.getLogger(__name__)
+# A presentation is the largest file which is sent. What is even larger is not received at all.
+MAX_BODY_SIZE = 210 * 1024 * 1024
 
 
 class KeepAliveTask(WSGITask):
@@ -76,7 +78,7 @@ class HttpWorker(ThreadWorker):
         try:
             application.static_folder = str(AppLocation.get_section_data_path('remotes') / 'static')
             HTTPChannel.task_class = KeepAliveTask
-            self.server = create_server(application, host=address, port=port)
+            self.server = create_server(application, host=address, port=port, max_request_body_size=MAX_BODY_SIZE)
             self.server.run()
         except OSError:
             # The sockets are closed by another thread, which can happen while the server is about to wait for them

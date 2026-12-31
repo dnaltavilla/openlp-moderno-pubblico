@@ -46,6 +46,9 @@ log = logging.getLogger(__name__)
 INFO_NAME = 'openlp-backup.json'
 SETTINGS_NAME = 'OpenLP.conf'
 DATA_PREFIX = 'data/'
+# In the folder of a restore: it is being prepared, or the files are being replaced
+PREPARING_NAME = 'preparing'
+JOURNAL_NAME = 'restore.json'
 DATABASE_SUFFIXES = ('.sqlite', '.bible', '.db')
 # These can be downloaded or made again
 SKIPPED_FOLDERS = ('thumbnails', 'remotes', 'speech', 'translationmodels', 'presenter',
@@ -61,6 +64,12 @@ SKIPPED_SETTINGS = ('advanced/data path', 'advanced/is portable', 'core/applicat
 class BackupError(Exception):
     """
     The backup could not be made or restored
+    """
+
+
+class RestoreInterruptedError(BackupError):
+    """
+    The restore ended before it changed something
     """
 
 
@@ -271,34 +280,68 @@ def auto_backup(settings, now=None):
 
 def _replace_data(new_folder, data_path, old_folder):
     """
-    Put the files of a folder in the data folder: all of them, or none if there is a problem with one
+    Put the files of a folder in the data folder. It goes on where it was if it was interrupted: what is in its place
+    is no longer in the folder.
 
     :param new_folder: The folder with the new files
     :param data_path: The data folder
     :param old_folder: Where the files which are replaced are kept in the meantime
     """
-    moved_files = []
-    try:
-        for new_path in sorted(new_path for new_path in new_folder.rglob('*') if new_path.is_file()):
-            target_path = data_path / new_path.relative_to(new_folder)
-            target_path.parent.mkdir(parents=True, exist_ok=True)
-            # A database can have more files, which do not belong to the new one
-            for suffix in ('', '-journal', '-wal', '-shm'):
-                old_path = target_path.with_name(target_path.name + suffix)
-                if old_path.exists():
-                    kept_path = old_folder / old_path.relative_to(data_path)
-                    kept_path.parent.mkdir(parents=True, exist_ok=True)
-                    _replace_file(old_path, kept_path)
-                    moved_files.append((kept_path, old_path))
-            _replace_file(new_path, target_path)
-            moved_files.append((None, target_path))
-    except OSError:
-        for kept_path, target_path in reversed(moved_files):
-            if kept_path:
-                _replace_file(kept_path, target_path)
-            else:
-                target_path.unlink(missing_ok=True)
-        raise
+    for new_path in sorted(new_path for new_path in new_folder.rglob('*') if new_path.is_file()):
+        target_path = data_path / new_path.relative_to(new_folder)
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        # A database can have more files, which do not belong to the new one
+        for suffix in ('', '-journal', '-wal', '-shm'):
+            old_path = target_path.with_name(target_path.name + suffix)
+            if old_path.exists():
+                kept_path = old_folder / old_path.relative_to(data_path)
+                kept_path.parent.mkdir(parents=True, exist_ok=True)
+                _replace_file(old_path, kept_path)
+        _replace_file(new_path, target_path)
+
+
+def _put_back(names, new_folder, data_path, old_folder):
+    """
+    Undo what _replace_data has done until now. The new files go back where they were, so that the restore can still
+    be ended if this is interrupted too.
+
+    :param names: The names of all the new files, relative to their folder
+    """
+    for name in names:
+        new_path, target_path = new_folder / name, data_path / name
+        if not new_path.exists() and target_path.exists():
+            _replace_file(target_path, new_path)
+    for kept_path in [path for path in old_folder.rglob('*') if path.is_file()]:
+        _replace_file(kept_path, data_path / kept_path.relative_to(old_folder))
+
+
+def _write_safely(path, text):
+    """
+    Write a small file which is there completely or not at all, also when the computer is switched off
+    """
+    part_path = path.with_name(path.name + '.part')
+    with part_path.open('w', encoding='utf-8') as part_file:
+        part_file.write(text)
+        part_file.flush()
+        os.fsync(part_file.fileno())
+    _replace_file(part_path, path)
+
+
+def _get_restore_folder():
+    """
+    The folder for the files of a restore. It is in the same place as the data folder, so that they only have to be
+    renamed.
+    """
+    data_path = Path(AppLocation.get_data_path())
+    return data_path.with_name(data_path.name + '-restore')
+
+
+def _end_preparation(folder):
+    """
+    Remove what a restore has prepared
+    """
+    (folder / PREPARING_NAME).unlink(missing_ok=True)
+    shutil.rmtree(folder, ignore_errors=True)
 
 
 def restore_backup(settings, path, with_settings=False):
@@ -306,28 +349,61 @@ def restore_backup(settings, path, with_settings=False):
     Put the files of a backup back in the data folder. The databases must not be open. The files which are not in the
     backup stay as they are, and the current data is saved in another backup first.
 
+    All the files are replaced or none. If OpenLP or the computer stops in the middle, restore_pending_backup does the
+    rest at the next start.
+
     :param settings: The settings
     :param path: The backup
     :param with_settings: Restore the settings too
     """
-    data_path = Path(AppLocation.get_data_path())
-    # In the same place as the data folder, so that the files only have to be renamed
-    temp_folder = data_path.with_name(data_path.name + '-restore')
+    folder = _get_restore_folder()
     try:
         with zipfile.ZipFile(path) as archive:
             json.loads(archive.read(INFO_NAME))
             names = [name for name in archive.namelist() if name.startswith(DATA_PREFIX) and not name.endswith('/')]
+            shutil.rmtree(folder, ignore_errors=True)
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / PREPARING_NAME).touch()
             create_backup(settings, 'restore')
-            shutil.rmtree(temp_folder, ignore_errors=True)
             # This also checks that no file is damaged, before anything is changed
-            archive.extractall(temp_folder, [*names, SETTINGS_NAME])
-        _replace_data(temp_folder / DATA_PREFIX, data_path, temp_folder / 'old')
-        if with_settings:
-            _import_settings(settings, temp_folder / SETTINGS_NAME)
+            archive.extractall(folder, [*names, SETTINGS_NAME])
+        for name in names:
+            # They have to be on the disk before the old ones are moved
+            with (folder / name).open('rb+') as new_file:
+                os.fsync(new_file.fileno())
+        # From here on the restore is ended at the next start if it is interrupted
+        _write_safely(folder / JOURNAL_NAME, json.dumps(
+            {'path': str(path), 'with_settings': bool(with_settings),
+             'names': [name[len(DATA_PREFIX):] for name in names]}))
+        _finish_restore(settings, folder)
     except (OSError, KeyError, ValueError, zipfile.BadZipFile) as error:
         raise BackupError(str(error)) from error
     finally:
-        shutil.rmtree(temp_folder, ignore_errors=True)
+        # The old files are still in the folder if they could not be put back
+        if not (folder / JOURNAL_NAME).exists():
+            _end_preparation(folder)
+
+
+def _finish_restore(settings, folder):
+    """
+    Put the prepared files in their place, or everything as it was if there is a problem with one
+
+    :param settings: The settings
+    :param folder: The folder of the restore
+    :return: The path of the backup
+    """
+    journal = json.loads((folder / JOURNAL_NAME).read_text(encoding='utf-8'))
+    paths = folder / DATA_PREFIX, Path(AppLocation.get_data_path()), folder / 'old'
+    try:
+        _replace_data(*paths)
+    except OSError:
+        _put_back(journal['names'], *paths)
+        (folder / JOURNAL_NAME).unlink()
+        raise
+    if journal['with_settings']:
+        _import_settings(settings, folder / SETTINGS_NAME)
+    (folder / JOURNAL_NAME).unlink()
+    return Path(journal['path'])
 
 
 def _import_settings(settings, path):
@@ -346,13 +422,29 @@ def _import_settings(settings, path):
 
 def restore_pending_backup(settings):
     """
-    Restore the backup which the user has chosen the last time. This has to be called before the databases are opened.
+    Restore the backup which the user has chosen the last time, or end a restore which was interrupted. This has to be
+    called before the databases are opened.
 
     :param settings: The settings
     :return: None if there was nothing to do, otherwise the path of the backup
     """
+    folder = _get_restore_folder()
+    if (folder / JOURNAL_NAME).exists():
+        log.warning('The last restore was interrupted, it goes on')
+        try:
+            return _finish_restore(settings, folder)
+        except (OSError, KeyError, ValueError) as error:
+            raise BackupError(str(error)) from error
+        finally:
+            if not (folder / JOURNAL_NAME).exists():
+                _end_preparation(folder)
+    was_interrupted = (folder / PREPARING_NAME).exists()
+    if was_interrupted:
+        _end_preparation(folder)
     pending = settings.value('core/restore backup')
     if not pending:
+        if was_interrupted:
+            raise RestoreInterruptedError('The restore was interrupted before anything was changed')
         return None
     with_settings = settings.value('core/restore backup settings')
     # Whatever happens, it is not tried again at every start

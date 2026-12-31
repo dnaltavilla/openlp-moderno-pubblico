@@ -548,3 +548,23 @@ def test_clone_theme_data(mock_set_default_header, mock_set_default_footer, them
                                                                                           'background.jpg'))
     theme_manager.update_preview_images.assert_called_once_with(['New Theme'])
     theme_manager.load_themes.assert_called_once_with()
+
+
+def test_load_themes_without_thumbnails(theme_manager: ThemeManager, tmp_path: Path):
+    """The small pictures are not in a backup: they are made again from the previews of the themes"""
+    (tmp_path / 'thumbnails').mkdir()
+    for name in ('Blu', 'Rosso'):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / f'{name}.json').write_text('{}')
+    picture = QtGui.QPixmap(160, 90)
+    picture.fill(QtGui.QColor('blue'))
+    picture.save(str(tmp_path / 'Blu.png'))
+    theme_manager.theme_path, theme_manager.thumb_path = tmp_path, tmp_path / 'thumbnails'
+    theme_manager.global_theme = 'Blu'
+    theme_manager.theme_list_widget = MagicMock()
+    with patch('openlp.core.ui.thememanager.AppLocation.get_files',
+               return_value=[Path(name, f'{name}.json') for name in ('Blu', 'Rosso')]), \
+            patch.object(theme_manager, '_get_theme_data'):
+        theme_manager.load_themes()
+    assert not QtGui.QImage(str(tmp_path / 'thumbnails' / 'Blu.png')).isNull()
+    assert theme_manager.get_theme_names() == ['Blu', 'Rosso']

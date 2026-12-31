@@ -28,11 +28,18 @@ final class Song {
     final List<String> names;
     /** The name of the version, or nothing */
     final String version;
+    /** The number of the song on Innari.it, or nothing */
+    final String innariId;
 
     Song(String title, List<String> names, String version) {
+        this(title, names, version, "");
+    }
+
+    private Song(String title, List<String> names, String version, String innariId) {
         this.title = title;
         this.names = names;
         this.version = version;
+        this.innariId = innariId;
     }
 
     /** What the page or OpenLP tells: the names, or the title with the alternate titles after each "@" */
@@ -51,7 +58,8 @@ final class Song {
             }
         }
         names.remove("");
-        return new Song(title, new ArrayList<>(names), data.optString("version").trim());
+        return new Song(title, new ArrayList<>(names), data.optString("version").trim(),
+                Innari.checkId(data.optString("innari")));
     }
 
     JSONObject write() throws JSONException {

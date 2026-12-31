@@ -467,7 +467,7 @@ def _get_theme_choice(state):
     themes = []
     for name in state.pop('names'):
         path = folder / f'{name}.png'
-        themes.append({'name': name, 'thumbnail': image_to_data_uri(path) if path.is_file() else ''})
+        themes.append({'name': name, 'thumbnail': image_to_data_uri(path)})
     return {**state, 'themes': themes}
 
 

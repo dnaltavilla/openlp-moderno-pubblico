@@ -21,9 +21,14 @@
 """
 Package to test the openlp.plugins.planningcenter.lib.planningcenter_api package.
 """
+import datetime
+import http.server
 import os
+import ssl
+import threading
 from email.message import EmailMessage
-from urllib.error import HTTPError
+from pathlib import Path
+from urllib.error import HTTPError, URLError
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -175,3 +180,57 @@ def test_get_from_services_api_raises_with_basic_challenge(mocked_build_opener: 
     # THEN: original HTTP 401 should be raised and fallback should not be used
     assert exc.value.code == 401, 'HTTP 401 should be re-raised for Basic auth challenge'
     mocked_fallback.assert_not_called()
+
+
+@pytest.fixture
+def false_server(tmp_path: Path):
+    """
+    A server which says to be Planning Center, with a certificate which nobody has confirmed
+    """
+    x509 = pytest.importorskip('cryptography.x509')
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, 'localhost')])
+    now = datetime.datetime.now(datetime.timezone.utc)
+    certificate = x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key()) \
+        .serial_number(1).not_valid_before(now).not_valid_after(now + datetime.timedelta(days=1)) \
+        .sign(key, hashes.SHA256())
+    path = tmp_path / 'server.pem'
+    path.write_bytes(certificate.public_bytes(serialization.Encoding.PEM) + key.private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+    received = []
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            received.append(self.headers.get('Authorization'))
+            self.send_response(200 if received[-1] else 401)
+            self.end_headers()
+            self.wfile.write(b'{}')
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.HTTPServer(('127.0.0.1', 0), Handler)
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(path)
+    server.socket = context.wrap_socket(server.socket, server_side=True)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f'https://127.0.0.1:{server.server_port}/', received
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.mark.parametrize('is_second_way', [False, True])
+def test_false_server_gets_nothing(is_second_way: bool, false_server, api: PlanningCenterAPI):
+    """
+    Test that the key is not given to somebody who only says to be Planning Center
+    """
+    api.api_url, received = false_server
+    # WHEN: Planning Center is asked, in both ways
+    with pytest.raises(URLError) as error:
+        api._open_with_preemptive_basic_auth(api.api_url) if is_second_way else api.get_from_services_api('')
+    # THEN: The connection is refused before something is sent, and the rest of the program still checks who answers
+    assert isinstance(error.value.reason, ssl.SSLCertVerificationError)
+    assert received == []
+    assert ssl._create_default_https_context is ssl.create_default_context

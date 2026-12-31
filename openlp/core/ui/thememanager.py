@@ -662,11 +662,12 @@ class ThemeManager(QtWidgets.QWidget, RegistryBase, Ui_ThemeManager, LogMixin, R
                     name = text_name
                 thumb_path = self.thumb_path / '{name}.png'.format(name=text_name)
                 item_name = QtWidgets.QListWidgetItem(name)
-                if validate_thumb(theme_path, thumb_path):
-                    icon = build_icon(thumb_path)
-                else:
-                    icon = create_thumb(theme_path, thumb_path)
-                item_name.setIcon(icon)
+                # The small pictures are not in the backups, and are made from the big ones
+                preview_path = self.theme_path / '{name}.png'.format(name=text_name)
+                if preview_path.exists() and not validate_thumb(preview_path, thumb_path):
+                    create_thumb(preview_path, thumb_path, False)
+                if thumb_path.exists():
+                    item_name.setIcon(build_icon(thumb_path))
                 item_name.setData(QtCore.Qt.ItemDataRole.UserRole, text_name)
                 self.theme_list_widget.addItem(item_name)
                 self._theme_list[text_name] = self._get_theme_data(text_name)

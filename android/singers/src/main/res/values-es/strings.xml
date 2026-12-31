@@ -68,4 +68,9 @@
     <string name="guide_pdf_text">En la segunda pestaña puede asociar una partitura a la canción en directo: se abrirá sola cada vez que la canción esté en directo. Todos los archivos están en el menú, donde se pueden exportar a otro dispositivo.</string>
     <string name="guide_turn_title">Desplazar y pasar página</string>
     <string name="guide_turn_text">Amplíe con dos dedos y desplace con uno. Un pedal Bluetooth pasa la página. Esta guía está siempre en el menú de arriba a la derecha.</string>
+    <string name="open_first">Abrir primero</string>
+    <string name="open_first_help">Si un canto no lo tiene, se abre el otro. Si faltan ambos, se muestra la letra.</string>
+    <string name="innari_missing">“%s” no está vinculado a Innari.it. Se puede buscar aquí.</string>
+    <string name="innari_offline">No se puede acceder a Innari.it. Comprobar la conexión a Internet y tocar aquí para reintentar.</string>
+    <string name="innari_google">Google no permite su acceso dentro de una app. En Innari.it, usar el acceso con usuario y contraseña.</string>
 </resources>

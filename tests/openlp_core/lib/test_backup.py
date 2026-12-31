@@ -200,3 +200,83 @@ def test_form(has_closed: bool, data_path: Path, settings: Settings, registry):
         form.restore_button.click()
     path = str(backup.list_backups(data_path.with_name('data-backups'))[0].path)
     assert settings.value('core/restore backup') == (path if has_closed else '')
+
+
+class PowerCut(BaseException):
+    """Nothing can catch it, as when the computer is switched off"""
+
+
+@pytest.mark.parametrize('moves', range(6))
+def test_restore_interrupted(moves: int, data_path: Path, settings: Settings):
+    """A restore which ended suddenly goes on at the next start, and never leaves a mixture of old and new files"""
+    settings.setValue('songs/uppercase songs', True)
+    path = backup.create_backup(settings, now=NOW)
+    _write_song(data_path, 'Altro')
+    (data_path / 'images' / 'foto.jpg').write_text('altra')
+    (data_path / 'themes' / 'Blu' / 'Blu.json').unlink()
+    settings.setValue('songs/uppercase songs', False)
+    settings.setValue('core/restore backup', str(path))
+    settings.setValue('core/restore backup settings', True)
+    replace, count = backup._replace_file, []
+
+    def replace_file(source: Path, target: Path):
+        if data_path in (*source.parents, *target.parents):
+            if len(count) == moves:
+                raise PowerCut
+            count.append(target)
+        replace(source, target)
+
+    with patch('openlp.core.lib.backup._replace_file', side_effect=replace_file):
+        if moves < 5:
+            with pytest.raises(PowerCut):
+                backup.restore_pending_backup(settings)
+        else:
+            backup.restore_pending_backup(settings)
+    with patch('openlp.core.app.QtWidgets.QMessageBox') as box:
+        restore_backup_on_start(settings)
+    assert box.information.call_count == (moves < 5)
+    box.critical.assert_not_called()
+    assert _read_song(data_path) == 'Così'
+    assert (data_path / 'images' / 'foto.jpg').read_text() == 'images/foto.jpg'
+    assert (data_path / 'themes' / 'Blu' / 'Blu.json').exists()
+    assert settings.value('songs/uppercase songs') is True
+    assert not data_path.with_name('data-restore').exists()
+
+
+def test_restore_interrupted_before(data_path: Path, settings: Settings):
+    """The user is told, once, that a restore ended before it changed something"""
+    path = backup.create_backup(settings, now=NOW)
+    _write_song(data_path, 'Altro')
+    settings.setValue('core/restore backup', str(path))
+    with patch('openlp.core.lib.backup.zipfile.ZipFile.extractall', side_effect=PowerCut), \
+            patch('openlp.core.lib.backup.shutil.rmtree'), pytest.raises(PowerCut):
+        # The computer has no time to tidy up either
+        with patch('openlp.core.lib.backup._end_preparation'):
+            backup.restore_pending_backup(settings)
+    with patch('openlp.core.app.QtWidgets.QMessageBox') as box:
+        restore_backup_on_start(settings)
+        restore_backup_on_start(settings)
+    box.critical.assert_called_once()
+    box.information.assert_not_called()
+    assert _read_song(data_path) == 'Altro'
+    assert not data_path.with_name('data-restore').exists()
+
+
+def test_restore_can_not_go_back(data_path: Path, settings: Settings):
+    """The old files are not deleted when they could not be put back either, and the next start ends the restore"""
+    path = backup.create_backup(settings, now=NOW)
+    _write_song(data_path, 'Altro')
+    replace, count = backup._replace_file, []
+
+    def replace_file(source: Path, target: Path):
+        if data_path in (*source.parents, *target.parents):
+            count.append(target)
+            if len(count) > 5:
+                raise PermissionError('busy')
+        replace(source, target)
+
+    with patch('openlp.core.lib.backup._replace_file', side_effect=replace_file), pytest.raises(backup.BackupError):
+        backup.restore_backup(settings, path)
+    assert any(data_path.with_name('data-restore').rglob('*'))
+    assert backup.restore_pending_backup(settings) == path
+    assert _read_song(data_path) == 'Così'

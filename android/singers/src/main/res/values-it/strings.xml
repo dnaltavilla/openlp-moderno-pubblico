@@ -65,7 +65,12 @@
     <string name="guide_text_title">Il testo</string>
     <string name="guide_text_text">“Testo” mostra il brano in diretta e lo segue automaticamente. I pulsanti A− e A+ modificano la dimensione dei caratteri.</string>
     <string name="guide_pdf_title">I propri PDF</string>
-    <string name="guide_pdf_text">In “Il mio PDF” è possibile associare uno spartito al brano in diretta: si aprirà da solo ogni volta che il brano va in diretta. Tutti i file si trovano nel menu, da cui si possono esportare su un altro dispositivo.</string>
+    <string name="guide_pdf_text">In “Il mio PDF” è possibile associare uno spartito al brano in diretta: si aprirà da solo ogni volta che il brano va in diretta. Senza PDF, un brano collegato a Innari.it si apre nella scheda del sito; nel menu si sceglie quale aprire per primo. Tutti i file si trovano nel menu, da cui si possono esportare su un altro dispositivo.</string>
     <string name="guide_turn_title">Scorrere e voltare pagina</string>
     <string name="guide_turn_text">Ingrandire con due dita e scorrere con una. Un pedale Bluetooth volta la pagina. Questa guida è sempre disponibile nel menu in alto a destra.</string>
+    <string name="open_first">Da aprire per primo</string>
+    <string name="open_first_help">Se un brano non ce l’ha, si apre l’altro. Se mancano entrambi, si vede il testo.</string>
+    <string name="innari_missing">“%s” non è collegato a Innari.it. È possibile cercarlo qui.</string>
+    <string name="innari_offline">Innari.it non è raggiungibile. Verificare la connessione a Internet, poi toccare qui per riprovare.</string>
+    <string name="innari_google">Google non consente il proprio accesso all’interno di un’app. Su Innari.it usare l’accesso con nome utente e password.</string>
 </resources>

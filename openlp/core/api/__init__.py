@@ -21,7 +21,7 @@ The :mod:`~openlp.core.api` module provides the OpenLP API.
 """
 import logging
 
-from flask import Flask
+from flask import Flask, jsonify, request
 from flask_cors import CORS
 
 from openlp.core.api.versions import v2
@@ -30,9 +30,21 @@ from openlp.core.api.main import main_views
 log = logging.getLogger(__name__)
 app = Flask(__name__)
 CORS(app)
+# No command is as large as this. Where files are sent the login is checked first, and there are other limits.
+MAX_REQUEST_SIZE = 2 * 1024 * 1024
+FILE_ENDPOINTS = ('songs.read_photo', 'presenter.add_presentation')
 
 app.register_blueprint(main_views)
 v2.register_blueprints(app)
+
+
+@app.before_request
+def refuse_large_requests():
+    """
+    Refuse what is too large before it is read, because also who is not logged in can send it
+    """
+    if (request.content_length or 0) > MAX_REQUEST_SIZE and request.endpoint not in FILE_ENDPOINTS:
+        return jsonify({'error': 'too-large'}), 413
 
 
 @app.errorhandler(500)

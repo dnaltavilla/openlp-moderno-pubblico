@@ -280,11 +280,16 @@ def image_to_byte(image: QtGui.QPixmap, base_64: bool = True) -> QtCore.QByteArr
 
 def image_to_data_uri(image_path):
     """
-    Converts a image into a base64 data uri
+    Converts a image into a base64 data uri. It is empty if the image cannot be read: whoever shows it can still do
+    everything else.
     """
     extension = image_path.suffix.replace('.', '')
-    with open(image_path, 'rb') as image_file:
-        image_bytes = image_file.read()
+    try:
+        with open(image_path, 'rb') as image_file:
+            image_bytes = image_file.read()
+    except OSError:
+        log.warning('The image cannot be read: %s', image_path)
+        return ''
     image_base64 = base64.b64encode(image_bytes).decode('utf-8')
     return 'data:image/{extension};base64,{data}'.format(extension=extension, data=image_base64)
 

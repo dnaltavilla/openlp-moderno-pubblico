@@ -126,7 +126,8 @@ def main(source):
             (SAMPLES / f'{file_name}.xz').write_bytes(lzma.compress(data, preset=9 | lzma.PRESET_EXTREME))
             index[file_name] = hashlib.sha256(data).hexdigest()
     (SAMPLES / 'index.json').write_text(json.dumps({
-        'songs': [{'language': 'it', 'title': 'Italiano', 'file_name': 'songs_it.sqlite', 'sha256': index['songs_it.sqlite']}],
+        'songs': [{'language': 'it', 'title': 'Italiano', 'file_name': 'songs_it.sqlite',
+                   'sha256': index['songs_it.sqlite']}],
         'bibles': [{'language': 'it', 'title': 'Italiano', 'translations': [
             {'title': name, 'file_name': file_name, 'sha256': index[file_name]} for _, name, file_name in BIBLES]}]
     }, indent=2) + '\n', 'utf-8')

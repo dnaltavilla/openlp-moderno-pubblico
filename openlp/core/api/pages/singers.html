@@ -182,7 +182,9 @@ function tellApp() {
   if (!app || !song) { return; }
   const isSong = song.plugin === 'songs';
   app.onSong(JSON.stringify({id: song.id, title: song.title, isSong,
-    names: isSong ? [song.title, ...(song.alternate_title || '').split('@')].filter(Boolean) : [], version: song.version || ''}));
+    names: isSong ? [song.title, ...(song.alternate_title || '').split('@')].filter(Boolean) : [], version: song.version || '',
+    // Only when OpenLP offers Innari.it. The number is empty for a song which is not there.
+    ...('innari' in song ? {innari: song.innari} : {})}));
 }
 let soon = 0;
 function onState(state) {
@@ -231,7 +233,7 @@ get('smaller').onclick = () => resize(-.15);
 get('bigger').onclick = () => resize(.15);
 // The app is only for Android, and a copy of OpenLP can be without it
 // The same number as versionCode in android/singers/build.gradle
-const APP_VERSION = 5;
+const APP_VERSION = 6;
 async function invite() {
   const app = window.OpenLPSingers, version = app && app.getVersion ? app.getVersion() : 1, later = app ? `no-app-${APP_VERSION}` : 'no-app';
   if (app ? version >= APP_VERSION : !/Android/i.test(navigator.userAgent)) { return; }

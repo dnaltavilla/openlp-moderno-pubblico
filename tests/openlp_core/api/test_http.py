@@ -18,9 +18,12 @@
 # You should have received a copy of the GNU General Public License      #
 # along with this program.  If not, see <https://www.gnu.org/licenses/>. #
 ##########################################################################
+from unittest.mock import patch
+
 import pytest
 from flask import Response
 
+from openlp.core.api import app
 from openlp.core.api.http import check_auth, authenticate
 
 
@@ -38,3 +41,16 @@ def test_authenticate():
     assert isinstance(result, Response)
     assert result.status_code == 401
     assert result.www_authenticate.realm == 'OpenLP Login Required'
+
+
+@pytest.mark.parametrize('path, size, status', [
+    ('/api/v2/core/login', 3 * 1024 * 1024, 413), ('/api/v2/core/pair', 3 * 1024 * 1024, 413),
+    ('/api/v2/controller/progress', 3 * 1024 * 1024, 413), ('/api/v2/songs/photo', 3 * 1024 * 1024, 403),
+    ('/api/v2/presenter/', 3 * 1024 * 1024, 403)])
+def test_too_large_requests(path: str, size: int, status: int, registry, settings):
+    """What is far too large is refused before it is read, except where files are sent, which need a login"""
+    client = app.test_client()
+    with patch('werkzeug.wrappers.request.Request.get_data') as mocked_get_data:
+        response = client.post(path, data=b'x' * size, content_type='application/json')
+    assert response.status_code == status
+    mocked_get_data.assert_not_called()

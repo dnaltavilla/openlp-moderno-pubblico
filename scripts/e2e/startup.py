@@ -3,7 +3,7 @@
 The other checks switch off the splash screen, the news and the check for updates: here they are on, with throw-away data.
 "my data" uses a copy of the data and the settings of the user of this computer. PICTURES=<folder> keeps a picture of each main window.
 OpenLP must be closed, and only one of these can run at a time."""
-import ctypes, json, os, re, shutil, subprocess, sys, tempfile, time, zipfile
+import atexit, ctypes, json, os, re, shutil, sqlite3, subprocess, sys, tempfile, time, zipfile
 from ctypes import wintypes
 from datetime import date, timedelta
 from pathlib import Path
@@ -23,6 +23,12 @@ def windows(pid):
         return True
     u.EnumWindows(one, 0); return found
 def ini(root): return QtCore.QSettings(str(root / 'Data' / 'OpenLP.ini'), QtCore.QSettings.Format.IniFormat)
+def data_folder(value):
+    # The folder which the user has chosen, or the usual one. A copy of another one would prove nothing.
+    if isinstance(value, str) and value: value = json.loads(value)
+    return Path(*value['parts']) if value else Path(os.environ['APPDATA']) / 'openlp' / 'data'
+def songs_in(folder):
+    c = sqlite3.connect((folder / 'songs' / 'songs.sqlite').resolve().as_uri() + '?mode=ro', uri=True); n = c.execute('select count(*) from songs').fetchone()[0]; c.close(); return n
 def is_main(title): return title == 'OpenLP' or title.startswith('OpenLP - ')
 def picture(h, name):
     if not os.environ.get('PICTURES'): return
@@ -35,7 +41,11 @@ def close(p):
         for h, title in windows(p.pid): u.PostMessageW(h, 0x10, 0, 0)
         try: p.wait(2); break
         except subprocess.TimeoutExpired: pass
-def run(root, *more): return subprocess.Popen([str(exe), '-p', '-P', str(root), '-l', 'info', *map(str, more)], cwd=str(root))
+def run(root, *more):
+    # A connection to the program which was closed before can not be used again
+    http.close(); process = subprocess.Popen([str(exe), '-p', '-P', str(root), '-l', 'info', *map(str, more)], cwd=str(root))
+    # If this script fails, the next check still finds no other OpenLP
+    atexit.register(lambda: process.poll() is None and process.kill()); return process
 ORDINARY = {'core/has run wizard': True, 'core/application version': version, 'core/last version test': yesterday, 'api/last version test': yesterday, 'core/tour version': 4, 'settings/version': 4, **{f'{p}/status': PluginStatus.Active for p in ALL}}
 NAMES = {'ordinary day': ORDINARY, 'never checked': {**ORDINARY, 'core/last version test': '', 'api/last version test': ''}, 'after 4.0a9': {**ORDINARY, 'core/application version': '4.0a9'}, 'after 3.1.2': {**ORDINARY, 'core/application version': '3.1.2', 'core/tour version': 0},
          'service file': ORDINARY, 'started twice': ORDINARY, 'my data': None, 'first start': {}}
@@ -47,7 +57,7 @@ for name in wanted:
     if values is None:
         mine = QtCore.QSettings(QtCore.QSettings.Format.NativeFormat, QtCore.QSettings.Scope.UserScope, 'OpenLP', 'OpenLP')
         values = {k: mine.value(k) for k in mine.allKeys() if k not in ('advanced/data path', 'advanced/is portable')}; assert values, 'There are no settings'
-        values.update({'core/last version test': yesterday, 'api/last version test': yesterday}); shutil.copytree(Path(os.environ['APPDATA']) / 'openlp' / 'data', root / 'Data', dirs_exist_ok=True)
+        values.update({'core/last version test': yesterday, 'api/last version test': yesterday}); source = data_folder(mine.value('advanced/data path')); shutil.copytree(source, root / 'Data', dirs_exist_ok=True, ignore=shutil.ignore_patterns('speech', 'translationmodels')); wanted_songs = songs_in(source); print(f'the data of {source.name}: {wanted_songs} songs', flush=True)
         before = {str(k): v for k, v in values.items()}
     s = ini(root)
     for k, v in {**values, 'core/language': 'it', 'api/port': 4392, 'api/websocket port': 4393, 'api/password': 'prova-e2e', 'api/ip address': '127.0.0.1', 'core/display on monitor': False, 'advanced/enable exit confirmation': False}.items(): s.setValue(k, v)
@@ -62,6 +72,7 @@ for name in wanted:
             # "Do you want a backup?" and the like: Escape is No, or closes what is only read
             if h not in answered and title == 'Backup': answered.add(h); u.PostMessageW(h, 0x100, 0x1B, 0)
         time.sleep(.3)
+    if values is not None and name == 'my data': check('my data: all the songs are there', songs_in(root / 'Data') == wanted_songs)
     check(f'{name}: it runs', p.poll() is None, p.poll()); check(f'{name}: something is shown', bool(seen))
     if not first and p.poll() is None:
         H = {'Authorization': http.post(U + '/api/v2/core/login', json={'username': 'openlp', 'password': 'prova-e2e'}).json().get('token')}

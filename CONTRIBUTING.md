@@ -15,7 +15,7 @@ On Linux the libraries of the system which Qt and PyICU need are listed in `.git
 ```
 python -m venv .venv
 .venv\Scripts\activate          (on macOS and Linux: source .venv/bin/activate)
-pip install -e ".[bundle,screen-sharing,test]"
+pip install -c constraints.txt -e ".[bundle,screen-sharing,test]"
 python run_openlp.py
 ```
 
@@ -41,8 +41,8 @@ python run_openlp.py -p -P <an empty folder>
 **The version** comes from the tags of Git. If you downloaded a ZIP file, or your copy has no tags, set it by hand before starting, installing or building:
 
 ```
-$env:SETUPTOOLS_SCM_PRETEND_VERSION = '4.0rc1'      (PowerShell)
-export SETUPTOOLS_SCM_PRETEND_VERSION=4.0rc1        (macOS and Linux)
+$env:SETUPTOOLS_SCM_PRETEND_VERSION = '4.0rc2'      (PowerShell)
+export SETUPTOOLS_SCM_PRETEND_VERSION=4.0rc2        (macOS and Linux)
 ```
 
 ## Test it
@@ -75,9 +75,11 @@ PyInstaller only builds for the system on which it runs.
 
 | System | Command | Result, in `dist` |
 |---|---|---|
-| Windows | `pip install ".[bundle,ocr,speech,ndi,screen-sharing,translation,spellcheck,sword-bibles,mysql]"`, then `python scripts/bundle_app.py` | Installer. [Inno Setup 6](https://jrsoftware.org/isinfo.php) is needed |
+| Windows | `pip install -c constraints.txt ".[bundle,ocr,speech,ndi,screen-sharing,translation,spellcheck,sword-bibles,mysql]"`, then `python scripts/bundle_app.py` | Installer. [Inno Setup 6](https://jrsoftware.org/isinfo.php) is needed |
 | macOS | `bash scripts/build_mac.command` | Disk images |
 | Linux | like Windows, without `spellcheck` | Folder with the program |
+
+`constraints.txt` holds the versions of the libraries which were tested. The build stops if others are installed; `--other-versions` allows them.
 
 To put the Android apps into the program, copy the two files of `android/prebuilt` into `openlp/core/api/pages` before building.
 

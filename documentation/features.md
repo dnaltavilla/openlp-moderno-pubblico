@@ -86,7 +86,7 @@ The models are downloaded once, when the user asks for it. They are not in this 
 | App | Folder | Checks |
 |---|---|---|
 | OpenLP Presenter: remote, presenting, screen and sound | `android/app` | `android`, `androidvideo`, `apppair`, `phoneresume` |
-| OpenLP Singers: words of the live song and own PDF files | `android/singers` | `singersapp` |
+| OpenLP Singers: words of the live song, own PDF files and the page of the song on Innari.it | `android/singers` | `singersapp`, `singersinnari` |
 | The introduction, which is the same in both | `Guide.java`, `GuideScene.java` | `appguide` |
 
 The apps find OpenLP with `core/api/discovery.py` (UDP, ports 4320 to 4322).

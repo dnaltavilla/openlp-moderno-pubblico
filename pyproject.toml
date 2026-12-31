@@ -62,6 +62,7 @@ classifiers = [
 dependencies = [
     "alembic",
     "beautifulsoup4",
+    "certifi",
     "chardet",
     "distro; platform_system == 'Linux'",
     "flask",

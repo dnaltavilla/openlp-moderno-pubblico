@@ -68,4 +68,9 @@
     <string name="guide_pdf_text">Im zweiten Reiter können Sie dem Lied, das live ist, ein Notenblatt zuordnen. Es öffnet sich von selbst, sobald das Lied live ist. Alle Dateien finden Sie im Menü und können sie dort für ein anderes Gerät exportieren.</string>
     <string name="guide_turn_title">Blättern</string>
     <string name="guide_turn_text">Vergrößern Sie mit zwei Fingern und verschieben Sie mit einem. Ein Bluetooth-Pedal blättert um. Diese Einführung finden Sie jederzeit im Menü oben rechts.</string>
+    <string name="open_first">Zuerst öffnen</string>
+    <string name="open_first_help">Fehlt es bei einem Lied, öffnet sich das andere. Fehlt beides, wird der Text angezeigt.</string>
+    <string name="innari_missing">„%s“ ist nicht mit Innari.it verknüpft. Das Lied kann hier gesucht werden.</string>
+    <string name="innari_offline">Innari.it ist nicht erreichbar. Internetverbindung prüfen, dann hier tippen.</string>
+    <string name="innari_google">Google erlaubt seine Anmeldung nicht innerhalb einer App. Bei Innari.it mit Benutzername und Passwort anmelden.</string>
 </resources>

@@ -27,6 +27,7 @@ OpenLP.app and a disk image. PyInstaller cannot build for another system.
 Both systems also get an OpenLP which can stay beside the usual one, whatever its version, and shares nothing with it.
 
     python scripts/bundle_app.py [--without cyndilib] [--no-archive] [--no-installer]
+                                 [--other-versions]
 
 It never changes the code, it does not use the network and only writes in the folders "build" and "dist".
 """
@@ -41,7 +42,10 @@ import subprocess
 import sys
 import tempfile
 import time
+from importlib import metadata
 from pathlib import Path
+
+from packaging.requirements import Requirement
 
 ROOT = Path(__file__).resolve().parent.parent
 PREPARED = ROOT / 'build' / 'prepared'
@@ -101,6 +105,30 @@ def check(without):
     for name, error in results.items():
         print(f'{"ok" if not error else "FAILED":<8}{name} {error}')
     return not [name for name, error in results.items() if error and name not in without]
+
+
+def get_other_versions():
+    """
+    Find the libraries whose version is not the one of constraints.txt. With them the program would not be the one which
+    was tested.
+
+    :return: Texts like "numpy 2.6.0 instead of 2.5.5"
+    """
+    others = []
+    for line in (ROOT / 'constraints.txt').read_text(encoding='utf-8').splitlines():
+        if not line or line.startswith('#'):
+            continue
+        requirement = Requirement(line)
+        if requirement.marker and not requirement.marker.evaluate():
+            continue
+        try:
+            version = metadata.version(requirement.name)
+        except metadata.PackageNotFoundError:
+            # Not every component is needed
+            continue
+        if not requirement.specifier.contains(version, prereleases=True):
+            others.append(f'{requirement.name} {version} instead of {str(requirement.specifier).strip("=")}')
+    return others
 
 
 def find_inno_setup():
@@ -220,10 +248,17 @@ def main():
                                                       'as the NDI library in it is not free software.')
     parser.add_argument('--no-archive', action='store_true', help='Do not create the ZIP file')
     parser.add_argument('--revision', type=int, default=0, help='Tells copies of the same version apart')
+    parser.add_argument('--other-versions', action='store_true',
+                        help='Build also with other versions of the libraries than the tested ones')
     parser.add_argument('--no-installer', action='store_true', help='Do not create what installs OpenLP')
     args = parser.parse_args()
     if not all(app.is_file() for app in ANDROID_APPS):
         print('The remote will not offer all apps for Android, as they were not built: python scripts/build_android.py')
+    others = get_other_versions()
+    if others:
+        print('These libraries are not the ones of constraints.txt:', *others, sep='\n    ')
+        if not args.other_versions:
+            sys.exit('Install them with: python -m pip install -c constraints.txt ".[...]", or use --other-versions')
     version = prepare(args.revision)
     print(f'Building OpenLP {version}...')
     subprocess.run([sys.executable, '-m', 'PyInstaller', '--noconfirm', '--log-level', 'WARN', '--distpath', str(DIST),

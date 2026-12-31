@@ -19,7 +19,7 @@ git clone <address of this repository>
 cd <its folder>
 python -m venv .venv
 .venv\Scripts\activate          (on macOS and Linux: source .venv/bin/activate)
-pip install -e ".[bundle,screen-sharing,test]"
+pip install -c constraints.txt -e ".[bundle,screen-sharing,test]"
 python run_openlp.py
 ```
 
