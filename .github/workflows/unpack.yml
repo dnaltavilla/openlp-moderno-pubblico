@@ -1,0 +1,22 @@
+name: unpack
+# Used once: the changes of 4.0 RC2
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Change the files
+        run: |
+          echo "f7a1ff19202bd647a8ea8cb8ed73f8aff630c220ad64e1bd2ec2bf760b7c2503  update.tar.xz" | sha256sum --check
+          mv update.tar.xz "$RUNNER_TEMP/"
+          tar xf "$RUNNER_TEMP/update.tar.xz"
+          git add -A .
+          test "$(git ls-files | grep -vc '^\.github/')" = "1377"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "OpenLP 4.0 RC2: the page of the live song on Innari.it in OpenLP Singers, and corrections"
+          git push
