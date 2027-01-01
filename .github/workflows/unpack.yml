@@ -1,0 +1,24 @@
+name: unpack
+# Used once: the changes of 4.0 RC3
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Change the files
+        run: |
+          cat update.tar.xz.0 update.tar.xz.1 > update.tar.xz
+          rm update.tar.xz.0 update.tar.xz.1
+          echo "e1b89b934e447e4d7482632bd60b80cf46699d064486234a4193978d00f1dabb  update.tar.xz" | sha256sum --check
+          mv update.tar.xz "$RUNNER_TEMP/"
+          tar xf "$RUNNER_TEMP/update.tar.xz"
+          git add -A .
+          test "$(git ls-files | grep -vc '^\.github/')" = "1405"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "OpenLP 4.0 RC3: duplicate songs with rules, suspended devices, a forgiving song search, and corrections"
+          git push
