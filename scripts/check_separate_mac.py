@@ -43,6 +43,7 @@ SUPPORT = Path.home() / 'Library' / 'Application Support'
 OTHER_PORT, PORT = 4316, 4326
 START_TIME = 240
 LIVE_TIME = 60
+LAYOUT_TIME = 90
 IN_FRONT = 'return unix id of first process whose frontmost is true'
 
 
@@ -226,6 +227,13 @@ def main():
         other_token = ask(OTHER_PORT, 'POST', 'core/login', login)['token']
         song = ask(OTHER_PORT, 'POST', 'songs/parse', {'text': 'Prova\n\n1) Uno due tre'}, other_token)
         ask(OTHER_PORT, 'POST', 'songs/', {**song, 'authors': []}, other_token)
+        # It saves where its own panels are some seconds after the start, which must not look like a change by the other
+        begin = time.monotonic()
+        while 'user interface.main window geometry' not in get_settings('OpenLP') and \
+                time.monotonic() - begin < LAYOUT_TIME:
+            time.sleep(1)
+        check('it saves where its panels are', 'user interface.main window geometry' in get_settings('OpenLP'),
+              f'{time.monotonic() - begin:.0f} s')
         time.sleep(10)
         files, settings = get_files(), get_settings('OpenLP')
         check('it has data and settings', any(name.endswith('songs.sqlite') for name in files) and
