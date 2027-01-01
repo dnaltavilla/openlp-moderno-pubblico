@@ -23,6 +23,7 @@ The settings of the livestream
 """
 import copy
 import html
+from functools import partial
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
@@ -62,6 +63,8 @@ BIBLE_VERSES = (
      'Surely goodness and mercy shall follow me all the days of my life.'))
 # What is easier to understand with a picture of every choice
 PICTURES = ['content', 'translation_position', 'parts_layout', 'align', 'valign', 'band']
+# The effects which are switched on and off. Their size is zero when they are off.
+SWITCHED = ['outline', 'shadow']
 SUFFIXES = {
     'fade': ' ms', **dict.fromkeys((
         'line_spacing', 'translation_size', 'footer_size', 'shadow_opacity', 'band_opacity', 'margin_left',
@@ -276,6 +279,9 @@ class OutputWidget(QtWidgets.QWidget):
         self.styles = {}
         self.is_loading = False
         self.widgets = {}
+        # The boxes of the effects, and the sizes which they had before
+        self.switches = {}
+        self.last_sizes = {}
         self.labels = self.get_labels()
         layout = QtWidgets.QVBoxLayout(self)
         form = QtWidgets.QFormLayout()
@@ -436,9 +442,9 @@ class OutputWidget(QtWidgets.QWidget):
             'margin_right': (translate('OpenLP.StreamTab', 'Right margin:'), None),
             'margin_top': (translate('OpenLP.StreamTab', 'Top margin:'), None),
             'margin_bottom': (translate('OpenLP.StreamTab', 'Bottom margin:'), None),
-            'outline': (translate('OpenLP.StreamTab', 'Outline:'), None),
+            'outline': (translate('OpenLP.StreamTab', 'Outline'), None),
             'outline_color': (translate('OpenLP.StreamTab', 'Color of the outline:'), None),
-            'shadow': (translate('OpenLP.StreamTab', 'Shadow:'), None),
+            'shadow': (translate('OpenLP.StreamTab', 'Shadow'), None),
             'shadow_color': (translate('OpenLP.StreamTab', 'Color of the shadow:'), None),
             'shadow_opacity': (translate('OpenLP.StreamTab', 'Opacity of the shadow:'), None),
             'band': (translate('OpenLP.StreamTab', 'Behind the text:'), [
@@ -525,17 +531,18 @@ class OutputWidget(QtWidgets.QWidget):
         tabs = self.option_tabs = PageTabs(page)
         tabs.addTab(self.gallery, translate('OpenLP.StreamTab', 'Styles'))
         groups = [
-            (translate('OpenLP.StreamTab', 'Text'), 'content', 'uppercase', 'footer'),
-            (translate('OpenLP.StreamTab', 'Split text'), 'parts_from', 'parts_gap'),
-            (translate('OpenLP.StreamTab', 'Lines and translation'), 'line_spacing', 'footer_size'),
-            (translate('OpenLP.StreamTab', 'Position'), 'align', 'margin_bottom'),
-            (translate('OpenLP.StreamTab', 'Effects'), 'outline', 'background_color'),
-            (translate('OpenLP.StreamTab', 'Movement'), 'rate', 'fade')]
+            (translate('OpenLP.StreamTab', 'Text'), ('content', 'footer'), ('outline', 'shadow_opacity')),
+            (translate('OpenLP.StreamTab', 'Split text'), ('parts_from', 'parts_gap')),
+            (translate('OpenLP.StreamTab', 'Lines and translation'), ('line_spacing', 'footer_size')),
+            (translate('OpenLP.StreamTab', 'Position'), ('align', 'margin_bottom')),
+            (translate('OpenLP.StreamTab', 'Background'), ('band', 'background_color')),
+            (translate('OpenLP.StreamTab', 'Movement'), ('rate', 'fade'))]
         names = list(OPTIONS)
-        for title, *limits in groups:
+        for title, *ranges in groups:
             content = QtWidgets.QWidget(tabs)
             grid = QtWidgets.QGridLayout(content)
-            group_names = names[names.index(limits[0]):names.index(limits[-1]) + 1]
+            group_names = [name for first, last in ranges
+                           for name in names[names.index(first):names.index(last) + 1]]
             # The pictures need the whole width
             pictures = [name for name in group_names if name in PICTURES]
             for index, name in enumerate(pictures):
@@ -549,7 +556,7 @@ class OutputWidget(QtWidgets.QWidget):
             grid.setColumnStretch(3, 1 if half < len(group_names) else 0)
             grid.setHorizontalSpacing(12)
             tabs.addTab(content, title)
-            if limits[-1] == 'fade':
+            if 'fade' in group_names:
                 self.movement_page = content
                 label = QtWidgets.QLabel(translate(
                     'OpenLP.StreamTab', 'The example above goes on by itself, so you can see the change.'), content)
@@ -654,11 +661,29 @@ class OutputWidget(QtWidgets.QWidget):
                 for index, value in enumerate(limits):
                     widget.addItem(choices[index] if choices else str(value), value)
             widget.currentIndexChanged.connect(self.on_option_changed)
-        label = QtWidgets.QLabel(text, parent)
-        label.setBuddy(widget)
+        if name in SWITCHED:
+            label = self.switches[name] = QtWidgets.QCheckBox(text, parent)
+            label.toggled.connect(partial(self.on_switch_toggled, name))
+        else:
+            label = QtWidgets.QLabel(text, parent)
+            label.setBuddy(widget)
         grid.addWidget(label, row, column)
         grid.addWidget(widget, row, column + 1)
         self.widgets[name] = widget
+
+    def on_switch_toggled(self, name, is_checked):
+        """
+        An effect is switched on or off. Its size is kept for when it is switched on again.
+
+        :param name: The name of the option
+        :param is_checked: Whether the text has it
+        """
+        widget = self.widgets[name]
+        if not is_checked:
+            self.last_sizes[name] = widget.value() or self.last_sizes.get(name)
+            widget.setValue(0)
+        elif not widget.value():
+            widget.setValue(self.last_sizes.get(name) or OPTIONS[name][0])
 
     def _create_slide_page(self):
         """
@@ -678,6 +703,10 @@ class OutputWidget(QtWidgets.QWidget):
         self.transparent_check_box.setToolTip(translate(
             'OpenLP.StreamTab', 'The program which receives it can put the text over the camera.'))
         form.addRow(self.transparent_check_box)
+        self.shadow_check_box = QtWidgets.QCheckBox(translate('OpenLP.StreamTab', 'Shadow of the text'), page)
+        self.shadow_check_box.setToolTip(translate(
+            'OpenLP.StreamTab', 'Without it, this output has no shadow even if the theme has one.'))
+        form.addRow(self.shadow_check_box)
         info_label = QtWidgets.QLabel(translate(
             'OpenLP.StreamTab', 'This also shows pictures, but it needs more memory and processor than only the text.'),
             page)
@@ -738,6 +767,9 @@ class OutputWidget(QtWidgets.QWidget):
             return
         style = self.get_style()
         has_translation = style['content'] != 'original'
+        for name, switch in self.switches.items():
+            with QtCore.QSignalBlocker(switch):
+                switch.setChecked(style[name] > 0)
         for names, is_enabled in (
                 (('language',), has_translation),
                 (('translation_position', 'translation_size', 'translation_color', 'translation_italic'),
@@ -746,7 +778,8 @@ class OutputWidget(QtWidgets.QWidget):
                 (('parts_gap',), style['parts'] > 1 and style['parts_layout'] != 'free'),
                 (('bold', 'italic'), not style['font_style']),
                 (('overflow',), style['max_lines'] > 0), (('footer_size',), style['footer']),
-                (('outline_color',), style['outline'] > 0), (('shadow_color', 'shadow_opacity'), style['shadow'] > 0),
+                (('outline', 'outline_color'), style['outline'] > 0),
+                (('shadow', 'shadow_color', 'shadow_opacity'), style['shadow'] > 0),
                 (('band_color', 'band_opacity', 'band_padding'), style['band'] != 'none'),
                 (('band_radius',), style['band'] == 'text'),
                 (('background_color',), style['background'] == 'color')):
@@ -1013,6 +1046,7 @@ class OutputWidget(QtWidgets.QWidget):
         self.kind_combo_box.setCurrentIndex(KINDS.index(output['kind']))
         self.hide_check_box.setChecked(output['hide'])
         self.transparent_check_box.setChecked(output['transparent'])
+        self.shadow_check_box.setChecked(output['shadow'])
         for combo_box, theme in ((self.theme_combo_box, output['theme']),
                                  (self.bible_theme_combo_box, output['bible_theme'])):
             combo_box.clear()
@@ -1039,7 +1073,8 @@ class OutputWidget(QtWidgets.QWidget):
         style, bible_style = self.get_styles()
         return {'enabled': self.enabled_check_box.isChecked(), 'name': self.name_edit.text().strip() or 'OpenLP',
                 'kind': self.kind_combo_box.currentData(), 'theme': self.theme_combo_box.currentData(),
-                'transparent': self.transparent_check_box.isChecked(), 'hide': self.hide_check_box.isChecked(),
+                'transparent': self.transparent_check_box.isChecked(),
+                'shadow': self.shadow_check_box.isChecked(), 'hide': self.hide_check_box.isChecked(),
                 'size': self.slide_size.value, 'style': style,
                 'has_bible_style': self.bible_check_box.isChecked(), 'bible_style': bible_style,
                 'bible_theme': self.bible_theme_combo_box.currentData()}

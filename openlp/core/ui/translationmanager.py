@@ -32,7 +32,7 @@ from PySide6 import QtCore, QtWidgets
 from openlp.core.common.i18n import LanguageManager, translate
 from openlp.core.common.mixins import LogMixin, RegistryProperties
 from openlp.core.common.registry import RegistryBase
-from openlp.core.lib import translation
+from openlp.core.lib import hebrew, translation
 from openlp.core.threading import ThreadWorker, is_thread_finished, run_thread
 from openlp.core.ui.notices import show_beside, tell
 
@@ -176,7 +176,16 @@ class TranslationManager(QtCore.QObject, RegistryBase, LogMixin, RegistryPropert
         :param slides: The lines of every slide
         """
         default = self.settings.value('translation/source') or LanguageManager.get_language()[:2]
-        return translation.detect_languages(slides, default)
+        result = translation.detect_languages(slides, default)
+        chosen = [self.store.get_source(lines) if lines else None for lines in slides]
+        # A Hebrew song can have verses in another language, which are not taken for Hebrew
+        others = [source == hebrew.CODE and language != source and bool(translation.detect_other_language(lines))
+                  for lines, source, language in zip(slides, chosen, result)]
+        if all(others):
+            # The user knows better
+            others = [False] * len(slides)
+        return [source if source and not is_other else language
+                for source, is_other, language in zip(chosen, others, result)]
 
     @staticmethod
     def _get_pairs(slides, sources, language):
@@ -315,8 +324,7 @@ class TranslationManager(QtCore.QObject, RegistryBase, LogMixin, RegistryPropert
         missing, sources = [lines for lines, _ in missing], [source for _, source in missing]
         if all(source == language for source in all_sources):
             if not is_quiet:
-                self.main_window.information_message(
-                    translate('OpenLP.TranslationManager', 'Translation'),
+                self.main_window.toasts.show(
                     translate('OpenLP.TranslationManager', 'This text is already in this language: {language}').format(
                         language=translation.get_language_name(language)))
             return
@@ -488,8 +496,7 @@ class TranslationManager(QtCore.QObject, RegistryBase, LogMixin, RegistryPropert
         :param on_ready: Called when they are there
         """
         if DOWNLOAD_THREAD in self.application.worker_threads:
-            self.main_window.information_message(
-                translate('OpenLP.TranslationManager', 'Translation'),
+            self.main_window.toasts.show(
                 translate('OpenLP.TranslationManager', 'Another language package is being downloaded.'))
             return
         self.progress_dialog = QtWidgets.QProgressDialog(

@@ -135,6 +135,32 @@ def get_name(device_id):
     return next((device['name'] for device in _load() if device['id'] == device_id), None)
 
 
+def is_suspended(token):
+    """
+    Has the user of the computer taken the access from this device? It keeps its key, so that it can be given back.
+    """
+    device_id = find_device(token)
+    return device_id is not None and any(device['id'] == device_id and device.get('suspended') is True
+                                         for device in _load())
+
+
+def set_suspended(device_id, is_it):
+    """
+    Take the access from a device, or give it back
+
+    :param device_id: The id of the device
+    :param is_it: Can it do nothing from now on?
+    """
+    with _lock:
+        devices = _load()
+        for device in devices:
+            if device['id'] == device_id:
+                device.pop('suspended', None)
+                if is_it:
+                    device['suspended'] = True
+        _save(devices)
+
+
 def allow_everything(device_id):
     """
     A device which was let in with a code has now used the password

@@ -110,9 +110,13 @@ def test_uncertain():
 
 def test_sounds_like():
     """Test the names which the recogniser does not know"""
+    reference, = find_references('sonia capitolo uno')
+    assert reference.key == (36, 1, (), False)
+    assert reference.confidence < 0.6
+    # Nobody else is followed by a chapter and a verse
     reference, = find_references('sonia capitolo uno versetto due')
     assert reference.key == (36, 1, (2,), False)
-    assert reference.confidence < 0.6
+    assert 0.6 < reference.confidence < 0.7
     assert find_references('sonia ha tre anni') == []
 
 
@@ -188,6 +192,10 @@ def test_number_after_name(text, expected):
     ('secondo che ventidue', 'secondo cronache ventidue', True),
     ('prima tessalonicesi quadro', 'prima tessalonicesi quattro', True),
     ('malattia tre', 'malachia tre', True),
+    ('luca capitolo quindici versi che undici', 'luca capitolo quindici versetto undici', True),
+    ('michea capitolo sei versi toto', 'michea capitolo sei versetto otto', True),
+    ('chiuda versetto venti', 'giuda versetto venti', True),
+    ('luca capitolo sei', 'luca capitolo sei versetto otto', False),
     ('canto numero ventidue', 'santo numeri ventidue', False),
     ('giovanni a cinque anni', 'giovanni cinque', False),
     ('primo corinzi capitolo tredici versetto quattro', 'primo re capitolo tredici versetto quattro', False),
@@ -234,3 +242,63 @@ def test_chapter_without_its_word(text, key):
 def test_common_words_stay_uncertain(text):
     """The name of a person or a common word with a number is not enough"""
     assert all(reference.confidence < 0.6 for reference in find_references(text, 'it'))
+
+
+def test_correct_name():
+    """The numbers of the first time and the name of the second time are put together"""
+    assert choose_text('malattia tre dieci', 'malachia dieci') == 'malachia tre dieci'
+
+
+@pytest.mark.parametrize('text, key', [
+    ('malachia terzo capitolo', (39, 3, (), False)), ('nel terzo capitolo di malachia', (39, 3, (), False)),
+    ('luca quindicesimo capitolo undicesimo versetto', (42, 15, (11,), False)),
+    ('al ventitreesimo capitolo di luca', (42, 23, (), False)),
+    ("luca quindici versetti dall'undici al trentadue", (42, 15, (11, 32), True)),
+    ("luca capitolo quindici dall'undici all'otto", (42, 15, (11,), False)),
+    ('malattia capitolo tre versetto dieci', (39, 3, (10,), False)),
+    ('malattia capitolo tre perfetto dieci', (39, 3, (10,), False)),
+    ('malacchia capitolo tre versetto dieci', (39, 3, (10,), False)),
+    ('non capitolo uno versetto sette', (34, 1, (7,), False)),
+    ('secondo re terzo capitolo', (12, 3, (), False))])
+def test_said_or_heard_in_another_way(text, key):
+    """What is really said, and what the recogniser writes for a name it does not know"""
+    reference, = find_references(text, 'it')
+    assert reference.key == key
+    assert reference.confidence >= 0.6
+
+
+@pytest.mark.parametrize('text', ['questa malattia di tre anni', 'leggiamo questo capitolo tre versetto due',
+                                  'non capitolo uno', 'il primo riguarda il capitolo due', 'una lunga malattia'])
+def test_nothing_is_guessed(text):
+    """Words before a chapter are not always a book"""
+    assert all(reference.confidence < 0.5 for reference in find_references(text, 'it'))
+
+
+@pytest.mark.parametrize('text, second_text, book, chapter, verses', [
+    ('capitolo due versetto cinque', 'a geo capitolo due versetto cinque', 37, 2, (5,)),
+    ('il profeta al capitolo due versetto cinque', 'profeta geo capitolo due versetto cinque', 37, 2, (5,)),
+    ('via capitolo uno versetto sette', 'abd dia capitolo uno versetto sette', 31, 1, (7,)),
+    ('non capitolo uno versetto sette', 'nahum capitolo uno versetto sette', 34, 1, (7,)),
+    ('sonia due cinque', 'so fonia due cinque', 36, 2, (5,)),
+    # The first time it was another book
+    ('dal libro del profeta gioele capitolo due versetto cinque',
+     'libro dei profeta geo capitolo due versetto cinque', 37, 2, (5,))])
+def test_names_which_the_recogniser_does_not_have(text, second_text, book, chapter, verses):
+    """Test the names for which it only has other words"""
+    references = find_references(choose_text(text, second_text), 'it')
+    assert [(reference.book_id, reference.chapter, reference.verses) for reference in references] == \
+        [(book, chapter, verses)]
+
+
+@pytest.mark.parametrize('text, second_text', [
+    ('il gelo di due giorni fa', 'il geo di due giovanni'),
+    ('capitolo due versetto cinque', 'capitolo due versetto cinque')])
+def test_stand_ins_do_not_invent_books(text, second_text):
+    """Test that the other words are not always names"""
+    assert find_references(choose_text(text, second_text), 'it') == []
+
+
+def test_phrases_are_known():
+    """Test that the recogniser gets the other words, and that the names which it has stay"""
+    phrases = get_reference_phrases()
+    assert {'a geo', 'ab dia capitolo', 'nahum', 'so fonia', 'gioele', 'isaia'} <= set(phrases)

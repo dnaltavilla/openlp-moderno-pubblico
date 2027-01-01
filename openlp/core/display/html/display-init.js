@@ -1,11 +1,55 @@
 /*jshint esversion: 9 */
+// How long the words wait for the picture of their theme, in milliseconds
+const PICTURE_PATIENCE = 1000;
+
 class CommunicationBridge {
     constructor() {
         this.target = null;
         this.initOptions = null;
+        // What has to wait for the picture of a theme, or null when nothing waits
+        this.waitingActions = null;
     }
-    
+
     requestAction(action, ...values) {
+        if (this.waitingActions) {
+            this.waitingActions.push([action, values]);
+            return undefined;
+        }
+        const picture = action == 'setTextSlides' && this.target && this.target.getMissingPicture &&
+            this.target.getMissingPicture();
+        if (picture) {
+            // Without this the words are seen for a moment without anything behind them. What was there before stays.
+            const waitingActions = this.waitingActions = [[action, values]];
+            const goOn = () => {
+                if (this.waitingActions === waitingActions) {
+                    this.finishWaiting();
+                }
+            };
+            picture.then(goOn, goOn);
+            setTimeout(goOn, PICTURE_PATIENCE);
+            return undefined;
+        }
+        return this._doAction(action, ...values);
+    }
+
+    /**
+     * Do something at once, after everything which was asked for before. This is for who needs the answer.
+     */
+    requestActionNow(action, ...values) {
+        this.finishWaiting();
+        return this._doAction(action, ...values);
+    }
+
+    /**
+     * Do what has waited, in the same order
+     */
+    finishWaiting() {
+        const actions = this.waitingActions || [];
+        this.waitingActions = null;
+        actions.forEach(([action, values]) => this._doAction(action, ...values));
+    }
+
+    _doAction(action, ...values) {
         if (action == 'init') {
             this.initOptions = (values && values[0]) || null;
         }
@@ -23,6 +67,7 @@ class CommunicationBridge {
     }
 
     requestActionAsync(action, returnEvent, ...values) {
+        this.finishWaiting();
         let returnValue;
         if (this.target) {
             returnValue = this.target._handleNativeCall(action, ...values);
@@ -96,6 +141,7 @@ window.initCommunicationBridge = () => {
     var communicationBridge = new CommunicationBridge();
     window.communicationBridge = communicationBridge;
     window.requestAction = communicationBridge.requestAction.bind(communicationBridge);
+    window.requestActionNow = communicationBridge.requestActionNow.bind(communicationBridge);
     window.requestActionAsync = communicationBridge.requestActionAsync.bind(communicationBridge);
     window.isReady = communicationBridge.isReady.bind(communicationBridge);
 };

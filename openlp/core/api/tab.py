@@ -31,8 +31,8 @@ from time import sleep
 from PySide6 import QtCore, QtGui, QtWidgets
 
 from openlp.core.api.deploy import download_and_install, download_version_info, get_installed_version, is_newer
-from openlp.core.api.devices import forget_all_devices, forget_device, get_devices, rename_device
-from openlp.core.api.presence import presence
+from openlp.core.api.devicelist import DeviceList
+from openlp.core.api.devices import forget_all_devices
 from openlp.core.api.lib import create_password
 from openlp.core.common import get_network_interfaces
 from openlp.core.common.i18n import translate
@@ -158,32 +158,9 @@ class ApiTab(SettingsTab):
         self.devices_group_box = QtWidgets.QGroupBox(self.left_column)
         self.devices_group_box.setObjectName('devices_group_box')
         self.devices_layout = QtWidgets.QVBoxLayout(self.devices_group_box)
-        self.devices_label = QtWidgets.QLabel(self.devices_group_box)
-        self.devices_label.setWordWrap(True)
-        self.devices_layout.addWidget(self.devices_label)
-        self.devices_list = QtWidgets.QTreeWidget(self.devices_group_box)
-        self.devices_list.setObjectName('devices_list')
-        self.devices_list.setRootIsDecorated(False)
-        self.devices_list.setColumnCount(3)
-        self.devices_list.setMaximumHeight(150)
-        self.devices_list.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection)
-        self.devices_list.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.devices_layout.addWidget(self.devices_list)
-        self.online_label = QtWidgets.QLabel(self.devices_group_box)
-        self.online_label.setObjectName('online_label')
-        self.online_label.setTextFormat(QtCore.Qt.TextFormat.PlainText)
-        self.online_label.setWordWrap(True)
-        self.devices_layout.addWidget(self.online_label)
-        self.online_timer = QtCore.QTimer(self)
-        self.online_timer.setInterval(1000)
-        self.online_timer.timeout.connect(self.show_online)
-        self.devices_buttons_layout = QtWidgets.QHBoxLayout()
-        self.rename_device_button = QtWidgets.QPushButton(self.devices_group_box)
-        self.remove_device_button = QtWidgets.QPushButton(self.devices_group_box)
-        self.devices_buttons_layout.addWidget(self.rename_device_button)
-        self.devices_buttons_layout.addWidget(self.remove_device_button)
-        self.devices_buttons_layout.addStretch()
-        self.devices_layout.addLayout(self.devices_buttons_layout)
+        self.device_list = DeviceList(self.devices_group_box)
+        self.device_list.tree.setMaximumHeight(150)
+        self.devices_layout.addWidget(self.device_list)
         self.ask_name_check_box = QtWidgets.QCheckBox(self.devices_group_box)
         self.devices_layout.addWidget(self.ask_name_check_box)
         self.access_check_box = QtWidgets.QCheckBox(self.devices_group_box)
@@ -256,11 +233,6 @@ class ApiTab(SettingsTab):
         self.password_button.clicked.connect(lambda: self.password.setText(create_password()))
         self.password.textChanged.connect(self.update_login_warning)
         self.user_login_group_box.toggled.connect(self.update_login_warning)
-        self.devices_list.itemSelectionChanged.connect(self.update_device_buttons)
-        self.devices_list.itemChanged.connect(self.on_device_renamed)
-        self.rename_device_button.clicked.connect(
-            lambda: self.devices_list.editItem(self.devices_list.selectedItems()[0], 0))
-        self.remove_device_button.clicked.connect(self.on_remove_device_clicked)
         self.install_button.clicked.connect(self.on_install_button_clicked)
         self.check_for_updates_button.clicked.connect(self.on_check_for_updates_button_clicked)
 
@@ -295,12 +267,7 @@ class ApiTab(SettingsTab):
         self.access_check_box.setToolTip(translate(
             'OpenLP.APITab', 'Who has neither the code nor the password can ask for access. Nobody gets in before you '
             'have allowed it on this computer.'))
-        self.devices_list.setHeaderLabels([translate('OpenLP.APITab', 'Device'),
-                                           translate('OpenLP.APITab', 'Last used'),
-                                           translate('OpenLP.APITab', 'Now')])
-        self.rename_device_button.setText(translate('OpenLP.APITab', 'Rename'))
-        self.remove_device_button.setText(translate('OpenLP.APITab', 'Remove'))
-        self.remove_device_button.setToolTip(translate('OpenLP.APITab', 'The device has to log in again.'))
+        self.device_list.retranslate_ui()
         self.web_remote_group_box.setTitle(translate('RemotePlugin.RemoteTab', 'Web Remote'))
         self.check_for_updates_button.setText(translate('RemotePlugin.RemoteTab', 'Check for Updates'))
         self.install_button.setText(translate('RemotePlugin.RemoteTab', 'Install'))
@@ -394,94 +361,6 @@ class ApiTab(SettingsTab):
         self.login_warning_label.setText(text)
         self.login_warning_label.setVisible(bool(text))
 
-    def load_devices(self):
-        """
-        Show the devices which do not have to log in
-        """
-        self.devices_list.blockSignals(True)
-        self.devices_list.clear()
-        for device in get_devices():
-            used = QtCore.QDateTime.fromSecsSinceEpoch(device['used'])
-            item = QtWidgets.QTreeWidgetItem([device['name'], QtCore.QLocale().toString(
-                used, QtCore.QLocale.FormatType.ShortFormat)])
-            item.setData(0, QtCore.Qt.ItemDataRole.UserRole, device['id'])
-            item.setFlags(item.flags() | QtCore.Qt.ItemFlag.ItemIsEditable)
-            self.devices_list.addTopLevelItem(item)
-        self.devices_list.resizeColumnToContents(0)
-        self.devices_list.resizeColumnToContents(1)
-        self.devices_list.blockSignals(False)
-        has_devices = self.devices_list.topLevelItemCount() > 0
-        self.devices_list.setVisible(has_devices)
-        self.rename_device_button.setVisible(has_devices)
-        self.remove_device_button.setVisible(has_devices)
-        self.devices_label.setText(
-            translate('OpenLP.APITab', 'They open the web remote without a password. Changing the password removes '
-                      'them all.') if has_devices else
-            translate('OpenLP.APITab', 'None. Choose "Remember this device" when you log in on a phone or a tablet.'))
-        self.update_device_buttons()
-        self.show_online()
-
-    def show_online(self):
-        """
-        Show who is connected now
-        """
-        visitors = presence.get_visitors()
-        online = {visitor.device_id for visitor in visitors if visitor.device_id}
-        known = set()
-        self.devices_list.blockSignals(True)
-        for row in range(self.devices_list.topLevelItemCount()):
-            item = self.devices_list.topLevelItem(row)
-            device_id = item.data(0, QtCore.Qt.ItemDataRole.UserRole)
-            known.add(device_id)
-            text = '\u25cf ' + translate('OpenLP.APITab', 'Connected') if device_id in online else ''
-            if item.text(2) != text:
-                item.setText(2, text)
-                item.setForeground(2, QtGui.QBrush(QtGui.QColor('#1f8a4c')))
-        self.devices_list.blockSignals(False)
-        others = [visitor.name for visitor in visitors if visitor.device_id not in known]
-        text = translate('OpenLP.APITab', 'Connected now: {count}').format(count=len(visitors))
-        if others:
-            text += '\n' + translate('OpenLP.APITab', 'Not in the list: {names}').format(names=', '.join(others))
-        self.online_label.setText(text)
-
-    def showEvent(self, event):
-        """
-        Follow who comes and goes, only while the user can see it
-        """
-        super().showEvent(event)
-        self.show_online()
-        self.online_timer.start()
-
-    def hideEvent(self, event):
-        """
-        Nobody looks at it
-        """
-        super().hideEvent(event)
-        self.online_timer.stop()
-
-    def update_device_buttons(self):
-        """
-        Only what is possible can be clicked
-        """
-        count = len(self.devices_list.selectedItems())
-        self.rename_device_button.setEnabled(count == 1)
-        self.remove_device_button.setEnabled(count > 0)
-
-    def on_device_renamed(self, item, column):
-        """
-        The user has typed another name for a device
-        """
-        rename_device(item.data(0, QtCore.Qt.ItemDataRole.UserRole), item.text(0))
-        self.load_devices()
-
-    def on_remove_device_clicked(self):
-        """
-        The selected devices have to log in again. This is done at once, as it is urgent when a phone has been lost.
-        """
-        for item in self.devices_list.selectedItems():
-            forget_device(item.data(0, QtCore.Qt.ItemDataRole.UserRole))
-        self.load_devices()
-
     def set_server_states(self):
         """
         Update the display with the current state of the servers
@@ -537,7 +416,7 @@ class ApiTab(SettingsTab):
         self.set_urls()
         self.set_server_states()
         self.update_login_warning()
-        self.load_devices()
+        self.device_list.load()
 
     def save(self):
         """

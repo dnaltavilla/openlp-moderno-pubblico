@@ -25,7 +25,7 @@ import pytest
 
 from openlp.core.db.manager import DBManager
 from openlp.plugins.songs.lib import clean_song, duplicates, upgrade
-from openlp.plugins.songs.lib.db import Author, Song, SongBook, init_schema
+from openlp.plugins.songs.lib.db import Author, Song, init_schema
 from openlp.plugins.songs.lib.openlyricsxml import SongXML
 from openlp.plugins.songs.lib.versions import count_songs, get_innari_source, get_versions, join_versions, \
     set_default_version
@@ -153,31 +153,6 @@ def test_save_copy(manager, settings, tmp_path):
     assert Path(path).parent == tmp_path / 'new' and path.stat().st_size > 1000
 
 
-def test_choose_songs(manager):
-    """One song book decides about the default version, and another one about Innari.it"""
-    def make(title, text, number=None, book=None):
-        """Save a song which is in a song book"""
-        song = make_song(manager, title, text, number)
-        if book:
-            song.add_songbook_entry(manager.get_object_filtered(SongBook, SongBook.name == book) or
-                                    SongBook(name=book, publisher=''), '7')
-            manager.save_object(song)
-        return song
-    old, blue, red = make('A', GRACE), make('B', GRACE + ' x', 1, 'Blu'), make('C', GRACE + ' y', 2, 'Rosso ')
-    songs = [old, blue, red]
-    assert duplicates.choose_songs(songs) == (None, None)
-    assert duplicates.choose_songs(songs, innari_master='Blu') == (blue, 1)
-    assert duplicates.choose_songs(songs, duplicates.NOT_INNARI, 'Rosso') == (old, 2)
-    assert duplicates.choose_songs(songs, 'Blu') == (blue, 1)
-    assert duplicates.choose_songs(songs, 'Blu', 'Rosso') == (blue, 2)
-    assert duplicates.choose_songs(songs, 'Verde') == (None, None)
-    assert duplicates.choose_songs([old, blue], 'Verde') == (old, None)
-    # Two different ones of the same book: the user has to choose
-    other = make('D', GRACE + ' z', None, 'Blu')
-    assert duplicates.choose_songs([old, blue, other], 'Blu') == (None, None)
-    assert duplicates.choose_songs([old, blue, make('E', GRACE + ' x', None, 'Blu')], 'Blu') == (blue, None)
-
-
 def test_stop_keeping_apart(manager, settings):
     """Songs which were kept apart by mistake are found and come back"""
     songs = [make_song(manager, 'A', GRACE), make_song(manager, 'B', GRACE.replace('cieco', 'sordo'))]
@@ -203,15 +178,6 @@ def test_difference(manager):
     texts = duplicates.compare(one, chords)
     assert texts[0] == texts[1] and '<span' not in texts[0] and '[E]' not in texts[1]
     assert duplicates.have_same_lyrics([one, chords, order]) and not duplicates.have_same_lyrics([one, layout])
-
-
-def test_propose_songs(manager):
-    """Something is always proposed, also when the rules do not decide"""
-    plain, first, second = songs = [make_song(manager, 'A', GRACE + str(number), number or None)
-                                    for number in range(3)]
-    assert duplicates.propose_songs(songs) == (plain, 1)
-    assert duplicates.propose_songs([second, first]) == (first, 1)
-    assert duplicates.propose_songs([plain, plain]) == (plain, None)
 
 
 def test_count_songs(manager):

@@ -44,7 +44,7 @@ def scenario(check, spin, root):
         for n, ref, chapters in (('Giovanni', 43, 3), ('Romani', 45, 8), ('Salmi', 19, 23), ('1 Corinzi', 46, 13)):
             book = b.create_book(n, ref, 2); [b.create_verse(book.id, c, v, f'{n} testo {c} {v}') for c in range(1, chapters + 1) for v in range(1, 40)]
         b.session.commit(); m.reload_bibles(); bibles.reload_bibles()
-        speech.Microphone.start = lambda self: setattr(self, 'input', object()); form = bibles.on_listen_click(); form.language_combo_box.setCurrentIndex(0); form.start_button.click(); [spin(200) for _ in range(100) if form.status_label.text().startswith(('Getting', 'Prep'))]
+        speech.Microphone.start = lambda self: setattr(self, 'input', type('Input', (), {'close': lambda s: None})()); form = bibles.on_listen_click(); form.language_combo_box.setCurrentIndex(0); form.start_button.click(); [spin(200) for _ in range(100) if form.status_label.text().startswith(('Getting', 'Prep'))]
         sound = b''.join(wave.open(os.path.join(data, 'tts', f'it{i}.wav')).readframes(10 ** 8) + bytes(16000) for i in range(1, 8)); place = [0]; talk = QtCore.QTimer(interval=100, timerType=QtCore.Qt.TimerType.PreciseTimer)
         def say(): form.on_sound(sound[place[0]:place[0] + 3200]); place[0] = (place[0] + 3200) % (len(sound) - 3200)
         print('listening', form.status_label.text()); talk.timeout.connect(lambda: form.on_sound(bytes(3200))); talk.start(); measure('song, listening to silence'); talk.timeout.disconnect(); talk.timeout.connect(say); measure('song, listening to speech'); talk.stop(); form.close(); spin(1500); measure('song, listening ended'); form = bibles.on_listen_click(); form.start_button.click()

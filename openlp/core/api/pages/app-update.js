@@ -3,7 +3,7 @@
 window.openlpAppUpdate = (() => {
   'use strict';
   // The same number as versionCode in android/app/build.gradle
-  const APP_VERSION = 18;
+  const APP_VERSION = 19;
   const LATER = 'openlp-app-later', PATH = '/openlp-presenter.apk';
   const TEXTS = {
     en: {title: 'OpenLP app for Android', offer: 'Use the remote, show presentations and share the screen and the sound.',

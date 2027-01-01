@@ -165,6 +165,34 @@ def test_closed_page(server: ShareServer):
     assert server.events[-1] == ('stopped', token)
 
 
+def test_ended_app(server: ShareServer):
+    """Test that a device which has closed its video and tells nothing more is removed soon"""
+    token = handle(server, 'request', code=server.code)[1]['token']
+    sharer = server.sharers[token]
+    sharer.stream = stream = MagicMock()
+    # An older video does not count
+    server.end_stream(token, MagicMock())
+    assert sharer.closed_time is None
+    server.end_stream(token, stream)
+    sharer.closed_time -= screenshare.ENDED_TIME + 1
+    server.remove_old_sharers()
+    assert token in server.sharers, 'It still asks, so it is only beginning again'
+    sharer.last_time -= screenshare.ENDED_TIME + 1
+    assert not server.is_silent(token)
+    server.remove_old_sharers()
+    assert server.events[-1] == ('stopped', token)
+
+
+def test_silent_device(server: ShareServer):
+    """Test that it is noticed when a device does not ask any more"""
+    token = handle(server, 'request', code=server.code)[1]['token']
+    assert not server.is_silent(token) and not server.is_silent('somebody else')
+    server.sharers[token].last_time -= screenshare.SILENT_TIME + 1
+    assert server.is_silent(token)
+    handle(server, 'status', token=token)
+    assert not server.is_silent(token)
+
+
 def test_real_server(server: ShareServer):
     """Test the server with HTTPS, also while another connection does nothing"""
     server.start()

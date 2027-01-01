@@ -32,7 +32,7 @@ from openlp.core.api.lib import GuiThreadTimeout, get_request_data, is_logged_in
     login_required, run_in_gui_thread
 from openlp.core.api import access, pairing
 from openlp.core.api.devices import allow_everything, find_device, forget_device, get_device_name, get_name, \
-    trust_device
+    set_suspended, trust_device
 from openlp.core.common.i18n import LanguageManager
 from openlp.core.common.registry import Registry
 from openlp.core.lib.plugin import PluginStatus, StringContent
@@ -226,7 +226,11 @@ def get_access_answer():
     if state != access.ALLOWED or access_request.address != request.remote_addr:
         return jsonify({'state': access.EXPIRED if state == access.ALLOWED else state})
     token = request.headers.get('Authorization', '')
-    if not find_device(token):
+    device_id = find_device(token)
+    if device_id:
+        # The user has just decided it
+        set_suspended(device_id, False)
+    else:
         # The user has just seen its name, so it is not asked again
         token = trust_device(access_request.name, is_paired=True)
     return jsonify({'state': state, 'token': token})

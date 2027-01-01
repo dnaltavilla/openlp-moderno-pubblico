@@ -57,14 +57,16 @@ from openlp.plugins.songs.lib import VerseType, innari, clean_song, clean_string
     transpose_lyrics
 from openlp.plugins.songs.lib.db import Author, AuthorType, SongBook, MediaFile, Song, SongBookEntry, Topic
 from openlp.plugins.songs.lib.hiddenbooks import get_hidden_songs
+from openlp.plugins.songs.lib.mergerules import MergedSongs, MergeRules, has_innari_title, separate_song
 from openlp.plugins.songs.lib.openlyricsxml import OpenLyrics, SongXML
-from openlp.plugins.songs.lib.quicksearch import find_songs, is_really_found
+from openlp.plugins.songs.lib.quicksearch import find_similar_songs, find_songs, is_really_found
 from openlp.plugins.songs.lib.songfinder import SongFinder
 from openlp.plugins.songs.lib.songstore import save_song, song_to_dict
 from openlp.plugins.songs.lib.ui import SongStrings
 from openlp.plugins.songs.lib.titlefinder import TitleFinder
 from openlp.plugins.songs.lib.versions import VersionGroups, add_version_count, count_songs, create_version, \
-    find_version, get_version_label, get_versions, is_name_used, separate_version, set_default_version, suggest_name
+    find_version, get_book_texts, get_repeated_numbers, get_version_label, get_version_labels, get_versions, \
+    is_name_used, set_default_version, suggest_name
 from openlp.plugins.songs.lib.verseedit import VerseConflictError, find_verse, replace_verse_text
 
 
@@ -95,6 +97,9 @@ class SongMediaItem(MediaManagerItem):
         # The form to edit just one verse, while it is open
         self.quick_preview_allowed = True
         self.has_search = True
+        # It waits for a pause in the typing. Return and the button do not wait.
+        self.search_timer = QtCore.QTimer(self, singleShot=True, interval=200)
+        self.search_timer.timeout.connect(self.on_search_text_button_clicked)
 
     def _update_background_audio(self, song, item):
         song.media_files = []
@@ -257,6 +262,7 @@ class SongMediaItem(MediaManagerItem):
         self.on_search_text_button_clicked()
 
     def on_search_text_button_clicked(self):
+        self.search_timer.stop()
         # Reload the list considering the new search type.
         search_keywords = str(self.search_text_edit.displayText())
         search_type = self.search_text_edit.current_search_type()
@@ -267,19 +273,21 @@ class SongMediaItem(MediaManagerItem):
         if search_type == SongSearch.Entire:
             log.debug('Entire Song Search')
             search_results = self.search_entire(search_keywords, *filter_clauses)
-            self.display_results_song(search_results)
+            self.display_results_song(search_results or self.search_similar(search_keywords, *filter_clauses))
         elif search_type == SongSearch.Titles:
             log.debug('Titles Search')
             search_string = '%{text}%'.format(text=clean_string(search_keywords))
-            filter_clauses.append(Song.search_title.like(search_string))
-            search_results = self.plugin.manager.get_all_objects(Song, filter_clauses)
-            self.display_results_song(search_results)
+            search_results = self.plugin.manager.get_all_objects(
+                Song, [*filter_clauses, Song.search_title.like(search_string)])
+            self.display_results_song(search_results or self.search_similar(
+                search_keywords, *filter_clauses, has_lyrics=False))
         elif search_type == SongSearch.Lyrics:
             log.debug('Lyrics Search')
             search_string = '%{text}%'.format(text=clean_string(search_keywords))
-            filter_clauses.append(Song.search_lyrics.like(search_string))
-            search_results = self.plugin.manager.get_all_objects(Song, filter_clauses)
-            self.display_results_song(search_results)
+            search_results = self.plugin.manager.get_all_objects(
+                Song, [*filter_clauses, Song.search_lyrics.like(search_string)])
+            self.display_results_song(search_results or self.search_similar(
+                search_keywords, *filter_clauses, has_titles=False))
         elif search_type == SongSearch.Authors:
             log.debug('Authors Search')
             search_string = '%{text}%'.format(text=search_keywords)
@@ -308,7 +316,8 @@ class SongMediaItem(MediaManagerItem):
             groups = VersionGroups(self.plugin.manager)
             # The versions of a song usually have the same number in the same book
             search_results = list(dict.fromkeys(
-                (entry, book, add_version_count(song.title, versions) if versions else song.full_title, song.id)
+                (None if groups.repeated.get(book) == entry else entry, book,
+                 add_version_count(song.title, versions) if versions else song.full_title, song.id)
                 for entry, book, found_song in search_results
                 for song, versions in self._collapse_versions([found_song], groups)))
             self.display_results_book(search_results)
@@ -358,6 +367,21 @@ class SongMediaItem(MediaManagerItem):
             .all()
         return [song for song in songs if is_really_found(song, clean_string(search_keywords))]
 
+    def search_similar(self, search_keywords: str, *filter_clauses, **parts):
+        """
+        Look for songs with nearly the same words, as nothing has exactly these. A typing error should not matter.
+
+        :param search_keywords: What is searched
+        :param filter_clauses: What the songs also have to be
+        :param parts: Where to search, see find_similar_songs
+        """
+        songs = find_similar_songs(self.plugin.manager, search_keywords, parts.get('has_titles', True),
+                                   parts.get('has_lyrics', True), *filter_clauses)
+        if songs:
+            self.main_window.show_status_message(translate(
+                'SongsPlugin.MediaItem', 'No song has exactly this text. These are similar.'))
+        return songs
+
     def on_song_list_load(self):
         """
         Handle the exit from the edit dialog and trigger remote updates of songs
@@ -394,6 +418,30 @@ class SongMediaItem(MediaManagerItem):
         self.list_view.addItem(item)
         return item
 
+    @staticmethod
+    def _get_song_text(song, versions, groups, rules, state):
+        """
+        Get the title of a song with its song books, or with the authors if it is in none
+
+        :param song: The song, or its default version
+        :param versions: All its versions, or an empty list
+        :param groups: The VersionGroups
+        :param rules: The MergeRules
+        :param state: The MergedSongs
+        """
+        title = song.title if versions else song.full_title
+        books = groups.get_books(song)
+        if not books:
+            return song.song_detail.replace(song.full_title, title, 1) if versions else song.song_detail
+        if any(version.number is not None for version in versions) and \
+                not has_innari_title(versions, [name for name, _ in books], rules, state):
+            # An own title next to a song book of Innari.it would look like the title which the song has there
+            if not versions[0].books:
+                return song.song_detail.replace(song.full_title, title, 1)
+            books = []
+        sound = ' (A)' if song.song_detail.startswith(f'{song.full_title} (A)') else ''
+        return f'{title}{sound} ({groups.describe_books(books)})' if books else f'{title}{sound}'
+
     def display_results_song(self, search_results):
         """
         Display the song search results in the media manager list
@@ -409,10 +457,12 @@ class SongMediaItem(MediaManagerItem):
         self.save_auto_select_id()
         self.list_view.clear()
         # Do not display temporary songs
-        rows = self._collapse_versions(search_results)
+        groups = VersionGroups(self.plugin.manager)
+        rows = self._collapse_versions(search_results, groups)
         rows.sort(key=get_row_key)
+        rules, state = MergeRules.load(self.settings), MergedSongs(self.plugin.manager)
         for song, versions in rows:
-            text = song.song_detail.replace(song.full_title, song.title, 1) if versions else song.song_detail
+            text = self._get_song_text(song, versions, groups, rules, state)
             song_name = self._add_song_row(add_version_count(text, versions), song, versions)
             # Auto-select the item if name has been set
             if self.auto_select_id == song.id or any(self.auto_select_id == version.id for version in versions):
@@ -460,14 +510,13 @@ class SongMediaItem(MediaManagerItem):
             Get the key to sort by
             :param text: the text tuple to be processed.
             """
-            return get_natural_key('{0} {1} {2}'.format(text[1], text[0], text[2]))
+            return get_natural_key('{0} {1} {2}'.format(text[1], text[0] or '', text[2]))
 
         log.debug('display results Book')
         self.list_view.clear()
         search_results.sort(key=get_songbook_key)
         for result in search_results:
-            song_detail = '{result1} #{result0}: {result2}'.format(result1=result[1], result0=result[0],
-                                                                   result2=result[2])
+            song_detail = f'{SongBookEntry.get_display_name(result[1], result[0])}: {result[2]}'
             song_name = QtWidgets.QListWidgetItem(song_detail)
             song_name.setData(QtCore.Qt.ItemDataRole.UserRole, result[3])
             self.list_view.addItem(song_name)
@@ -556,8 +605,10 @@ class SongMediaItem(MediaManagerItem):
                 search_length = 4
             elif self.search_text_edit.current_search_type() == SongSearch.Lyrics:
                 search_length = 3
+            self.search_timer.stop()
             if len(text) > search_length:
-                self.on_search_text_button_clicked()
+                # Not for each letter: the next one has to appear at once
+                self.search_timer.start()
             elif not text:
                 self.on_clear_text_button_click()
 
@@ -1228,8 +1279,12 @@ class SongMediaItem(MediaManagerItem):
         :param song: The version
         """
         if self._can_change_versions([song]):
-            separate_version(self.plugin.manager, song)
-            self._on_versions_changed([song])
+            versions = get_versions(self.plugin.manager, song)
+            if not separate_song(self.plugin.manager, song, self.settings):
+                critical_error_message_box(message=translate(
+                    'SongsPlugin.DuplicatesForm', 'The songs could not be saved.'))
+            # The title of the default version can be another one now, too
+            self._on_versions_changed([song, *(version for version in versions if version is not song)])
 
     def get_version_choices(self, song_id):
         """
@@ -1240,7 +1295,8 @@ class SongMediaItem(MediaManagerItem):
         """
         song = self.plugin.manager.get_object(Song, song_id) if song_id else None
         versions = get_versions(self.plugin.manager, song) if song else []
-        return [(version.id, get_version_label(version)) for version in versions] if len(versions) > 1 else []
+        labels = get_version_labels(versions)
+        return [(version.id, labels[version.id]) for version in versions] if len(versions) > 1 else []
 
     def add_version_actions(self, menu, song_id):
         """
@@ -1328,7 +1384,7 @@ class SongMediaItem(MediaManagerItem):
             self.log_error('The song {number} has no words'.format(number=item_id))
             return False
         authors = self._get_music_authors(song)
-        songbooks_str = [str(songbook_entry) for songbook_entry in song.songbook_entries]
+        songbooks_str = get_book_texts(song, get_repeated_numbers(self.plugin.manager.session))
         mako_vars = self._get_mako_vars(song, authors, songbooks_str)
         service_item.title = song.title
         author_list = self.generate_first_slide_and_footer(service_item, song, authors, songbooks_str, mako_vars)
@@ -1449,6 +1505,7 @@ class SongMediaItem(MediaManagerItem):
             'ccli_number': song.ccli_number,
             'copyright': song.copyright,
             'version_name': song.version_name or '',
+            'version_label': get_version_label(song) if song.version_name else '',
             'version_group': song.version_group or '',
             'song_id': song.id
         }
@@ -1586,6 +1643,9 @@ class SongMediaItem(MediaManagerItem):
         authors_translation = []
         authors_none = []
         for author_song in song.authors_songs:
+            if not author_song.author.display_name.strip():
+                # Old libraries have authors whose name is only a space
+                continue
             if author_song.author_type == AuthorType.Words:
                 authors_words.append(author_song.author.display_name)
             elif author_song.author_type == AuthorType.Music:
@@ -1670,7 +1730,7 @@ class SongMediaItem(MediaManagerItem):
             edit_id = song.id
         # Update service with correct song id and return it to caller.
         authors = self._get_music_authors(song)
-        songbooks_str = [str(songbook_entry) for songbook_entry in song.songbook_entries]
+        songbooks_str = get_book_texts(song, get_repeated_numbers(self.plugin.manager.session))
         mako_vars = self._get_mako_vars(song, authors, songbooks_str)
         self.generate_footer(item, song, authors, songbooks_str, mako_vars)
         if len(item.slides):
@@ -1696,8 +1756,9 @@ class SongMediaItem(MediaManagerItem):
         slide_metadata = {'songs_first_slide_type': song_first_slide}
         if song_first_slide == SongFirstSlideMode.Songbook and song.songbook_entries:
             first_slide = '\n'
+            repeated = get_repeated_numbers(self.plugin.manager.session)
             for songbook_entry in song.songbook_entries:
-                if songbook_entry.entry:
+                if songbook_entry.entry and repeated.get(songbook_entry.songbook.name) != songbook_entry.entry:
                     first_slide += '{book} #{num}'.format(book=songbook_entry.songbook.name,
                                                           num=songbook_entry.entry)
                 else:

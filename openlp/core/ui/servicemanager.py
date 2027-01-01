@@ -1519,7 +1519,8 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
             if isinstance(data, dict) and data.get('version_name'):
                 # A long title leaves no room for it in the list
                 tips.append('<strong>{text1}:</strong> {text2}'.format(
-                    text1=translate('OpenLP.ServiceManager', 'Version'), text2=html.escape(data['version_name'])))
+                    text1=translate('OpenLP.ServiceManager', 'Version'),
+                    text2=html.escape(data.get('version_label') or data['version_name'])))
             if service_item_from_item.temporary_edit:
                 text1 = translate('OpenLP.ServiceManager', 'Edit')
                 text2 = translate('OpenLP.ServiceManager', 'Service copy only')

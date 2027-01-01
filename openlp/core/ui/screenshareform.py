@@ -32,6 +32,8 @@ import uuid
 from PySide6 import QtCore, QtGui, QtMultimedia, QtMultimediaWidgets, QtWidgets
 
 from openlp.core.api import pairing
+from openlp.core.api.devicelist import DevicesForm
+from openlp.core.api.devices import get_name
 from openlp.core.common.applocation import AppLocation
 from openlp.core.common.i18n import translate
 from openlp.core.common.mixins import RegistryProperties
@@ -871,6 +873,8 @@ class ScreenShareForm(QtWidgets.QDialog, RegistryProperties):
         # The item in the live panel
         self.live_item = None
         self.is_trusted = False
+        # Where a device which is remembered was when it began to share
+        self.device_addresses = {}
         self.requests = {}
         # The token and the name of who was accepted
         self.sharer = None
@@ -897,8 +901,10 @@ class ScreenShareForm(QtWidgets.QDialog, RegistryProperties):
         self.sound_timer.setInterval(1000)
         self.sound_timer.timeout.connect(self.check_level)
         self.watch_timer = QtCore.QTimer(self)
-        self.watch_timer.setInterval(2000)
-        self.watch_timer.timeout.connect(lambda: self.server.remove_old_sharers())
+        self.watch_timer.setInterval(1000)
+        self.watch_timer.timeout.connect(self.on_watch)
+        # The device tells nothing any more, so the audience does not see its last picture
+        self.is_away = False
         self.device_timer = QtCore.QTimer(self)
         self.device_timer.setInterval(1000)
         self.device_timer.timeout.connect(self.update_devices)
@@ -907,6 +913,7 @@ class ScreenShareForm(QtWidgets.QDialog, RegistryProperties):
         self.ask_timer.setInterval(HELP_TIME * 1000)
         self.ask_timer.timeout.connect(self.on_nobody_came)
         self.download = None
+        Registry().register_function('device_suspended', self.on_device_suspended)
         for name in ('start', 'stop', 'blank', 'unblank', 'interrupt', 'attempt_screenshot'):
             Registry().register_function(f'{ITEM_NAME}_{name}', getattr(self, f'on_live_{name}'))
         self.update_state()
@@ -916,6 +923,7 @@ class ScreenShareForm(QtWidgets.QDialog, RegistryProperties):
         Create the widgets
         """
         self.setObjectName('screen_share_form')
+        self.is_closing = False
         self.setWindowTitle(translate('OpenLP.ScreenShareForm', 'Present from Another Device'))
         fit_to_screen(self, QtCore.QSize(580, 680))
         main_layout = QtWidgets.QVBoxLayout(self)
@@ -1410,6 +1418,12 @@ class ScreenShareForm(QtWidgets.QDialog, RegistryProperties):
         self.login_label = QtWidgets.QLabel(page)
         self.login_label.setWordWrap(True)
         layout.addWidget(self.login_label)
+        self.access_button = QtWidgets.QPushButton(UiIcons().users, translate('OpenLP.ScreenShareForm',
+                                                                              'De&vices and Access...'), page)
+        self.access_button.setToolTip(translate(
+            'OpenLP.ScreenShareForm', 'Suspend a device which was let in, allow it again, rename it or remove it'))
+        self.access_button.clicked.connect(self.on_access_clicked)
+        layout.addWidget(self.access_button, 0, QtCore.Qt.AlignmentFlag.AlignLeft)
         self.office_box = QtWidgets.QWidget(page)
         layout.addWidget(self.office_box)
         page = self.office_box
@@ -1434,8 +1448,8 @@ class ScreenShareForm(QtWidgets.QDialog, RegistryProperties):
         self.address_combo_box.addItems([f'http://{address}:{self.settings.value("api/port")}/presenter'
                                          for address in screenshare.get_addresses()])
         if self.address_combo_box.count():
-            text = translate('OpenLP.ScreenShareForm', 'The code works once. The device is remembered, and you can '
-                             'remove it in Settings, Configure OpenLP, API.')
+            text = translate('OpenLP.ScreenShareForm', 'The code works once. The device is remembered. With "Devices '
+                             'and Access" you can suspend or remove it.')
         else:
             text = translate('OpenLP.ScreenShareForm', 'This computer is not in a network.')
         self.login_label.setText(text)
@@ -1632,6 +1646,56 @@ class ScreenShareForm(QtWidgets.QDialog, RegistryProperties):
         self.watch_timer.start()
         return True
 
+    def on_watch(self):
+        """
+        Look after the devices. One which was switched off can not say that it has gone.
+        """
+        self.server.remove_old_sharers()
+        if not self.sharer or not self.server:
+            return
+        is_away = self.server.is_silent(self.sharer[0])
+        if is_away == self.is_away or is_away and self.is_paused:
+            # While it is paused the audience is meant to see the last picture
+            return
+        self.is_away = is_away
+        if not self.live_item or Registry().get('live_controller').get_hide_mode() is not None:
+            return
+        message = [Registry().get('live_controller').service_item, True, HideMode.Blank]
+        if is_away:
+            self.on_live_blank(message)
+            self.update_state(translate(
+                'OpenLP.ScreenShareForm', '{name} does not answer. It is shown again as soon as it is back.').format(
+                    name=self.sharer[1]))
+        else:
+            self.on_live_unblank(message)
+            self.update_state(translate('OpenLP.ScreenShareForm', '{name} is connected.').format(name=self.sharer[1]))
+
+    def on_access_clicked(self):
+        """
+        Show the devices which were let in
+        """
+        form = DevicesForm(self)
+        form.exec()
+        form.deleteLater()
+
+    def on_device_suspended(self, device_id):
+        """
+        The user has taken the access from a device. What it shares ends at once, and what it could still use, too.
+
+        :param device_id: The id of the device
+        """
+        pairing.close_codes()
+        if self.isVisible():
+            self.make_codes()
+        if not self.server:
+            return
+        self.server.forget_tickets()
+        if self.sharer and (
+                self.server.get_address(self.sharer[0]) == self.device_addresses.get(device_id, '') or
+                self.sharer[1] == get_name(device_id)):
+            self.close_connection()
+            self.update_state('')
+
     def get_other_sharer(self, address):
         """
         Get the name of the device which is sharing now, if it is not the one with this address
@@ -1677,6 +1741,7 @@ class ScreenShareForm(QtWidgets.QDialog, RegistryProperties):
 
         :param is_closing: OpenLP is closed. Whoever shares now goes on by itself when it is open again.
         """
+        self.is_closing = is_closing
         self.watch_timer.stop()
         self.ask_timer.stop()
         if is_closing and self.server:
@@ -1699,15 +1764,17 @@ class ScreenShareForm(QtWidgets.QDialog, RegistryProperties):
 
         :param replaced_by: The name of who shares now instead. The other device tells it to its user.
         """
-        if self.live_item:
+        was_live = self.live_item is not None
+        if was_live:
             self.leave_live()
+            if not replaced_by and not self.is_closing:
+                self.main_window.toasts.show(translate('OpenLP.ScreenShareForm', 'The sharing has ended.'))
         self.forget_paused()
         self.set_paused(False)
         if self.sharer and self.server:
             self.server.disconnect_sharer(self.sharer[0], replaced_by)
         self.sharer = None
-        self.is_connected = False
-        self.is_trusted = False
+        self.is_connected = self.is_trusted = self.is_away = False
         self.preview_timer.stop()
         self.view_timer.stop()
         self.sound_timer.stop()
@@ -1934,7 +2001,10 @@ class ScreenShareForm(QtWidgets.QDialog, RegistryProperties):
         self.live_item = None
         live = Registry().get('live_controller')
         if live.service_item and live.service_item.name == ITEM_NAME:
+            # Who has hidden the screen wants it to stay like that, also for what comes next
+            is_hidden_by_user = live.get_hide_mode() is not None
             live.set_hide_mode(HideMode.Blank)
+            live.is_black_until_next = not is_hidden_by_user
             # The last picture would stay in the live panel
             live.show_picture(QtGui.QPixmap(str(get_empty_picture())), is_in_panel=True)
 

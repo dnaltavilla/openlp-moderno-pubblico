@@ -264,7 +264,8 @@ class GuestManager(QtCore.QObject, RegistryBase, LogMixin, RegistryProperties):
                     continue
                 translated = manager.get_translations([lines], code).get(key)
                 if translated:
-                    translations[code] = translated[first:first + len(words)]
+                    translations[code] = [line for text in translated[first:first + len(words)]
+                                          for line in text.split('\n')]
                     if item.name == 'bibles':
                         notes[code] = ''
         return make_message(item.title, languages, words, translations, source, notes)

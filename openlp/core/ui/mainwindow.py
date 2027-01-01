@@ -70,6 +70,10 @@ from openlp.core.ui.tourform import show_tour
 from openlp.core.version import get_version
 from openlp.core.widgets.dialogs import FileDialog
 from openlp.core.widgets.docks import DEFAULT_WIDTH, MediaDockManager, OpenLPDockWidget
+from openlp.core.widgets.toasts import Toasts
+
+# How often it is checked whether the panels were moved, in seconds
+LAYOUT_TIME = 20
 
 
 def hide_leftover_tabs(window):
@@ -561,6 +565,11 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         self.copy_data = False
         # No sizes have been saved yet
         self.has_default_layout = False
+        # Where the panels were when this was saved the last time
+        self.saved_layout = None
+        self.layout_timer = QtCore.QTimer(self)
+        self.layout_timer.setInterval(LAYOUT_TIME * 1000)
+        self.layout_timer.timeout.connect(self.save_layout)
         self.settings.set_up_default_values()
         self.about_form = AboutForm(self)
         SettingsForm(self)
@@ -575,6 +584,7 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         self.update_recent_files_menu()
         self.plugin_form = PluginForm(self)
         self.notices = Notices(self)
+        self.toasts = Toasts(self)
         Registry().register('notices', self.notices)
         # Set up signals and slots
         self.media_manager_dock.visibilityChanged.connect(self.toggle_media_manager)
@@ -735,6 +745,7 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         """
         Show the main form, as well as the display form
         """
+        self.layout_timer.start()
         if self.has_default_layout and self.settings.value('user interface/main window geometry').isEmpty():
             # The smallest size is much smaller than a good one to start with
             area = self.screen().availableGeometry()
@@ -1514,6 +1525,33 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
                 return True
         return False
 
+    def save_layout(self):
+        """
+        Save where the panels are, when this has changed. It is not only done at the end, as OpenLP or the computer
+        could stop before.
+        """
+        if self.settings_imported or not self.isVisible() or self.isMinimized() or \
+                self.application.is_event_loop_active is not True:
+            return
+        layout = self.get_layout()
+        if layout != self.saved_layout:
+            self.saved_layout = layout
+            for key, value in layout.items():
+                self.settings.setValue(f'user interface/{key}', value)
+            self.settings.sync()
+
+    def get_layout(self):
+        """
+        Where the window and its panels are now
+
+        :return: The values for the settings
+        """
+        return {'main window position': self.pos(), 'main window state': self.saveState(),
+                'main window geometry': self.saveGeometry(),
+                'live splitter geometry': self.live_controller.splitter.saveState(),
+                'preview splitter geometry': self.preview_controller.splitter.saveState(),
+                'main window splitter geometry': self.control_splitter.saveState()}
+
     def save_settings(self):
         """
         Save the main window settings.
@@ -1522,12 +1560,8 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         if self.settings_imported:
             return
         self.settings.setValue('core/recent files', self.recent_files)
-        self.settings.setValue('user interface/main window position', self.pos())
-        self.settings.setValue('user interface/main window state', self.saveState())
-        self.settings.setValue('user interface/main window geometry', self.saveGeometry())
-        self.settings.setValue('user interface/live splitter geometry', self.live_controller.splitter.saveState())
-        self.settings.setValue('user interface/preview splitter geometry', self.preview_controller.splitter.saveState())
-        self.settings.setValue('user interface/main window splitter geometry', self.control_splitter.saveState())
+        for key, value in self.get_layout().items():
+            self.settings.setValue(f'user interface/{key}', value)
         self.theme_manager.save_settings()
 
     def update_recent_files_menu(self):

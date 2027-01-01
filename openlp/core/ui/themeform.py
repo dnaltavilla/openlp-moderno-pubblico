@@ -333,6 +333,7 @@ class ThemeForm(QtWidgets.QWizard, Ui_ThemeWizard, RegistryProperties):
         self.translation_page.line_spacing = self.theme.font_translation_line_adjustment
         self.translation_page.letter_spacing = self.theme.font_translation_letter_adjustment
         self.translation_page.is_below_line = self.theme.font_translation_below_line
+        self.translation_page.gap = self.theme.font_translation_gap
         self.translation_page.has_own_font = self.theme.font_translation_override
 
     def set_position_page_values(self):
@@ -436,6 +437,7 @@ class ThemeForm(QtWidgets.QWizard, Ui_ThemeWizard, RegistryProperties):
         self.theme.font_translation_line_adjustment = self.translation_page.line_spacing
         self.theme.font_translation_letter_adjustment = self.translation_page.letter_spacing
         self.theme.font_translation_below_line = self.translation_page.is_below_line
+        self.theme.font_translation_gap = self.translation_page.gap
         # position page (main)
         self.theme.font_main_override = not self.area_position_page.use_main_default_location
         if self.theme.font_main_override:

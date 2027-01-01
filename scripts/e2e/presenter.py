@@ -66,7 +66,7 @@ def scenario(check, spin, root):
             page.load(QtCore.QUrl(U + path)); check(f'an old app is told in the {name}', until("location.pathname === '" + path + "' && !!document.getElementById('app-update')"))
             check('   the bar is seen and the page is not longer', js("document.getElementById('app-update').getBoundingClientRect().top === 0 && document.documentElement.scrollHeight <= innerHeight + (location.pathname === '/' ? 0 : 5000)")); spin(800); shot('app_update_' + name)
         js("document.getElementById('app-update').lastChild.click(); 1"); check('later', js("document.getElementById('app-update') === null"))
-        app(10); js('sessionStorage.clear(); 1'); page.load(QtCore.QUrl(U + '/presenter')); check('a new app is not', until('!!' + back) and js("document.getElementById('app-update') === null"))
+        app(1000); js('sessionStorage.clear(); 1'); page.load(QtCore.QUrl(U + '/presenter')); check('a new app is not', until('!!' + back) and js("document.getElementById('app-update') === null"))
     view.close(); view.deleteLater(); spin(200)
     check('not deleted while live', http('DELETE', P + d['id'], headers=H).status_code == 409)
     r.get('main_window').tools_screen_share_item.trigger(); form = r.get('screen_share_form'); spin(300); check('window with the address', form.address_combo_box.count() > 0 and 'presenter' in form.address_combo_box.currentText())

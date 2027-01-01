@@ -15,12 +15,14 @@ window.openlpLogin = (() => {
       askWait: 'Waiting for the computer. In OpenLP, allow the device with this number:', askCancel: 'Cancel',
       askDenied: 'The computer has refused the access.', askExpired: 'Nobody has answered. Try again.',
       askOff: 'This computer does not accept requests. Use the code or the password.',
-      askBlocked: 'Another request is not possible now. Wait a minute.', askLost: 'OpenLP does not answer.'},
+      askBlocked: 'Another request is not possible now. Wait a minute.', askLost: 'OpenLP does not answer.', close: 'Close',
+      suspended: 'The access of this device is suspended. To change or present something, ask for access again.'},
     it: {ask: 'Richiedi l’accesso', askHelp: 'Senza codice né password: l’accesso viene approvato da chi è al computer.',
       askWait: 'In attesa del computer. In OpenLP, consentire il dispositivo con questo numero:', askCancel: 'Annulla',
       askDenied: 'L’accesso è stato rifiutato dal computer.', askExpired: 'Nessuna risposta dal computer. Riprovare.',
       askOff: 'Questo computer non accetta richieste. Usare il codice o la password.',
-      askBlocked: 'Al momento non è possibile inviare un’altra richiesta. Attendere un minuto.', askLost: 'OpenLP non risponde.'}
+      askBlocked: 'Al momento non è possibile inviare un’altra richiesta. Attendere un minuto.', askLost: 'OpenLP non risponde.', close: 'Chiudi',
+      suspended: 'L’accesso di questo dispositivo è sospeso. Per modificare o presentare, richiedere di nuovo l’accesso.'}
   };
   async function send(method, path, body) {
     const token = read('localStorage') || read('sessionStorage') || last, headers = {'Content-Type': 'application/json'};
@@ -79,8 +81,32 @@ window.openlpLogin = (() => {
     show(T.askHelp);
     return end;
   }
+  // The computer has taken the access from this device. It is only told when the user wants to do something.
+  let suspendedBox = null;
+  function showSuspended() {
+    if (suspendedBox) { return; }
+    const T = window.openlpTexts.get(TEXTS, window.openlpTexts.find(TEXTS));
+    const box = suspendedBox = document.createElement('dialog');
+    const make = (name, text) => { const element = document.createElement(name); element.textContent = text; box.append(element); return element; };
+    box.id = 'suspended-box';
+    box.style.cssText = 'background:#fff;border:0;border-radius:16px;box-shadow:0 6px 30px #0007;color:#1b1b1f;' +
+      'font:16px/1.4 system-ui,sans-serif;max-width:min(24rem,calc(100vw - 32px));padding:20px;';
+    make('p', T.suspended).style.margin = '0 0 14px';
+    const end = addRequest(make('div', ''), () => hideSuspended()), close = make('button', T.close);
+    close.type = 'button';
+    close.onclick = () => box.close();
+    box.querySelectorAll('button').forEach(button => {
+      const isMain = button.classList.contains('ask-access');
+      button.style.cssText += `;background:${isMain ? '#1a66c2' : '#eef3fa'};border:0;border-radius:10px;` +
+        `color:${isMain ? '#fff' : '#0d3f7d'};font:inherit;min-height:44px;padding:9px 12px;width:100%;`;
+    });
+    box.onclose = () => { end(); box.remove(); if (suspendedBox === box) { suspendedBox = null; } };
+    document.body.append(box);
+    box.showModal();
+  }
+  function hideSuspended() { if (suspendedBox) { suspendedBox.close(); } }
   return {
-    addRequest,
+    addRequest, showSuspended, hideSuspended,
     get() { return read('localStorage') || read('sessionStorage') || last; },
     set(token, isTrusted) {
       last = token;

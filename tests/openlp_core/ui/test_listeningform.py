@@ -58,7 +58,7 @@ def stop_watching_devices(qapp):
     yield
     for widget in QtWidgets.QApplication.topLevelWidgets():
         if isinstance(widget, ListeningForm):
-            widget.media_devices.audioInputsChanged.disconnect(widget.load_devices)
+            widget.media_devices.audioInputsChanged.disconnect(widget.on_devices_changed)
             widget.deleteLater()
     QtWidgets.QApplication.sendPostedEvents(None, QtCore.QEvent.Type.DeferredDelete.value)
 
@@ -322,3 +322,27 @@ def test_singing(form: ListeningForm):
         form.on_recognised('some words', 1.0)
         form.finder.find_sung.assert_called_once_with('some words')
         assert form.candidates[0].text == 'Song'
+
+
+def test_echo_of_the_devices(form: ListeningForm):
+    """Test that a removed device is noticed once, also when every look at the devices tells that they have changed"""
+    form.devices_time = -100
+    with patch.object(listeningform, 'QtMultimedia') as mocked_multimedia, \
+            patch.object(listeningform, 'DEVICES_TIME', 1), patch.object(listeningform, 'ECHO_TIME', 0.05):
+        looks = []
+
+        def look():
+            """Windows tells it again after every look"""
+            looks.append(1)
+            QtCore.QTimer.singleShot(0, form.on_devices_changed)
+            return []
+
+        mocked_multimedia.QMediaDevices.audioInputs.side_effect = look
+        mocked_multimedia.QMediaDevices.defaultAudioInput.return_value.description.return_value = ''
+        for _ in range(20):
+            form.on_devices_changed()
+        loop = QtCore.QEventLoop()
+        QtCore.QTimer.singleShot(400, loop.quit)
+        loop.exec()
+
+    assert 1 <= len(looks) <= 2

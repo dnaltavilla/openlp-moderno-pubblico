@@ -45,7 +45,16 @@ class TranslationPage(FontSelectPage):
         self.position_combo_box = QtWidgets.QComboBox(self)
         self.position_combo_box.addItems(['', ''])
         self.position_label.setBuddy(self.position_combo_box)
-        self.layout.addWidget(self.position_combo_box, 6, 1, 1, 3)
+        self.layout.addWidget(self.position_combo_box, 6, 1)
+        self.gap_label = QtWidgets.QLabel(self)
+        self.gap_label.setAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
+        self.layout.addWidget(self.gap_label, 6, 2)
+        self.gap_spinbox = QtWidgets.QSpinBox(self)
+        self.gap_spinbox.setRange(0, 300)
+        self.gap_spinbox.setSingleStep(10)
+        self.gap_spinbox.setSuffix(' %')
+        self.gap_label.setBuddy(self.gap_spinbox)
+        self.layout.addWidget(self.gap_spinbox, 6, 3)
         # This is not exact, but it is enough to compare the two styles
         self.sample_label = QtWidgets.QLabel(self)
         self.sample_label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
@@ -53,6 +62,7 @@ class TranslationPage(FontSelectPage):
         self.layout.addWidget(self.sample_label, 7, 0, 1, 4)
         self.own_font_check_box.toggled.connect(self.update_state)
         self.position_combo_box.currentIndexChanged.connect(self.update_sample)
+        self.gap_spinbox.valueChanged.connect(self.update_sample)
         for signal in (self.font_name_changed, self.font_color_changed, self.is_bold_changed, self.is_italic_changed,
                        self.font_size_changed):
             signal.connect(self.update_sample)
@@ -76,6 +86,9 @@ class TranslationPage(FontSelectPage):
         self.position_label.setText(translate('OpenLP.TranslationPage', 'Position:'))
         self.position_combo_box.setItemText(0, translate('OpenLP.TranslationPage', 'Below the whole text'))
         self.position_combo_box.setItemText(1, translate('OpenLP.TranslationPage', 'Below every line'))
+        self.gap_label.setText(translate('OpenLP.TranslationPage', 'Space above:'))
+        self.gap_spinbox.setToolTip(translate('OpenLP.TranslationPage', 'The space between the text and its '
+                                              'translation. 100 % is as high as the letters of the translation.'))
 
     @property
     def has_own_font(self):
@@ -99,6 +112,17 @@ class TranslationPage(FontSelectPage):
     @is_below_line.setter
     def is_below_line(self, is_below_line):
         self.position_combo_box.setCurrentIndex(int(is_below_line))
+
+    @property
+    def gap(self):
+        """
+        The space above the translation, in percent of the size of its font
+        """
+        return self.gap_spinbox.value()
+
+    @gap.setter
+    def gap(self, gap):
+        self.gap_spinbox.setValue(gap)
 
     def set_main_style(self, name, color, size, is_bold, is_italic):
         """
@@ -135,9 +159,13 @@ class TranslationPage(FontSelectPage):
 
         lines = ['Santo, santo, santo', 'è il Signore'], ['Holy, holy, holy', 'is the Lord']
         texts = [get_html(line, *self.main_style) for line in lines[0]]
+        # A paragraph is the only thing with a margin in a label
+        gap = round(style[2] * scale * self.gap / 100 * 96 / 72)
         translations = [get_html(line, *style) for line in lines[1]]
         if self.is_below_line:
-            result = [line for pair in zip(texts, translations) for line in pair]
+            blocks = [block for pair in zip(texts, translations) for block in pair]
         else:
-            result = texts + translations
-        self.sample_label.setText('<br>'.join(result))
+            blocks = ['<br>'.join(texts), '<br>'.join(translations)]
+        self.sample_label.setText(''.join(
+            f'<p style="margin-top: {gap * (index % 2)}px; margin-bottom: 0">{block}</p>'
+            for index, block in enumerate(blocks)))

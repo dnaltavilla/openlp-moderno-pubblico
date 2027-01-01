@@ -26,6 +26,7 @@ work, with a button which opens the place where it can be solved.
 import logging
 
 from PySide6 import QtCore, QtGui, QtWidgets
+from shiboken6 import isValid
 
 from openlp.core.api import access
 from openlp.core.api.devices import forget_device, get_name, rename_device
@@ -66,6 +67,81 @@ def is_in_the_way():
         any(display.is_display and display.isVisible() for display in controller.displays)
 
 
+class BlockedWindowHelper(QtCore.QObject):
+    """
+    Keeps a window usable while another one, like the settings, blocks all the others. It is then in front of that one,
+    which waits for it. Without such a window it does not stop anything.
+    """
+    def __init__(self, box):
+        """
+        :param box: The window
+        """
+        super().__init__(box)
+        self.setObjectName('blocked_window_helper')
+        self.box = box
+        self.blocker = None
+        box.installEventFilter(self)
+
+    def show(self):
+        """
+        Show the window in front of the one which blocks the others, if there is one
+        """
+        blocker = QtWidgets.QApplication.activeModalWidget()
+        if blocker is not None and blocker is not self.box:
+            self._set_blocker(blocker)
+            self.box.hide()
+            self.box.setWindowModality(QtCore.Qt.WindowModality.ApplicationModal)
+        self.box.show()
+
+    def _set_blocker(self, blocker):
+        """
+        Watch the window which blocks the others
+        """
+        if self.blocker is not None and isValid(self.blocker):
+            self.blocker.removeEventFilter(self)
+        self.blocker = blocker
+        if blocker is not None:
+            blocker.installEventFilter(self)
+
+    def _on_blocked(self):
+        """
+        Another window has been opened after this one
+        """
+        blocker = QtWidgets.QApplication.activeModalWidget()
+        # Two of these windows wait for each other in the right order
+        if not self.box.isVisible() or blocker is None or blocker.findChild(BlockedWindowHelper):
+            return
+        parent = blocker
+        while parent is not None:
+            if parent is self.box:
+                # This window has opened it, and waits for it
+                return
+            parent = parent.parent()
+        self.show()
+
+    def _on_unblocked(self):
+        """
+        The other window has gone by itself, so this one must not stop anything any more
+        """
+        if self.blocker is None or isValid(self.blocker) and self.blocker.isVisible():
+            return
+        self._set_blocker(None)
+        if self.box.isVisible():
+            self.box.hide()
+            self.box.setWindowModality(QtCore.Qt.WindowModality.NonModal)
+            self.show()
+
+    def eventFilter(self, watched, event):
+        """
+        Find out when the window is blocked, and when it is not any more
+        """
+        if watched is self.box and event.type() == QtCore.QEvent.Type.WindowBlocked:
+            QtCore.QTimer.singleShot(0, self, self._on_blocked)
+        elif watched is self.blocker and event.type() == QtCore.QEvent.Type.Hide:
+            QtCore.QTimer.singleShot(0, self, self._on_unblocked)
+        return False
+
+
 def show_beside(box):
     """
     Show a window without stopping anything. With only one screen it never covers what the audience sees: it waits until
@@ -77,6 +153,7 @@ def show_beside(box):
     box.setAttribute(QtCore.Qt.WidgetAttribute.WA_DeleteOnClose)
     box.setAttribute(QtCore.Qt.WidgetAttribute.WA_ShowWithoutActivating)
     timer = QtCore.QTimer(box, interval=WAIT_TIME)
+    helper = BlockedWindowHelper(box)
 
     def show():
         """Show it, if nothing is in its way"""
@@ -84,7 +161,7 @@ def show_beside(box):
             timer.start()
             return
         timer.stop()
-        box.show()
+        helper.show()
 
     timer.timeout.connect(show)
     show()

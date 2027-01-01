@@ -41,11 +41,10 @@ def edit_verse_form(registry: Registry, settings: Settings) -> EditVerseForm:
     del main_window
 
 
-@patch('openlp.plugins.songs.forms.editverseform.QtWidgets.QDialog')
-def test_exec(MockQDialog: MagicMock, edit_verse_form: EditVerseForm):
+def test_exec(edit_verse_form: EditVerseForm):
     """Test the Exec method of the form"""
-    # GIVEN: An EditVerseForm with the QDialog mocked out
-    MockQDialog.exec.return_value = 1
+    # GIVEN: An EditVerseForm which is accepted as soon as it is open
+    QtCore.QTimer.singleShot(0, edit_verse_form.accept)
 
     # WHEN: exec() is called
     result = edit_verse_form.exec()

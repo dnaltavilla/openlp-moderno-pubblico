@@ -42,6 +42,7 @@ DOMAIN = 'org.openlp.'
 SUPPORT = Path.home() / 'Library' / 'Application Support'
 OTHER_PORT, PORT = 4316, 4326
 START_TIME = 240
+LIVE_TIME = 60
 IN_FRONT = 'return unix id of first process whose frontmost is true'
 
 
@@ -237,10 +238,22 @@ def main():
         found = ask(PORT, 'GET', 'plugins/songs/search?text=Prova', token=token)
         check('the songs and the settings were copied', 'Prova' in str(found), found)
         song_id = next(song['id'] if isinstance(song, dict) else song[0] for song in found if 'Prova' in str(song))
-        ask(PORT, 'POST', 'plugins/songs/live', {'id': song_id}, token)
+        begin = time.monotonic()
+        try:
+            ask(PORT, 'POST', 'plugins/songs/live', {'id': song_id}, token)
+        except urllib.error.HTTPError as error:
+            # Two programs which have just started can be too slow for the time limit, but the song must still arrive
+            if error.code != 503:
+                raise
+            print('     The song was not live in time', flush=True)
+        is_live = False
+        while not is_live and time.monotonic() - begin < LIVE_TIME:
+            is_live = 'Uno due' in str(ask(PORT, 'GET', 'controller/live-items', token=token))
+            time.sleep(1)
+        took = time.monotonic() - begin
         time.sleep(5)
         subprocess.run(['screencapture', '-x', str(args.folder / 'both.png')])
-        check('its song is live', 'Uno due' in str(ask(PORT, 'GET', 'controller/live-items', token=token)))
+        check('its song is live', is_live, f'{took:.0f} s')
         check('nothing is live in the usual one',
               'Uno due' not in str(ask(OTHER_PORT, 'GET', 'controller/live-items', token=other_token)))
         # What is changed in the copy is only there

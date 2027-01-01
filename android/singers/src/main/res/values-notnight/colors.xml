@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#F4F6FA</color>
+    <color name="bar">#D8EBDF</color>
+    <color name="text">#1B1F27</color>
+    <color name="ripple">#30000000</color>
+    <color name="accent">#1F6B43</color>
+    <color name="warning">#7A4A00</color>
+    <color name="tabs">#FFFFFF</color>
+    <color name="tab_text">#4A5563</color>
+    <color name="guide">#1F6B43</color>
+    <color name="guide_done">#1B7A3D</color>
+</resources>

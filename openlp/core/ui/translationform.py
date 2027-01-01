@@ -33,6 +33,10 @@ from openlp.core.ui.icons import UiIcons
 from openlp.core.widgets.dialogs import fit_to_screen
 
 
+# What Shift+Enter writes, which is not a new paragraph
+LINE_SEPARATOR = '\u2028'
+
+
 class TranslationForm(QtWidgets.QDialog, RegistryProperties):
     """
     Shows every slide next to its translation. The main window can be used in the meantime.
@@ -58,7 +62,9 @@ class TranslationForm(QtWidgets.QDialog, RegistryProperties):
         layout = QtWidgets.QVBoxLayout(self)
         help_label = QtWidgets.QLabel(translate(
             'OpenLP.TranslationForm', 'Keep every line next to the line it translates. What you write is used wherever '
-            'the same verse is, and is never replaced by an automatic translation.'), self)
+            'the same verse is, and is never replaced by an automatic translation.') + ' ' + translate(
+            'OpenLP.TranslationForm', 'The translation can have more lines than the text: the other ones are shown '
+            'after the last one. With Shift+Enter you start a line which stays with the same line of the text.'), self)
         help_label.setWordWrap(True)
         layout.addWidget(help_label)
         scroll_area = QtWidgets.QScrollArea(self)
@@ -67,8 +73,7 @@ class TranslationForm(QtWidgets.QDialog, RegistryProperties):
         grid = QtWidgets.QGridLayout(content)
         grid.setColumnStretch(0, 1)
         grid.setColumnStretch(1, 1)
-        self.edits, self.version_buttons = [], []
-        line_height = self.fontMetrics().lineSpacing()
+        self.text_edits, self.edits, self.version_buttons = [], [], []
         for row, lines in enumerate(slides):
             text_edit = QtWidgets.QPlainTextEdit('\n'.join(lines), content)
             text_edit.setReadOnly(True)
@@ -78,8 +83,8 @@ class TranslationForm(QtWidgets.QDialog, RegistryProperties):
             for column, widget in enumerate((text_edit, edit)):
                 # A line which is too long does not move the next ones away from their translation
                 widget.setLineWrapMode(QtWidgets.QPlainTextEdit.LineWrapMode.NoWrap)
-                widget.setFixedHeight(line_height * (len(lines) + 1) + 24)
                 grid.addWidget(widget, row, column)
+            edit.document().contentsChanged.connect(partial(self.fit_height, row))
             button = QtWidgets.QToolButton(content)
             button.setIcon(UiIcons().translate)
             button.setText(translate('OpenLP.TranslationForm', 'Other versions'))
@@ -88,8 +93,10 @@ class TranslationForm(QtWidgets.QDialog, RegistryProperties):
             button.setToolButtonStyle(QtCore.Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
             button.clicked.connect(partial(self.on_versions_clicked, row))
             grid.addWidget(button, row, 2, QtCore.Qt.AlignmentFlag.AlignTop)
+            self.text_edits.append(text_edit)
             self.edits.append(edit)
             self.version_buttons.append(button)
+            self.fit_height(row)
         grid.setRowStretch(len(slides), 1)
         scroll_area.setWidget(content)
         layout.addWidget(scroll_area)
@@ -111,7 +118,33 @@ class TranslationForm(QtWidgets.QDialog, RegistryProperties):
         """
         self.translations = self.manager.get_translations(self.slides, self.language)
         for lines, edit in zip(self.slides, self.edits):
-            edit.setPlainText('\n'.join(self.translations.get(get_key(lines), [])))
+            edit.setPlainText('\n'.join(line.replace('\n', LINE_SEPARATOR)
+                                        for line in self.translations.get(get_key(lines), [])))
+
+    @staticmethod
+    def get_lines(edit):
+        """
+        Get what the user has written, with the lines which belong together in one text
+
+        :param edit: The editor
+        """
+        document = edit.document()
+        blocks = [document.findBlockByNumber(number).text() for number in range(document.blockCount())]
+        lines = ['\n'.join(filter(None, map(str.strip, block.split(LINE_SEPARATOR)))) for block in blocks]
+        while len(lines) > 1 and not lines[-1]:
+            lines.pop()
+        return lines
+
+    def fit_height(self, row):
+        """
+        Make a slide as high as its longest text, so that nobody has to scroll in it
+
+        :param row: The number of the slide
+        """
+        edits = self.text_edits[row], self.edits[row]
+        count = max(edit.toPlainText().count('\n') + 1 for edit in edits)
+        for edit in edits:
+            edit.setFixedHeight(self.fontMetrics().lineSpacing() * (count + 1) + 24)
 
     def accept(self):
         """
@@ -119,12 +152,12 @@ class TranslationForm(QtWidgets.QDialog, RegistryProperties):
         """
         entries = []
         for lines, edit in zip(self.slides, self.edits):
-            new_lines = [line.strip() for line in edit.toPlainText().rstrip().split('\n')]
+            new_lines = self.get_lines(edit)
             if new_lines == [line.strip() for line in self.translations.get(get_key(lines), [''])]:
                 continue
-            # There is a line for each one of the text, whatever the user does
+            # There is an entry for each line of the text, and the last one has all the lines which are left
             if len(new_lines) > len(lines):
-                new_lines[len(lines) - 1:] = [' '.join(line for line in new_lines[len(lines) - 1:] if line)]
+                new_lines[len(lines) - 1:] = ['\n'.join(line for line in new_lines[len(lines) - 1:] if line)]
             new_lines += [''] * (len(lines) - len(new_lines))
             entries.append((lines, new_lines))
         if entries:

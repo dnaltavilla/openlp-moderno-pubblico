@@ -10,6 +10,7 @@ package org.openlp.singers;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.database.Cursor;
@@ -47,6 +48,11 @@ public class LibraryActivity extends Activity {
     private EditText search;
     private final List<Library.Sheet> visible = new ArrayList<>();
     private final BaseAdapter adapter = new Adapter();
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Look.apply(base));
+    }
 
     @Override
     protected void onCreate(Bundle state) {

@@ -106,6 +106,20 @@ def test_theme_of_the_livestream(display: NdiDisplay, settings: Settings):
     assert display.sent_theme()['font_main_y'] < 600
 
 
+@pytest.mark.parametrize('kind', [Layout.Theme, Layout.LowerThird])
+def test_without_shadow(display: NdiDisplay, settings: Settings, kind):
+    """Test that an output can leave out the shadow of the theme, which stays on the screen"""
+    theme = Theme()
+    theme.font_main_shadow = True
+    display.config['kind'] = kind
+    display.set_theme(theme, service_item_type=ServiceItemType.Text)
+    assert display.sent_theme()['font_main_shadow'] is True
+    display.config['shadow'] = False
+    display.set_theme(theme, service_item_type=ServiceItemType.Text)
+    assert display.sent_theme()['font_main_shadow'] is False
+    assert theme.font_main_shadow is True
+
+
 def test_hide(display: NdiDisplay, settings: Settings):
     """Test that hiding never puts black over the camera, and that it can be independent"""
     display.hide_display(HideMode.Blank)

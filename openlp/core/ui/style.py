@@ -191,6 +191,8 @@ QAbstractSpinBox QLineEdit, QComboBox QLineEdit, QAbstractItemView QLineEdit
   padding: 0;
   background: transparent;
 }
+/* The text which is changed is still painted below the editor */
+QAbstractItemView QLineEdit { background-color: {base}; color: {text}; }
 QComboBox::drop-down { border: none; width: 22px; }
 QComboBox::down-arrow { image: url("{images}/down-{name}.svg"); width: 12px; height: 12px; }
 QComboBox QAbstractItemView
@@ -387,8 +389,11 @@ QWidget#preview_panel QLabel#panel_badge, QWidget#live_panel QLabel#panel_badge
 QWidget#preview_panel QLabel#panel_badge { background-color: {accent}; color: {accent_text}; }
 QWidget#live_panel QLabel#panel_badge { background-color: {live}; color: {live_text}; }
 QLabel#panel_title { font-weight: 600; }
-QFrame#edited_bar, QFrame#output_bar, QFrame#fit_bar, QFrame#pause_bar, QFrame#show_bar, QFrame#hidden_bar
-{ background-color: {notice}; border-radius: 6px; }
+/* Yellow is for what the audience does not see as the user may expect. Everything else is neutral. */
+QFrame#edited_bar, QFrame#output_bar, QFrame#hidden_bar { background-color: {notice}; border-radius: 6px; }
+QFrame#fit_bar, QFrame#pause_bar, QFrame#show_bar
+{ background-color: {base}; border: 1px solid {border}; border-radius: 6px; }
+QFrame#toast { background-color: {base}; border: 1px solid {strong_border}; border-radius: 8px; }
 
 QFrame#slide_editor { background-color: {base}; border: none; }
 QLabel#slide_editor_hint { color: {muted}; }

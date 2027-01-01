@@ -12,6 +12,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -50,9 +51,11 @@ public class MainActivity extends Activity {
     private static final String PENDING = "pending";
     private static final int PICK = 1;
     /** The same as versionCode in build.gradle, and in the page */
-    private static final int VERSION = 6;
+    private static final int VERSION = 7;
     /** What opens first when a song has both */
     private static final String IS_INNARI_FIRST = "innari_first";
+    /** Nothing else than the words of OpenLP opens by itself */
+    private static final String IS_ALWAYS_TEXT = "always_text";
     /** Whether OpenLP offers Innari.it, so that its tab is there also before the next connection */
     private static final String HAS_INNARI = "has_innari";
     private static final String APP_PATH = "/openlp-singers.apk";
@@ -98,6 +101,11 @@ public class MainActivity extends Activity {
     /** The song for which the user is choosing a PDF */
     private Song pending;
     private String shownComputers = "";
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Look.apply(base));
+    }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -306,6 +314,8 @@ public class MainActivity extends Activity {
         handler.removeCallbacks(retry);
         handler.removeCallbacks(slow);
         webView.setVisibility(View.VISIBLE);
+        webView.evaluateJavascript("window.openlpTexts && openlpTexts.setChoice('look', '"
+                + (Look.isLight(this) ? "light" : "dark") + "')", null);
         if (isConnecting) {
             showConnectPanel(false);
         }
@@ -320,10 +330,23 @@ public class MainActivity extends Activity {
             return VERSION;
         }
 
+        /** The page has a button for it, too */
+        @JavascriptInterface
+        public void setLight(boolean isLight) {
+            handler.post(() -> showLook(isLight));
+        }
+
         /** The page tells it often, also when it is the same song */
         @JavascriptInterface
         public void onSong(String text) {
             handler.post(() -> showSong(text));
+        }
+    }
+
+    private void showLook(boolean isLight) {
+        if (isLight != Look.isLight(this) && !isDestroyed()) {
+            Look.setLight(this, isLight);
+            recreate();
         }
     }
 
@@ -365,6 +388,12 @@ public class MainActivity extends Activity {
 
     /** Open what the singer prefers, or the other one if the song does not have it */
     private void openSong() {
+        if (getPreferences(MODE_PRIVATE).getBoolean(IS_ALWAYS_TEXT, false)) {
+            mode = Mode.TEXT;
+            isInnariComing = false;
+            showConnectPanel(!isReady);
+            return;
+        }
         boolean hasPdf = song != null && library.find(song) != null;
         boolean hasInnari = song != null && !song.innariId.isEmpty();
         // The page needs some time and the Internet. Until it can be read there is something else to sing from.
@@ -380,15 +409,24 @@ public class MainActivity extends Activity {
     }
 
     private void chooseFirst() {
-        CharSequence[] names = {getString(R.string.tab_pdf), getString(R.string.tab_innari)};
+        boolean hasInnari = innariTab.getVisibility() == View.VISIBLE;
+        CharSequence[] names = hasInnari ? new CharSequence[] {getString(R.string.always_text),
+                getString(R.string.tab_pdf), getString(R.string.tab_innari)}
+                : new CharSequence[] {getString(R.string.always_text), getString(R.string.tab_pdf)};
+        boolean isAlwaysText = getPreferences(MODE_PRIVATE).getBoolean(IS_ALWAYS_TEXT, false);
         TextView help = new TextView(this);
         int space = Math.round(24 * getResources().getDisplayMetrics().density);
         help.setPadding(space, 0, space, 0);
         help.setTextSize(16);
         help.setText(R.string.open_first_help);
         new AlertDialog.Builder(this).setTitle(R.string.open_first).setView(help)
-                .setSingleChoiceItems(names, isInnariFirst() ? 1 : 0, (dialog, which) -> {
-                    getPreferences(MODE_PRIVATE).edit().putBoolean(IS_INNARI_FIRST, which == 1).apply();
+                .setSingleChoiceItems(names, isAlwaysText ? 0 : hasInnari && isInnariFirst() ? 2 : 1, (dialog, which) -> {
+                    SharedPreferences.Editor editor = getPreferences(MODE_PRIVATE).edit();
+                    editor.putBoolean(IS_ALWAYS_TEXT, which == 0);
+                    if (which > 0 && hasInnari) {
+                        editor.putBoolean(IS_INNARI_FIRST, which == 2);
+                    }
+                    editor.apply();
                     dialog.dismiss();
                     chosen = null;
                     openSong();
@@ -480,9 +518,8 @@ public class MainActivity extends Activity {
         if (song != null) {
             menu.getMenu().add(0, 2, 1, library.has(song, null) ? R.string.change_pdf : R.string.add_pdf);
         }
-        if (innariTab.getVisibility() == View.VISIBLE) {
-            menu.getMenu().add(0, 5, 2, R.string.open_first);
-        }
+        menu.getMenu().add(0, 5, 2, R.string.open_first);
+        menu.getMenu().add(0, 6, 2, Look.isLight(this) ? R.string.dark_mode : R.string.light_mode);
         menu.getMenu().add(0, 3, 3, R.string.connect_title);
         menu.getMenu().add(0, 4, 4, R.string.guide);
         menu.setOnMenuItemClickListener(item -> {
@@ -494,6 +531,8 @@ public class MainActivity extends Activity {
                 Guide.show(this, getPreferences(MODE_PRIVATE));
             } else if (item.getItemId() == 5) {
                 chooseFirst();
+            } else if (item.getItemId() == 6) {
+                showLook(!Look.isLight(this));
             } else {
                 showConnectPanel(true);
             }

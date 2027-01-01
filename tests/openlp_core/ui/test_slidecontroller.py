@@ -1082,6 +1082,7 @@ def test_process_item_text(mocked_execute: MagicMock, registry: Registry, state_
     Registry().register('settings', mocked_settings)
     slide_controller = SlideController(None)
     slide_controller.service_item = None
+    slide_controller._current_hide_mode = None
     slide_controller.is_live = True
     slide_controller._reset_blank = MagicMock()
     slide_controller.preview_widget = MagicMock()
@@ -1239,6 +1240,7 @@ def test_process_item_is_reloading_wont_change_display_hide_mode(mocked_execute:
     Registry().register('settings', mocked_settings)
     slide_controller = SlideController(None)
     slide_controller.service_item = None
+    slide_controller._current_hide_mode = None
     slide_controller.is_live = True
     slide_controller._reset_blank = MagicMock()
     slide_controller.preview_widget = MagicMock()
@@ -2652,3 +2654,59 @@ def test_keys_with_a_livestream(keys: str, wanted: int, registry: Registry, sett
 
     # THEN: The right slide is there
     assert rows[-1] == wanted
+
+
+@pytest.mark.parametrize('is_closed, hide_mode, is_shown', [(True, HideMode.Blank, True),
+                                                            (False, HideMode.Screen, True),
+                                                            (False, HideMode.Blank, False)])
+def test_song_after_a_presentation(registry: Registry, settings: Settings, state_media: State, is_closed, hide_mode,
+                                   is_shown):
+    """
+    Test that a song is shown after a presentation was closed, or after the desktop was shown instead of it
+    """
+    # GIVEN: The live panel after a presentation
+    for name in ('main_window', 'media_controller'):
+        Registry().register(name, MagicMock())
+    settings.setValue('core/auto unblank', False)
+    controller = SlideController(None)
+    controller.is_live = True
+    for name in ('preview_widget', 'preview_display', 'toolbar', 'info_label', 'song_menu', 'ignore_toolbar_resize',
+                 'enable_tool_bar', 'on_controller_size_changed', 'slide_selected', 'on_stop_loop', 'new_song_menu',
+                 'on_media_close', 'update_verse_bar', 'update_fit_bar', 'update_translation', '_set_theme',
+                 '_apply_translation_to_all', '_update_paused', '_set_hide_mode_state', 'set_hide_mode',
+                 'tell_plugin'):
+        setattr(controller, name, MagicMock())
+    controller._set_hide_mode_state.side_effect = lambda mode: setattr(controller, '_current_hide_mode', mode)
+    controller.slide_list, controller.split, controller.displays = {}, 0, []
+    controller.type_prefix = 'live'
+    controller._current_hide_mode, controller.is_interrupted = hide_mode, is_closed
+    presentation = MagicMock(**{'is_command.return_value': True, 'is_media.return_value': False})
+    controller.service_item = None if is_closed else presentation
+    song = MagicMock(**{'is_command.return_value': False, 'is_media.return_value': False,
+                        'requires_media.return_value': False, 'is_text.return_value': True,
+                        'is_capable.return_value': False})
+    song.display_slides = []
+
+    # WHEN: A song goes live
+    controller._load_item(song, 0, False)
+
+    # THEN: The audience sees it, except when the user wanted a black screen
+    controller.set_hide_mode.assert_called_once_with(None if is_shown else hide_mode)
+
+
+@pytest.mark.parametrize('is_same', [True, False])
+def test_long_verses_are_told_once(mock_settings: MagicMock, is_same: bool):
+    """Test that the preview does not tell the same as the live panel"""
+    controller = _get_fit_controller(MagicMock(font_main_size=40, theme_name='Blue', font_main_autosize=False), 28)
+    item = controller.service_item
+    item.name = 'songs'
+    live_item = MagicMock(split_verses=[('V2', 'a')], title='Long' if is_same else 'Another one',
+                          is_creating_slides=False)
+    live_item.name = 'songs'
+    live_item.get_theme_data.return_value = item.get_theme_data.return_value
+    Registry().remove('live_controller')
+    Registry().register('live_controller', MagicMock(service_item=live_item))
+
+    controller.check_sizes()
+
+    assert controller.fit_bar.show.called is not is_same

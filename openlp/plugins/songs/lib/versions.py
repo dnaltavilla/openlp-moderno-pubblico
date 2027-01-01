@@ -22,15 +22,19 @@ The versions of a song: the same song with other words, or with the verses in an
 song, so it can be edited, searched and shown like all the others. What keeps them together is the ``version_group``.
 """
 import json
+import re
 import uuid
-from collections import namedtuple
+from collections import Counter, namedtuple
+from functools import lru_cache
 from shutil import copyfile
+
+from sqlalchemy.orm import object_session
 
 from openlp.core.common.applocation import AppLocation
 from openlp.core.common.i18n import translate
 from openlp.core.common.path import create_paths
 from openlp.core.common.registry import Registry
-from openlp.plugins.songs.lib.db import MediaFile, Song
+from openlp.plugins.songs.lib.db import MediaFile, Song, SongBook, SongBookEntry
 from openlp.plugins.songs.lib.hiddenbooks import get_hidden_songs
 from openlp.plugins.songs.lib.innari import get_linked_song_id
 
@@ -39,8 +43,13 @@ COPIED_FIELDS = ('title', 'alternate_title', 'lyrics', 'verse_order', 'copyright
                  'theme_name', 'search_title', 'search_lyrics')
 
 
-# What is needed to know about a version without reading the whole song
-Version = namedtuple('Version', 'id version_name is_default_version')
+# What is needed to know about a version without reading the whole song. The number is the one on Innari.it or None, and
+# the books are the names of the song books and the numbers in them.
+Version = namedtuple('Version', 'id version_name is_default_version label title number books')
+# A song book needs as many songs before the same number for most of them tells that it has no numbers
+MIN_NUMBERED_SONGS = 10
+# The names which songs got when they were merged. They say nothing about where a version comes from.
+AUTOMATIC_NAMES = ('Version {number}', 'Versione {number}', 'Innari.it {number}')
 
 
 def _get_version_key(version):
@@ -50,6 +59,46 @@ def _get_version_key(version):
     :param version: A song or what is known about it
     """
     return not version.is_default_version, (version.version_name or '').lower(), version.id
+
+
+def _find_repeated_numbers(entries):
+    """
+    Find the song books which give the same number to most of their songs, so that it says nothing
+
+    :param entries: The names of the song books and the numbers in them, for all the songs
+    :return: The number for the name of each of these song books
+    """
+    counters, repeated = {}, {}
+    for name, number in entries:
+        counters.setdefault(name, Counter())[number] += 1
+    for name, counter in counters.items():
+        number, count = counter.most_common(1)[0]
+        if number and counter.total() >= MIN_NUMBERED_SONGS and count * 2 > counter.total():
+            repeated[name] = number
+    return repeated
+
+
+def get_repeated_numbers(session):
+    """
+    Get the numbers which are not worth being shown
+
+    :param session: The session of the songs database
+    :return: The number for the name of each song book which has no real numbers
+    """
+    return _find_repeated_numbers((name, number) for name, number in session.query(
+        SongBook.name, SongBookEntry.entry).join(SongBook, SongBook.id == SongBookEntry.songbook_id))
+
+
+def get_book_texts(song, repeated):
+    """
+    Get the song books of a song as they are shown, with the numbers which say something
+
+    :param song: The song
+    :param repeated: See get_repeated_numbers
+    """
+    return [SongBookEntry.get_display_name(
+        entry.songbook.name, None if repeated.get(entry.songbook.name) == entry.entry else entry.entry)
+        for entry in song.songbook_entries if entry.songbook]
 
 
 class VersionGroups:
@@ -65,13 +114,27 @@ class VersionGroups:
         self.versions = {}
         # The songs which are only in hidden song books are in no list
         self.hidden_songs = get_hidden_songs(manager)
-        columns = Song.id, Song.version_name, Song.is_default_version, Song.version_group, Song.temporary
-        for song_id, name, is_default, group, is_temporary in manager.session.query(*columns).filter(
+        columns = (Song.id, Song.version_name, Song.is_default_version, Song.version_group, Song.temporary,
+                   Song.comments, Song.title)
+        found, self.books = {}, {}
+        for song_id, name, is_default, group, is_temporary, comments, title in manager.session.query(*columns).filter(
                 Song.version_group.isnot(None)):
             if group and not is_temporary and song_id not in self.hidden_songs:
-                self.versions.setdefault(group, []).append(Version(song_id, name, is_default))
-        for versions in self.versions.values():
-            versions.sort(key=_get_version_key)
+                found.setdefault(group, []).append((song_id, name, is_default, comments, title))
+        for song_id, name, entry in manager.session.query(
+                SongBookEntry.song_id, SongBook.name, SongBookEntry.entry).join(
+                SongBook, SongBook.id == SongBookEntry.songbook_id):
+            self.books.setdefault(song_id, []).append((name, entry))
+        self.repeated = _find_repeated_numbers(entry for entries in self.books.values() for entry in entries)
+        for group, rows in found.items():
+            numbers = {song_id: get_linked_song_id(comments) for song_id, _, _, comments, _ in rows}
+            labels = _make_labels([(song_id, name, numbers[song_id], [book for book, _ in self.books.get(song_id, ())])
+                                   for song_id, name, *_ in rows])
+            self.versions[group] = sorted((
+                Version(song_id, name, is_default, labels[song_id], title, numbers[song_id],
+                        self.books.get(song_id, []))
+                for song_id, name, is_default, _, title in rows), key=_get_version_key)
+        self.sources = None
 
     def get(self, song):
         """
@@ -82,6 +145,33 @@ class VersionGroups:
         """
         versions = self.versions.get(song.version_group, []) if song.version_group else []
         return versions if len(versions) > 1 else []
+
+    def get_books(self, song):
+        """
+        Get the names of the song books where a song is, and the numbers in them. Of several versions, the one which is
+        sent to Innari.it stands for all of them.
+
+        :param song: The song, or one of its versions
+        """
+        if not self.get(song):
+            return self.books.get(song.id, [])
+        versions = [version for version in self.get(song) if version.books]
+        if len(versions) > 1:
+            if self.sources is None:
+                self.sources = get_sources()
+            source = self.sources.get(song.version_group)
+            versions = [version for version in versions if source is not None and version.number == source][:1] or \
+                versions
+        return list(dict.fromkeys(book for version in versions for book in version.books))
+
+    def describe_books(self, books):
+        """
+        Get the text for some song books, for example "12 Hymns"
+
+        :param books: Their names and the numbers in them
+        """
+        return ', '.join(f'{"" if self.repeated.get(name) == number else number or ""} {name}'.strip()
+                         for name, number in books)
 
     def get_default_id(self, song):
         """
@@ -137,13 +227,82 @@ def add_version_count(text, versions):
     return f'{text} \u00b7 ' + translate('SongsPlugin.Versions', '{count} versions').format(count=len(versions))
 
 
+@lru_cache
+def _get_automatic_pattern(translated):
+    """
+    Get the pattern of the names which the user has not written
+
+    :param translated: The name of a new version in the language of the user
+    """
+    return re.compile('|'.join(re.escape(name).replace(re.escape('{number}'), r'\d+')
+                               for name in (*AUTOMATIC_NAMES, translated)))
+
+
+def is_automatic_name(name):
+    """
+    Find out whether the user has not written the name of a version
+
+    :param name: The name
+    """
+    name = (name or '').strip()
+    return not name or _get_automatic_pattern(
+        translate('SongsPlugin.Versions', 'Version {number}')).fullmatch(name) is not None
+
+
+def _make_labels(versions):
+    """
+    Get the names of all the versions of a song. One which the user has not named says where it comes from.
+
+    :param versions: Tuples with the id, the saved name, the number on Innari.it or None, and the names of the books
+    :return: The name for each id
+    """
+    labels, imported, own = {}, {}, []
+    for song_id, name, number, books in sorted(versions, key=lambda version: version[0]):
+        if not is_automatic_name(name):
+            labels[song_id] = name
+        elif number is not None and all(number != other for other, _ in imported.values()):
+            imported[song_id] = number, ', '.join(sorted({book.strip() for book in books}, key=str.lower))
+        elif number is not None:
+            # A copy which was made here
+            labels[song_id] = name or translate('SongsPlugin.Versions', 'Original')
+        else:
+            own.append((song_id, name))
+    names = [books for _, books in imported.values()]
+    for song_id, (number, books) in imported.items():
+        label = translate('SongsPlugin.Versions', 'Imported from {book} \u2013 innari.it').format(book=books) \
+            if books else translate('SongsPlugin.Versions', 'Imported from innari.it')
+        labels[song_id] = f'{label} ({number})' if names.count(books) > 1 else label
+    for index, (song_id, name) in enumerate(own, 1):
+        if imported:
+            labels[song_id] = f'OpenLP {index}' if len(own) > 1 else 'OpenLP'
+        else:
+            labels[song_id] = name or translate('SongsPlugin.Versions', 'Original')
+    return labels
+
+
+def get_version_labels(songs):
+    """
+    Get the names of all the versions of a song for a list
+
+    :param songs: All the versions
+    :return: The name for the id of each one
+    """
+    return _make_labels([(song.id, song.version_name, get_linked_song_id(song.comments),
+                          [entry.songbook.name for entry in song.songbook_entries if entry.songbook])
+                         for song in songs])
+
+
 def get_version_label(song):
     """
     Get the name of a version for a list
 
-    :param song: The song
+    :param song: The song, or what VersionGroups knows about it
     """
-    return song.version_name or translate('SongsPlugin.Versions', 'Original')
+    if isinstance(song, Version):
+        return song.label
+    session = object_session(song) if song.version_group else None
+    songs = session.query(Song).filter(Song.version_group == song.version_group).all() if session else []
+    return get_version_labels([one for one in songs if not one.temporary or one is song] or [song])[song.id]
 
 
 def get_versions(manager, song):
@@ -160,7 +319,7 @@ def get_versions(manager, song):
     return sorted((one for one in songs if not one.temporary), key=_get_version_key)
 
 
-def _get_sources():
+def get_sources():
     """
     Get the songs of Innari.it which the user has chosen for the groups of versions
     """
@@ -181,7 +340,27 @@ def set_source_id(song, source_id):
     :param source_id: Its number there
     """
     Registry().get('settings').setValue('songs/innari sources',
-                                        json.dumps({**_get_sources(), song.version_group: source_id}))
+                                        json.dumps({**get_sources(), song.version_group: source_id}))
+
+
+def forget_source(group):
+    """
+    Forget which song of Innari.it stands for some versions which are not together any more
+
+    :param group: Their group
+    """
+    sources = get_sources()
+    if sources.pop(group, None) is not None:
+        Registry().get('settings').setValue('songs/innari sources', json.dumps(sources))
+
+
+def get_source_id(song):
+    """
+    Get the number of the song of Innari.it which was chosen for all the versions, or None
+
+    :param song: One of the versions
+    """
+    return get_sources().get(song.version_group)
 
 
 def get_linked_versions(manager, song):
@@ -212,7 +391,7 @@ def get_innari_source(manager, song):
     linked = get_linked_versions(manager, song)
     if len(linked) > 1:
         # The user has chosen one, or it is its own one, or else the first one
-        for wanted in (_get_sources().get(song.version_group), get_linked_song_id(song.comments)):
+        for wanted in (get_sources().get(song.version_group), get_linked_song_id(song.comments)):
             for number, version in linked:
                 if number == wanted:
                     return number, version

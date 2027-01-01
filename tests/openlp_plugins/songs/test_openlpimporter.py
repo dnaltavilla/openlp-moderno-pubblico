@@ -81,7 +81,8 @@ def test_invalid_import_source(registry: Registry, settings: Settings):
 def test_openlp_db_import(MockMediaFile: MagicMock, MockSongBook: MagicMock, MockTopic: MagicMock,
                           MockAuthor: MagicMock, MockSong: MagicMock, mock_settings: MagicMock, base_name: str):
     """Test that OpenLP is able to import an older OpenLP database"""
-    # GIVEN: An OpenLP importer and a bunch of mocks
+    # GIVEN: An OpenLP importer and a bunch of mocks, and no formatting tags of the user
+    mock_settings.value.return_value = ''
     mocked_progress_dialog = MagicMock()
     mocked_author = MagicMock()
     MockAuthor.return_value = mocked_author

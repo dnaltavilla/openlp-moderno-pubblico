@@ -24,7 +24,7 @@ This module contains tests for the lib submodule of the Songs plugin.
 import pytest
 from unittest.mock import MagicMock, patch, call
 
-from PySide6 import QtCore, QtWidgets
+from PySide6 import QtCore, QtTest, QtWidgets
 
 from openlp.core.common.enum import SongFirstSlideMode, SongSearch
 from openlp.core.common.registry import Registry
@@ -396,7 +396,7 @@ def test_on_search_text_button_clicked_songbooks(MockSong: MagicMock, MockSongBo
     # THEN: The correct calls should have been made
     # The second one reads the versions of the songs
     assert mocked_query.call_args_list[0] == call(MockSongBookEntry.entry, MockSongBook.name, MockSong)
-    mocked_song_join.join.assert_called_once_with(MockSong)
+    assert mocked_song_join.join.call_args_list[0] == call(MockSong)
     mocked_songbook_join.join.assert_called_once_with(MockSongBook)
     if fav_filter:
         mocked_filter.filter.assert_called_once_with('is_true', 'like Trinity Hymnal', 'like 451', 'is False')
@@ -765,6 +765,16 @@ def test_build_song_footer_two_authors(media_item: SongMediaItem):
         'The array should be returned correctly with a song, two authors and copyright'
     assert author_list == ['another author', 'my author', 'translator'], \
         'The author list should be returned correctly with two authors'
+
+
+def test_build_song_footer_blank_author(media_item: SongMediaItem):
+    """An author whose name is only a space does not leave "Written by" without a name"""
+    song = MagicMock(title='My Song', copyright='', songbook_entries=[], authors_songs=[
+        MagicMock(author=MagicMock(display_name=' '), author_type=None)])
+    service_item = ServiceItem(None)
+    authors = media_item._get_music_authors(song)
+    media_item.generate_footer(service_item, song, authors, [], media_item._get_mako_vars(song, authors, []))
+    assert authors.all == [] and service_item.raw_footer == ['My Song']
 
 
 def test_build_song_footer_base_ccli(media_item: SongMediaItem):
@@ -1358,3 +1368,34 @@ def test_generate_slide_data_nothing_to_show(mocked_get_id: MagicMock, item_id: 
     media_item.plugin = MagicMock()
     media_item.plugin.manager.get_object.return_value = Song(title='My Song', lyrics=lyrics)
     assert media_item.generate_slide_data(ServiceItem(None), item=MagicMock()) is False
+
+
+def test_search_waits_for_a_pause(media_item):
+    """
+    Test that the songs are not searched for each letter, and that an empty text does not wait
+    """
+    # GIVEN: The search while typing
+    media_item.setup_item()
+    media_item.is_search_as_you_type_enabled = True
+    media_item.search_text_edit = MagicMock(**{'current_search_type.return_value': SongSearch.Titles})
+    searches = []
+    media_item.search_timer.timeout.disconnect()
+    media_item.search_timer.timeout.connect(lambda: searches.append(True))
+
+    # WHEN: Some letters are typed
+    for text in ('gra', 'graz', 'grazi'):
+        media_item.on_search_text_edit_changed(text)
+
+    # THEN: There is one search, after them
+    assert searches == []
+    QtTest.QTest.qWait(media_item.search_timer.interval() + 100)
+    assert searches == [True]
+
+    # WHEN: The text is removed while a search waits
+    media_item.on_search_text_edit_changed('graz')
+    with patch.object(media_item, 'on_clear_text_button_click') as mocked_clear:
+        media_item.on_search_text_edit_changed('')
+
+    # THEN: All the songs are there at once
+    mocked_clear.assert_called_once_with()
+    assert not media_item.search_timer.isActive()

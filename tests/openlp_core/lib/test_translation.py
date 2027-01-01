@@ -531,9 +531,9 @@ def test_manager_same_language(manager: TranslationManager):
     """There is nothing to translate"""
     ready = MagicMock()
     manager.translate_slides([['Uno']], 'it', ready, is_quiet=True)
-    manager.main_window.information_message.assert_not_called()
+    manager.main_window.toasts.show.assert_not_called()
     manager.translate_slides([['Uno']], 'it', ready)
-    manager.main_window.information_message.assert_called_once()
+    manager.main_window.toasts.show.assert_called_once()
     ready.assert_not_called()
 
 
@@ -609,10 +609,74 @@ def test_form(manager: TranslationManager):
     form.edits[0].setPlainText('A\nb\nc\n')
     form.accept()
     saved.assert_called_once()
-    assert manager.store.get(slides[0], 'en') == ['A', 'b c']
+    # There are more lines than in the text, and they stay as they were written
+    assert manager.store.get(slides[0], 'en') == ['A', 'b\nc']
+    assert TranslationForm(slides, 'en').edits[0].document().blockCount() == 2
     with patch.object(manager.store, 'save') as save:
         TranslationForm(slides, 'en').accept()
     save.assert_not_called()
+
+
+def test_form_lines_which_belong_together(manager: TranslationManager):
+    """A line of the text can have two lines of translation, in the middle too"""
+    slides = [['Uno', 'due']]
+    form = TranslationForm(slides, 'en')
+    height = form.edits[0].height()
+    form.edits[0].setPlainText('One\u2028more\ntwo\n\n')
+    assert form.text_edits[0].height() == form.edits[0].height() > height
+    form.accept()
+    assert manager.store.get(slides[0], 'en') == ['One\nmore', 'two']
+    # In another slide the line has the same translation, if it is known which one it is
+    manager.store.save([(['Una riga lunga qui', 'e la fine di essa'], ['A\nb', 'c']),
+                        (['Prima riga di tre', 'ultima riga di tre'], ['D', 'e\nf'])], 'en', 'manual')
+    assert manager.store.get_corrected_lines('en') == {'una riga lunga qui': 'A\nb', 'e la fine di essa': 'c'}
+
+
+def test_more_lines_than_the_text(settings: Settings):
+    """Test the way of a translation with more lines into a page and back"""
+    page = translation.add_translation('Uno\ndue', ['One\n<more>', 'two\nthree'])
+    assert page.count('\n') == 1 and '<br>' not in page
+    assert translation.split_translation(page) == ('Uno\ndue', ['One\n<more>', 'two\nthree'])
+    assert translation.arrange_translation(page.replace('\n', '<br>'), False) == \
+        'Uno<br>due<span class=translation>One<br/>&lt;more&gt;<br>two<br/>three</span>'
+
+
+def test_chosen_source(manager: TranslationManager):
+    """The user can say in which language a text is, and its translations are made again"""
+    slides = [['Barubu lalala tirindi'], ['The king of the world is with us']]
+    manager.store.save([(slides[0], ['x'])], 'en', 'local')
+    manager.store.save([(slides[1], ['y'])], 'fr', 'manual')
+    with patch('openlp.core.ui.translationmanager.translation.detect_languages', return_value=['it', 'en']):
+        assert manager.get_source_languages(slides) == ['it', 'en']
+        manager.store.set_source(slides, 'es')
+        assert manager.get_source_languages(slides) == ['es', 'es']
+        # The verse in English is not taken for Hebrew
+        manager.store.set_source(slides, 'he-latn')
+        assert manager.get_source_languages(slides) == ['he-latn', 'en']
+        assert manager.get_source_languages(slides[1:]) == ['he-latn']
+        assert type(manager.store)(manager.store.path).get_source(slides[0]) == 'he-latn'
+        manager.store.set_source(slides, None)
+        assert manager.get_source_languages(slides) == ['it', 'en']
+    assert manager.store.get(slides[0], 'en') is None
+    assert manager.store.get(slides[1], 'fr') == ['y']
+
+
+def test_hebrew_without_sure_words():
+    """A song is also Hebrew when it only has words which could be in another language"""
+    slides = [['Hava nagila (x3)', 'venismecha'], ['Hava neranena (x3)', 'venismecha'],
+              ['Uru, uru achim,', 'uru achim belev sameach'], ['Rallegriamoci e cantiamo', 'con il cuore felice']]
+    assert translation.detect_languages(slides, 'it') == ['he-latn', 'he-latn', 'he-latn', 'it']
+
+
+def test_online_service_stops_in_the_middle():
+    """The first translation is used when the service does not answer to the second question about the same words"""
+    service = MagicMock()
+    service.translate.side_effect = [['qualcosa'], translation.TranslationError('limit')]
+    with patch('openlp.core.lib.translation.hebrewwords.get_score', return_value=0.1), \
+            patch('openlp.core.lib.translation.hebrewwords.is_word_by_word_better', return_value=False):
+        result = translation.translate_slides(service, [['boker tov lekulam']], 'he-latn', 'it')
+    assert result[0][0].lower() == 'qualcosa'
+    assert service.translate.call_count == 2
 
 
 def test_glossary_form(manager: TranslationManager):
@@ -675,6 +739,10 @@ def test_theme_page(settings: Settings):
     page.has_own_font = True
     page.font_color = '#00ff00'
     page.is_below_line = True
+    assert theme.font_translation_gap == 30
+    page.gap = 100
+    page.font_size = 40
+    assert page.sample_label.text().count('margin-top: 24px') == 2
     assert page.font_size_spinbox.isEnabled() is True
     assert page.sample_label.text().count('#00ff00') == 2
 

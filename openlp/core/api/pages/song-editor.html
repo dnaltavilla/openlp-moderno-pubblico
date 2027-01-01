@@ -258,7 +258,7 @@ function isGoingBack() { return isFromRemote && Boolean(song && song.is_live); }
 function goBack(isSaved) {
   changed = false;
   try { if (isSaved) { sessionStorage.setItem('openlp-notice', 'saved'); } } catch (error) { /* It is only a message */ }
-  location.href = '/#live';
+  window.openlpBack('/#live');
 }
 
 document.documentElement.lang = language;
@@ -278,7 +278,9 @@ function show(name) {
 
 function describe(answer) {
   const E = T.errors;
-  if (answer.error !== 'invalid') { return E[answer.error] || E['not-saved']; }
+  // The window of the access says it already
+  if (answer.error === 'device-suspended') { return ''; }
+  if (answer.error !== 'invalid') { return E[answer.error] ?? E['not-saved']; }
   return Object.entries(answer.fields).map(([field, code]) =>
     field === 'verses' ? E.verses + (E[code] || E.invalid) : E[field] || E.invalid).join('\n');
 }
@@ -628,6 +630,8 @@ $('back').onclick = async () => {
   await loadList();
   scrollTo(0, listPosition);
 };
+// The browser asks first when something is not saved
+$('remote').onclick = event => { event.preventDefault(); window.openlpBack('/'); };
 window.addEventListener('beforeunload', event => { if (changed) { event.preventDefault(); } });
 // The menu of the web remote opens the live song at once
 async function start() {

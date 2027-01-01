@@ -289,7 +289,8 @@ dialog .buttons button { flex: 1; }
       <button id="themes" data-t="themes"></button></div>
     <h2 data-t="pages"></h2>
     <div class="list"><a href="/presenter" data-t="present"></a><a href="/singers" data-t="singers"></a>
-      <a href="/stage" data-t="stage"></a><a href="/chords" data-t="chords"></a><a href="/main" data-t="mainView"></a></div>
+      <a href="/stage" data-t="stage"></a><a href="/chords" data-t="chords"></a><a href="/main" data-t="mainView"></a>
+      <a id="classic" href="/?remote=classic" data-t="classic" hidden></a></div>
     <h2 data-t="look"></h2>
     <div class="list">
       <label><span data-t="lookName"></span><select id="look"></select></label>
@@ -382,7 +383,7 @@ const TEXTS = {
     send: 'Send', sent: 'Message sent.', noAlert: 'Not sent: the alerts are switched off on the computer.', songs: 'Songs', versions: 'Versions',
     editLive: 'Edit the live song', newSong: 'Write or edit a song', pages: 'Other pages', present: 'Present from this device',
     singers: 'Words for the singers', stage: 'Stage view', chords: 'Chords', themes: 'Themes',
-    mainView: 'What is on the screen',
+    mainView: 'What is on the screen', classic: 'Classic Remote',
     size: 'Size of the words', device: 'This device', login: 'Log in', logout: 'Forget this device', username: 'User name',
     password: 'Password', remember: 'Remember this device', cancel: 'Cancel', wrong: 'Wrong user name or password.',
     code: 'Code shown by OpenLP', codeHelp: 'On the computer: Present, below the QR code.', withPassword: 'Log in with user name and password',
@@ -429,7 +430,7 @@ const TEXTS = {
     send: 'Invia', sent: 'Messaggio inviato.', noAlert: 'Messaggio non inviato: il plugin Avvisi non è attivo.', songs: 'Brani', versions: 'Versioni',
     editLive: 'Modifica il brano in diretta', newSong: 'Scrivi o modifica un brano', pages: 'Altre pagine', present: 'Presenta da questo dispositivo',
     singers: 'Testo per i cantanti', stage: 'Vista palco', chords: 'Accordi', themes: 'Temi',
-    mainView: 'Vista del pubblico',
+    mainView: 'Vista del pubblico', classic: 'Remote classico',
     size: 'Dimensione del testo', device: 'Questo dispositivo', login: 'Accedi', logout: 'Rimuovi questo dispositivo', username: 'Nome utente',
     password: 'Password', remember: 'Ricorda questo dispositivo', cancel: 'Annulla', wrong: 'Nome utente o password errati.',
     code: 'Codice mostrato da OpenLP', codeHelp: 'Sul computer: finestra Presenta, sotto il codice QR.', withPassword: 'Accedi con nome utente e password',
@@ -540,6 +541,7 @@ async function command(method, path, body, problems) {
     result = await request(method, path, body);
   }
   if (result.status >= 200 && result.status < 300) { return result; }
+  if (result.data && result.data.error === 'device-suspended') { return null; }
   const known = problems || {};
   tell(result.data && known[result.data.error] || known[result.status] || (result.status === 0 ? T.noAnswer : result.status === 503 ? T.slow : T.failed), true);
   return null;
@@ -597,7 +599,43 @@ function open(view) {
   if (view === 'live') { showRow('jump'); }
   if (view === 'more') { loadTranslation(); loadLines(); }
 }
-document.querySelectorAll('nav button').forEach(button => { button.onclick = () => open(button.dataset.view); });
+// The button for going back leads to the view before, also from another page
+const VIEWS = ['service', 'search', 'live', 'more'];
+function visit(view) {
+  if (view !== document.body.dataset.view) { history.pushState({view}, ''); }
+  open(view);
+}
+// Who comes back from another page finds everything as it was: the place in the list, and what was searched
+function keepPlace() {
+  const view = document.body.dataset.view, place = get(view + '-view');
+  history.replaceState({view, top: place ? place.scrollTop : 0, text: get('text').value, kind}, '');
+}
+function findPlace({view, top, text, kind: oldKind}) {
+  if (view === 'search') {
+    get('text').value = text || '';
+    kind = oldKind || 'all';
+  }
+  // The live view follows the slide
+  if (!top || view === 'live') { return; }
+  // The lists are filled little by little
+  const end = Date.now() + 4000;
+  let isOver = false;
+  const stop = () => { isOver = true; };
+  ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(name => window.addEventListener(name, stop, {once: true, passive: true}));
+  const move = () => {
+    if (isOver || Date.now() > end || document.body.dataset.view !== view) { return; }
+    get(view + '-view').scrollTop = top;
+    setTimeout(move, 60);
+  };
+  move();
+}
+document.addEventListener('click', event => { if (event.target.closest('a[href]')) { keepPlace(); } }, true);
+window.addEventListener('pagehide', keepPlace);
+window.addEventListener('popstate', event => {
+  document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
+  open(event.state && VIEWS.includes(event.state.view) ? event.state.view : 'service');
+});
+document.querySelectorAll('nav button').forEach(button => { button.onclick = () => visit(button.dataset.view); });
 isWide.onchange = () => open(document.body.dataset.view);
 
 // ---- Going live: from everywhere, with one tap or after a look at it
@@ -616,7 +654,7 @@ async function goLive(element, path, body) {
   if (!result) { return false; }
   document.activeElement && document.activeElement.blur();
   await loadLive();
-  if (!isWide.matches && openings === before) { open('live'); }
+  if (!isWide.matches && openings === before) { visit('live'); }
   return true;
 }
 const TAPS = {ask: T.tapAsk, always: T.tapAlways, never: T.tapNever};
@@ -1065,7 +1103,7 @@ get('paused-close').setAttribute('aria-label', T.pauseEnd);
 get('paused-close').onclick = () => changePaused('forget');
 // What is live: from another page it goes there, and there it shows the desktop, or the words again
 get('what').onclick = () => {
-  if (!isWide.matches && document.body.dataset.view !== 'live') { open('live'); return; }
+  if (!isWide.matches && document.body.dataset.view !== 'live') { visit('live'); return; }
   if (live && live.id) { setMode(getMode() === 'show' ? 'desktop' : 'show'); }
 };
 // What a tap on the title does, for who can not see it or points at it with a mouse
@@ -1481,12 +1519,23 @@ resize(0);
 showLogin();
 showKeys();
 showState();
-open({'#live': 'live', '#more': 'more'}[location.hash] || 'service');
-if (location.hash) { history.replaceState(null, '', location.pathname); }
-try {
-  if (sessionStorage.getItem('openlp-notice')) { sessionStorage.removeItem('openlp-notice'); tell(T.saved); }
-} catch (error) { /* It is only a message */ }
-loadPlugins();
+const firstView = {'#live': 'live', '#more': 'more'}[location.hash] || (history.state && history.state.view);
+open(VIEWS.includes(firstView) ? firstView : 'service');
+const place = history.state;
+history.replaceState({view: document.body.dataset.view}, '', location.pathname);
+if (place && place.view === document.body.dataset.view) { findPlace(place); }
+function showNotice() {
+  try {
+    if (sessionStorage.getItem('openlp-notice')) { sessionStorage.removeItem('openlp-notice'); tell(T.saved); }
+  } catch (error) { /* It is only a message */ }
+}
+showNotice();
+// The browser can keep the whole page while the user is on another one
+window.addEventListener('pageshow', event => { if (event.persisted) { showNotice(); loadLive(); loadService(); } });
+loadPlugins().then(() => {
+  // What is searched depends on the plugins
+  if (place && place.view === 'search' && (place.text || kind !== 'all')) { search(); showBibles(); }
+});
 loadService();
 loadLive();
 connect();

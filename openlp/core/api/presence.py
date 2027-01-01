@@ -30,7 +30,7 @@ from threading import Lock
 
 from websockets.exceptions import ConnectionClosed
 
-from openlp.core.api.devices import find_device, get_device_name, get_name
+from openlp.core.api.devices import find_device, get_device_name, get_name, is_suspended
 
 log = logging.getLogger(__name__)
 
@@ -38,6 +38,8 @@ PATH = '/presence'
 # What a page hears when OpenLP is closed. It is a message, as the end of a connection can arrive much later.
 CLOSING = 'closed'
 CLOSING_CODE = 1001
+# What a page hears while the access of its device is taken away
+SUSPENDED = 'suspended'
 # How long the pages can keep OpenLP from closing, in seconds
 CLOSING_TIME = .5
 # Who only goes from one page to another does not leave. In seconds.
@@ -117,10 +119,11 @@ class Presence:
         try:
             hello = json.loads(await asyncio.wait_for(websocket.recv(), SILENCE_TIME))
             token = hello.get('token') if isinstance(hello, dict) else None
-            visitor = self._enter(token if isinstance(token, str) else '', websocket.remote_address[0],
+            token = token if isinstance(token, str) else ''
+            visitor = self._enter(token, websocket.remote_address[0],
                                   websocket.request.headers.get('User-Agent', ''))
             while True:
-                await websocket.send('1')
+                await websocket.send(SUSPENDED if token and is_suspended(token) else '1')
                 await asyncio.wait_for(websocket.recv(), SILENCE_TIME)
         except (ConnectionClosed, asyncio.TimeoutError, ValueError):
             log.debug('A page has left')

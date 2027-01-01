@@ -24,9 +24,11 @@ Heavily inspired by https://stackoverflow.com/questions/33467776/qt-qwebengine-r
 """
 import logging
 import os.path
+import threading
+import time
 
 from PySide6 import QtCore, QtWebEngineCore, QtWebEngineWidgets, QtWidgets
-from typing import Tuple
+from shiboken6 import isValid
 
 from openlp.core.common import Singleton
 from openlp.core.common.applocation import AppLocation
@@ -119,34 +121,92 @@ class WebEngineView(QtWebEngineWidgets.QWebEngineView):
 
 
 class LocalSchemeHelper():
+    """
+    Answers the requests of the pages for files. The files are read in other threads: one which is only in the cloud, or
+    on a slow disk, would stop the whole program.
+    """
+    # How long to wait before a file which can not be read is tried again, in seconds
+    RETRY_TIMES = (0.2, 0.5, 1)
+
+    def init_reader(self):
+        """
+        Get ready to read files
+        """
+        self.requests = {}
+        self.request_count = 0
+        self.file_read.connect(self.on_file_read, QtCore.Qt.ConnectionType.QueuedConnection)
+
     def deny_access(self, request: QtWebEngineCore.QWebEngineUrlRequestJob, url: str, real_path: str):
-        log.exception('{request} denied. Real Path: {path}'.format(request=url,
-                                                                   path=real_path))
+        log.error('{request} denied. Real Path: {path}'.format(request=url, path=real_path))
         request.fail(QtWebEngineCore.QWebEngineUrlRequestJob.Error.RequestDenied)
 
-    def not_found(self, request: QtWebEngineCore.QWebEngineUrlRequestJob, url: str, real_path: str):
-        log.exception('{request} not found. Real Path: {path}'.format(request=url,
-                                                                      path=real_path))
-        request.fail(QtWebEngineCore.QWebEngineUrlRequestJob.Error.UrlNotFound)
-
     def exception(self, request: QtWebEngineCore.QWebEngineUrlRequestJob, url: str, exception: Exception):
-        log.exception('{request} failed: {error:d}; {message}'.format(request=url, error=str(type(exception)),
-                                                                      message=str(exception)))
+        log.error('{request} failed: {error}; {message}'.format(request=url, error=type(exception).__name__,
+                                                                message=exception))
         request.fail(QtWebEngineCore.QWebEngineUrlRequestJob.Error.RequestFailed)
 
     def invalid(self, request: QtWebEngineCore.QWebEngineUrlRequestJob, url: str):
-        log.exception('{request} is invalid.'.format(request=url))
+        log.error('{request} is invalid.'.format(request=url))
         request.fail(QtWebEngineCore.QWebEngineUrlRequestJob.Error.UrlInvalid)
 
-    def reply_file(self, request: QtWebEngineCore.QWebEngineUrlRequestJob, path: str) -> Tuple[QtCore.QBuffer, str]:
-        raw_html = open(path, 'rb').read()
-        buffer = QtCore.QBuffer(self)
-        buffer.open(QtCore.QIODevice.OpenModeFlag.WriteOnly)
-        buffer.write(raw_html)
-        buffer.seek(0)
-        buffer.close()
-        mime_type = get_mime_type(path)
-        request.reply(bytes(mime_type, 'utf-8'), buffer)
+    def reply_file(self, request: QtWebEngineCore.QWebEngineUrlRequestJob, path: str):
+        """
+        Read a file and answer with it, as soon as it is there
+        """
+        self.request_count += 1
+        number = self.request_count
+        self.requests[number] = request
+        # The page does not wait for it any more
+        request.destroyed.connect(lambda *_: self.requests.pop(number, None))
+        threading.Thread(target=self._read_file, args=(number, path), name='read_file', daemon=True).start()
+
+    def _read_file(self, number: int, path: str):
+        """
+        Read a file in another thread
+
+        :param number: The number of the request
+        :param path: The path of the file
+        """
+        for wait_time in (*self.RETRY_TIMES, None):
+            try:
+                with open(path, 'rb') as file:
+                    result = file.read()
+                break
+            except FileNotFoundError as error:
+                result = error
+                break
+            except OSError as error:
+                # For example another program is writing it, or the cloud is not ready
+                result = error
+                if wait_time and number in self.requests:
+                    time.sleep(wait_time)
+        try:
+            self.file_read.emit(number, path, result)
+        except RuntimeError:
+            # OpenLP is being closed
+            log.debug('Nobody needs the file any more')
+
+    def on_file_read(self, number: int, path: str, result):
+        """
+        Give a file to the page
+
+        :param number: The number of the request
+        :param path: The path of the file
+        :param result: The content, or the error
+        """
+        request = self.requests.pop(number, None)
+        if request is None or not isValid(request):
+            return
+        if isinstance(result, FileNotFoundError):
+            log.error('{path} not found.'.format(path=path))
+            request.fail(QtWebEngineCore.QWebEngineUrlRequestJob.Error.UrlNotFound)
+        elif isinstance(result, Exception):
+            self.exception(request, path, result)
+        else:
+            # It goes away together with the request
+            buffer = QtCore.QBuffer(request)
+            buffer.setData(result)
+            request.reply(bytes(get_mime_type(path), 'utf-8'), buffer)
 
     def request_path_to_file(self, base_path: str, url_path: str):
         if is_win() and not base_path:
@@ -156,8 +216,11 @@ class LocalSchemeHelper():
 
 
 class OpenLPSchemeHandler(QtWebEngineCore.QWebEngineUrlSchemeHandler, LocalSchemeHelper):
+    file_read = QtCore.Signal(int, str, object)
+
     def __init__(self, root_paths, parent):
         super().__init__(parent)
+        self.init_reader()
         self.root_paths = {base_path: os.path.realpath(value) for base_path, value in root_paths.items()}
 
     def requestStarted(self, request: QtWebEngineCore.QWebEngineUrlRequestJob) -> None:
@@ -169,8 +232,6 @@ class OpenLPSchemeHandler(QtWebEngineCore.QWebEngineUrlSchemeHandler, LocalSchem
             request_real_path = self.request_path_to_file(base_real_path, url.path())
             if not request_real_path.startswith(base_real_path):
                 return self.deny_access(request, url, request_real_path)
-            if not os.path.exists(request_real_path):
-                return self.not_found(request, url, request_real_path)
             self.reply_file(request, request_real_path)
             return
         except Exception as exception:
@@ -178,8 +239,11 @@ class OpenLPSchemeHandler(QtWebEngineCore.QWebEngineUrlSchemeHandler, LocalSchem
 
 
 class OpenLPLibrarySchemeHandler(QtWebEngineCore.QWebEngineUrlSchemeHandler, LocalSchemeHelper):
+    file_read = QtCore.Signal(int, str, object)
+
     def __init__(self, parent):
         super().__init__(parent)
+        self.init_reader()
 
     def requestStarted(self, request: QtWebEngineCore.QWebEngineUrlRequestJob) -> None:
         url = request.requestUrl()
@@ -188,8 +252,6 @@ class OpenLPLibrarySchemeHandler(QtWebEngineCore.QWebEngineUrlSchemeHandler, Loc
             if request_base_key == 'local-file':
                 # Checking root to forbid relative path attacks
                 request_real_path = self.request_path_to_file('', url.path())
-                if not os.path.exists(request_real_path):
-                    return self.not_found(request, url, request_real_path)
                 return self.reply_file(request, request_real_path)
             return self.invalid(request, url)
         except Exception as exception:

@@ -81,7 +81,7 @@ def scenario():
         form = TranslationForm(tr.get_slides(live.service_item), 'en', mw); form.show(); spin(200); form.grab().save(f'{out}/tr_form.png'); form.close()
         live.on_correct_translation(); form = [w for w in QtWidgets.QApplication.topLevelWidgets() if isinstance(w, TranslationForm) and w.isVisible()][0]
         n = [i for i, l in enumerate(form.slides) if l[0].startswith('Canterò')][0]; form.edits[n].setPlainText('Mine 1\nMine 2\nMine 3'); form.accept(); spin(300)
-        check('corrected by hand', 'Mine 1\nMine 2 Mine 3' in shown(), repr(shown()))
+        check('corrected by hand', 'Mine 1\nMine 2\nMine 3' in shown(), repr(shown()))
         check('button is on in the preview', prev.translate_button.isChecked()); prev.translate_button.click(); spin(100); check('off in the preview', not prev.translate_button.isChecked())
         check('removing it in the preview leaves live alone', 'Mine 1' in shown() and live.edited_bar.isVisible() and not prev.service_item.has_visible_translation())
         prev.translate_button.click(); spin(200); check('used again without translating', prev.service_item.translation_language == 'en' and manager.current_job is None)

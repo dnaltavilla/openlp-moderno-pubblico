@@ -1,11 +1,15 @@
 Modified and **unofficial** version of OpenLP. It is a test version, without any warranty.
 
-**New in 4.0 RC2**
-- OpenLP Singers 1.2 has a tab with the page of the live song on Innari.it, where the singer can log in. It follows the song which is live, and opens by itself when there is no PDF file. Every singer chooses what opens first, the PDF file or Innari.it. The tab is there when OpenLP is in Italian and the song is linked to the site.
-- A restore of a backup which was interrupted goes on at the next start.
-- The phones also list the themes which have no small picture yet.
-- The connection to Planning Center checks who answers, and the remote refuses requests which are too large.
-- The builds for all the systems use the same versions of the libraries.
+**New in 4.0 RC3**
+- **Duplicate songs:** three rules decide which words, title and song book are kept, and a list shows every song, where each choice can be changed. Merged songs can be divided again.
+- **Devices:** a device can be suspended and allowed again. A question about a device can also be answered while the settings are open.
+- **Song search:** typing errors are forgiven, and typing stays fluent in a large library.
+- **Bible verses from the voice:** verses are recognised while they are read, in all the Bibles of the language. The text search ignores apostrophes and accents.
+- **Translations:** the space above the translation belongs to the theme, and the language of a text can be chosen.
+- **Web remote:** the remote which opens can be chosen, and "back" returns to the page before. OpenLP Singers 1.3 has a light mode and can show the words first.
+- **NDI:** the outline and the shadow of the text can be switched on and off.
+- **Cameras:** a camera, also a virtual one, goes live at once when it was in the preview.
+- **Stability:** audio inputs which listen run in a process of their own, a new screen can be connected while OpenLP is open, and saved panels stay where they are.
 
 **Windows**
 - `...-Windows-AMD64-Setup.exe`: the normal OpenLP. It updates or replaces the one which is installed.

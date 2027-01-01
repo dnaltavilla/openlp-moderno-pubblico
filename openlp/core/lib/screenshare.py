@@ -63,6 +63,10 @@ MAX_ERRORS = 10
 TICKET_TIME = 300
 # A page which does not ask for its state for this time was closed, in seconds
 TIMEOUT = 15
+# A device which has closed its video and does not ask any more was switched off, or its app was ended. In seconds.
+ENDED_TIME = 3
+# After how long the audience does not see the last picture of a device any more when this tells nothing, in seconds
+SILENT_TIME = 6
 # How long a device can come back after OpenLP was closed, in seconds
 RESUME_TIME = 12 * 3600
 MAX_RESUME_KEYS = 20
@@ -248,6 +252,8 @@ class Sharer(object):
         self.offer_id = 0
         self.answer = None
         self.last_time = time.monotonic()
+        # When the device has closed its video, without beginning another one
+        self.closed_time = None
         # One of KINDS
         self.kind = 'slides'
         # How it goes on the device which sends a video
@@ -341,6 +347,13 @@ class ShareServer(QtCore.QObject):
             self.tickets[ticket] = (now + TICKET_TIME, name)
         return ticket
 
+    def forget_tickets(self):
+        """
+        Nobody can use a ticket any more which was not used until now
+        """
+        with self.lock:
+            self.tickets.clear()
+
     def stop(self, is_closing=False):
         """
         Stop, and forget everybody
@@ -423,9 +436,26 @@ class ShareServer(QtCore.QObject):
                 return None
             self.close_stream(sharer)
             stream = sharer.stream = VideoStream(self.delay)
+            sharer.closed_time = None
             sharer.kind = 'video'
         self.streamed.emit(token, stream)
         return stream
+
+    def end_stream(self, token, stream):
+        """
+        The device has closed its video. Either it begins another one, or it has gone.
+        """
+        with self.lock:
+            sharer = self.sharers.get(token)
+            if sharer and sharer.stream is stream:
+                sharer.closed_time = time.monotonic()
+
+    def is_silent(self, token):
+        """
+        Has a device told nothing for so long that the audience should not see its last picture any more?
+        """
+        with self.lock:
+            return token in self.sharers and time.monotonic() - self.sharers[token].last_time > SILENT_TIME
 
     def set_paused(self, token, is_paused):
         """
@@ -451,7 +481,9 @@ class ShareServer(QtCore.QObject):
         Forget who closed the page without saying it
         """
         with self.lock:
-            old = [sharer for sharer in self.sharers.values() if time.monotonic() - sharer.last_time > TIMEOUT]
+            now = time.monotonic()
+            old = [sharer for sharer in self.sharers.values() if now - sharer.last_time > TIMEOUT or
+                   sharer.closed_time and now - max(sharer.closed_time, sharer.last_time) > ENDED_TIME]
             for sharer in old:
                 self.close_stream(sharer)
                 del self.sharers[sharer.token]
@@ -662,7 +694,8 @@ class ShareHandler(http.server.BaseHTTPRequestHandler):
         A video, which goes on until the device stops
         """
         self.close_connection = True
-        stream = self.owner.open_stream(self.headers.get('X-OpenLP-Token', ''), self.client_address[0])
+        token = self.headers.get('X-OpenLP-Token', '')
+        stream = self.owner.open_stream(token, self.client_address[0])
         if not stream:
             self.answer(403, b'', 'text/plain')
             return
@@ -673,6 +706,11 @@ class ShareHandler(http.server.BaseHTTPRequestHandler):
             while data := self.request.recv(65536):
                 if not stream.feed(data):
                     break
+            else:
+                self.owner.end_stream(token, stream)
+        except ConnectionError:
+            # The app was ended while it was sending
+            self.owner.end_stream(token, stream)
         except OSError:
             # The device sends it again as soon as it can
             log.info('The video was interrupted')

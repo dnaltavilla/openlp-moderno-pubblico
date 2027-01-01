@@ -84,7 +84,8 @@ def run_thread(worker, thread_name, can_start=True, queued_connections=None):
     # when used from the FTW the main window is not yet available
     if main_window:
         worker.error.connect(main_window.error_message, QtCore.Qt.ConnectionType.QueuedConnection)
-    thread.finished.connect(thread.deleteLater, QtCore.Qt.ConnectionType.QueuedConnection)
+    # The thread must not be connected to its own "deleteLater": Qt could delete it before this call arrives, and the
+    # call was lost with it. The thread then seemed to run until OpenLP was closed.
     thread.finished.connect(make_remove_thread(thread_name), QtCore.Qt.ConnectionType.QueuedConnection)
     if can_start:
         thread.start()
@@ -139,9 +140,11 @@ def make_remove_thread(thread_name):
         application = Registry().get('application') if Registry().has('application') else None
         if application and thread_name in application.worker_threads:
             log.debug(f'Removing thread {thread_name}')
+            thread = application.worker_threads[thread_name]['thread']
             try:
                 # It has told that it is finished, but it can still be cleaning up
-                application.worker_threads[thread_name]['thread'].wait()
+                thread.wait()
+                thread.deleteLater()
             except RuntimeError:
                 log.debug('Qt has already deleted the thread')
             # This deletes the worker too. The thread itself must not do it (with "deleteLater"): Python would let the

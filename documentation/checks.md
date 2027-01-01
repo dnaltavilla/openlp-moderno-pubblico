@@ -5,6 +5,7 @@ This list is made from the scripts in `scripts/e2e` by `scripts/make_docs.py`. E
 | Script | What it checks |
 |---|---|
 | `access.py` | access.py &lt;repo> [folder for pictures]: a phone without a code or a password asks to be let in, and the user of the computer decides. Then the remote with the verses in parts |
+| `accesssettings.py` | accesssettings.py &lt;repo>: a device asks to be let in while the settings are open, or the settings are opened afterwards. The question can be answered with the mouse, and it stops nothing when the settings are closed |
 | `android.py` | android.py &lt;repo> &lt;adb> [folder for pictures]: the app in an emulator or device which is connected with adb sends its screen to the real application |
 | `androidvideo.py` | androidvideo.py &lt;repo> &lt;adb> [folder for pictures]: the app in an emulator sends a video, only its sound and opens the copied link. A page of its browser shows a moving picture. |
 | `appguide.py` | appguide.py &lt;repo> &lt;adb> &lt;folder for pictures>: on an emulator, both apps explain themselves the first time and when the user wants it, and the computer asks for the name of the phone |

@@ -79,6 +79,14 @@ def test_song_detail_songbook(entries, expected):
     assert song.song_detail == expected
 
 
+def test_song_detail_blank_author():
+    """An author whose name is only a space leaves no empty brackets"""
+    song = Song(title='Canto')
+    song.add_author(Author(display_name=' '))
+    song.init_on_load(True)
+    assert song.song_detail == 'Canto'
+
+
 @patch('openlp.plugins.songs.lib.db.get_natural_key')
 @patch('openlp.plugins.songs.lib.db.sort_key_cache', new_callable=dict)
 @patch('openlp.plugins.songs.lib.db.song_detail_cache', new_callable=dict)

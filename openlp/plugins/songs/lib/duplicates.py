@@ -34,6 +34,7 @@ import unicodedata
 from collections import Counter
 from contextlib import closing
 from datetime import datetime
+from functools import lru_cache
 from html import escape
 from itertools import combinations
 from pathlib import Path
@@ -61,9 +62,6 @@ LEAST_LENGTH = 0.3
 WORDS = re.compile(r"[^\W_]+")
 SAME_TEXT, SAME_WORDS, OTHER_WORDS = 'text', 'words', 'other'
 SEPARATE_KEY = 'songs/separate songs'
-MASTER_KEY, INNARI_MASTER_KEY = 'songs/master book', 'songs/innari master book'
-# Stands for all the songs which do not come from Innari.it. Most of them are in no song book. No book has such a name.
-NOT_INNARI = '*'
 
 
 def get_words(text):
@@ -89,7 +87,15 @@ def _get_mark(song):
     """
     Get something which is the same as long as the words of a song are the same
     """
-    return hashlib.sha256(' '.join(get_words(song.search_lyrics)).encode()).hexdigest()[:12]
+    return _get_text_mark(song.search_lyrics)
+
+
+@lru_cache(maxsize=10000)
+def _get_text_mark(text):
+    """
+    Get the mark of a text. All the songs are asked for it again and again.
+    """
+    return hashlib.sha256(' '.join(get_words(text)).encode()).hexdigest()[:12]
 
 
 def _get_pair(first, second):
@@ -343,57 +349,6 @@ def get_default_song(songs):
     Get the default version if there is one, or else the oldest song
     """
     return next((song for song in songs if song.is_default_version), None) or min(songs, key=lambda song: song.id)
-
-
-def choose_songs(songs, master='', innari_master=''):
-    """
-    Choose the default version and the song which is shown on Innari.it, as far as the masters tell it
-
-    :param songs: The songs of a group
-    :param master: The name of the song book whose songs are the default versions, NOT_INNARI, or nothing
-    :param innari_master: The name of the song book which counts when more than one of the songs is on Innari.it
-    :return: The song or None, and the number on Innari.it or None. A single number does not need to be chosen.
-    """
-    numbers = get_innari_songs(songs)
-    has_conflict = len(set(numbers.values())) > 1
-    source = None
-    if has_conflict and innari_master:
-        wanted = {numbers[song.id] for song in songs if song.id in numbers and innari_master in get_book_names(song)}
-        source = wanted.pop() if len(wanted) == 1 else None
-    if master == NOT_INNARI:
-        candidates = [song for song in songs if song.id not in numbers]
-    else:
-        candidates = [song for song in songs if master and master in get_book_names(song)]
-    default = None
-    if len(candidates) == 1 or candidates and (any(song.is_default_version for song in candidates) or
-                                               get_kind(candidates) == SAME_TEXT):
-        default = get_default_song(candidates)
-    elif not candidates and not has_conflict:
-        default = get_default_song(songs)
-    elif not candidates and source is not None:
-        default = get_default_song([song for song in songs if numbers.get(song.id) == source])
-    if has_conflict and source is None and default is not None:
-        source = numbers.get(default.id)
-    return default, source
-
-
-def propose_songs(songs, master='', innari_master=''):
-    """
-    Choose the default version and the song which is shown on Innari.it like choose_songs, but always propose something
-
-    :param songs: The songs of a group
-    :param master: See choose_songs
-    :param innari_master: See choose_songs
-    :return: The song and the number on Innari.it, which is None when none of them is there
-    """
-    default, source = choose_songs(songs, master, innari_master)
-    if default is None:
-        preferred = [song for song in songs if master and master in get_book_names(song)]
-        default = get_default_song(preferred or songs)
-    if source is None:
-        numbers = get_innari_songs(songs)
-        source = numbers.get(default.id, next(iter(numbers.values()), None))
-    return default, source
 
 
 def save_copy(manager, settings):

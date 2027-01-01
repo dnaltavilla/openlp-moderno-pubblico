@@ -67,6 +67,7 @@
         },
         "translation": {
             "below_line": false,
+            "gap": 30,
             "bold": false,
             "color": "#FFFFFF",
             "italics": true,

@@ -44,7 +44,8 @@ from openlp.core.lib.serviceitem import ItemCapabilities
 from openlp.core.lib.theme import BackgroundType
 from openlp.core.lib.logo import PROJECTOR
 from openlp.core.lib.slidelines import MOST_LINES
-from openlp.core.lib.translation import can_translate, get_key, get_language_name, get_slides
+from openlp.core.lib.hebrew import CODE as HEBREW_LATIN
+from openlp.core.lib.translation import can_translate, get_key, get_language_name, get_languages, get_slides
 from openlp.core.lib.ui import create_action
 from openlp.core.lib.verseorder import copy_with_order, get_first_row, get_part_at, get_parts, get_replacement, \
     get_same_row, has_verse_order, match_sources
@@ -132,6 +133,8 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
     items_shown = 0
     # The user has interrupted what is live. It does not start again by itself, but only when the user wants it.
     is_interrupted = False
+    # The screen is black only because what was live has ended, so the next item is shown
+    is_black_until_next = False
     # The sound of the presentation of another program is switched off
     is_show_muted = False
     # The title of the presentation which another program is still opening
@@ -301,8 +304,10 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         """
         if not self.hidden_bar:
             return
+        # When the other device has ended it there is nothing which could come back
         is_hidden = self._current_hide_mode is not None and bool(self.service_item) and \
-            self.service_item.name == 'screenshare'
+            self.service_item.name == 'screenshare' and Registry().has('screen_share_form') and \
+            Registry().get('screen_share_form').is_still_live()
         if is_hidden:
             action = {HideMode.Blank: self.blank_screen, HideMode.Theme: self.theme_screen,
                       HideMode.Screen: self.desktop_screen}[self._current_hide_mode]
@@ -1361,6 +1366,20 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         item = self.service_item
         if item and item.is_text() and item.split_verses and item.title != self.closed_fit_item:
             self.fit_timer.start()
+        if self.is_live:
+            # The preview may have left it to this one
+            self.preview_controller.update_fit_bar()
+
+    def has_fit_bar_in_live(self):
+        """
+        Does the live panel tell the same about the same item? Once is enough, also when the user has closed it there.
+        """
+        if self.is_live:
+            return False
+        item, live_item = self.service_item, self.live_controller.service_item
+        return bool(live_item) and live_item.is_text() and bool(live_item.split_verses) and \
+            (live_item.name, live_item.title) == (item.name, item.title) and \
+            live_item.get_theme_data().theme_name == item.get_theme_data().theme_name
 
     def check_sizes(self):
         """
@@ -1372,6 +1391,8 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         if item.is_creating_slides or self.live_controller.service_item and \
                 self.live_controller.service_item.is_creating_slides:
             self.fit_timer.start()
+            return
+        if self.has_fit_bar_in_live():
             return
         theme = item.get_theme_data()
         split_verses = list(item.split_verses)
@@ -1494,7 +1515,11 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         # take a copy not a link to the servicemanager copy.
         self.service_item = copy.copy(service_item)
         self.is_show_lost = False
-        if self.is_interrupted and not is_reloading:
+        # The user wanted the desktop instead of the presentation, not instead of what comes after it
+        is_desktop_over = self.is_live and self._current_hide_mode == HideMode.Screen and bool(old_item) and \
+            old_item.is_command() and not old_item.is_media() and not self.service_item.is_command()
+        is_shown_again = not is_reloading and (self.is_interrupted or self.is_black_until_next or is_desktop_over)
+        if is_shown_again:
             # Only the item before was interrupted. What the user chooses now is shown.
             self._set_hide_mode_state(None)
         self._apply_translation_to_all()
@@ -1602,8 +1627,10 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
                     display.show_display()
         self.enable_tool_bar(self.service_item)
         # Reset blanking if needed
-        if old_item and self.is_live and (old_item.is_capable(ItemCapabilities.ProvidesOwnDisplay) or
-                                          self.service_item.is_capable(ItemCapabilities.ProvidesOwnDisplay)):
+        # There is no old item when the presentation was closed, but the screen is still hidden
+        if self.is_live and (is_shown_again or old_item and (
+                old_item.is_capable(ItemCapabilities.ProvidesOwnDisplay) or
+                self.service_item.is_capable(ItemCapabilities.ProvidesOwnDisplay))):
             self._reset_blank(self.service_item.is_capable(ItemCapabilities.ProvidesOwnDisplay))
         if self.service_item.is_media() or self.service_item.requires_media():
             self._set_theme(self.service_item)
@@ -1760,7 +1787,7 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         :param hide_mode: The hide mode, or None
         """
         self._current_hide_mode = hide_mode
-        self.is_interrupted = False
+        self.is_interrupted = self.is_black_until_next = False
         # Update ui buttons
         if hide_mode is None:
             self.hide_menu.setDefaultAction(self.blank_screen)
@@ -3005,6 +3032,8 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
             action = menu.addAction(get_language_name(code), lambda code=code: self.translate_item(code))
             action.setCheckable(True)
             action.setChecked(bool(item) and item.translation_language == code)
+        if item and can_translate(item):
+            self._add_source_menu(menu)
         menu.addSection(translate('OpenLP.SlideController', 'The button is for'))
         group = QtGui.QActionGroup(menu)
         for is_for_all, text in ((False, translate('OpenLP.SlideController', 'Only this song')),
@@ -3025,6 +3054,45 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         menu.addAction(UiIcons().settings, translate('OpenLP.SlideController', 'Languages...'),
                        lambda: self.settings_form.exec(
                            self.settings_form.translation_tab.tab_title_visible))
+
+    def _add_source_menu(self, menu):
+        """
+        Add the languages in which the text can be. Usually it is found out, but it can be wrong in a short text.
+
+        :param menu: The menu of the translation
+        """
+        manager = Registry().get('translation_manager')
+        slides = get_slides(self.service_item)
+        chosen = next(filter(None, map(manager.store.get_source, slides)), None)
+        source_menu = menu.addMenu(translate('OpenLP.SlideController', 'Language of the text'))
+        text = translate('OpenLP.SlideController', 'Recognise it automatically')
+        if not chosen:
+            text += f' ({get_language_name(manager.get_source_language(slides))})'
+        codes = sorted([*get_languages(), HEBREW_LATIN], key=lambda code: get_natural_key(get_language_name(code)))
+        group = QtGui.QActionGroup(source_menu)
+        for code, name in [(None, text), *((code, get_language_name(code)) for code in codes)]:
+            action = source_menu.addAction(name, lambda code=code: self.set_source_language(code))
+            action.setCheckable(True)
+            action.setChecked(code == chosen)
+            group.addAction(action)
+            if not code:
+                source_menu.addSeparator()
+
+    def set_source_language(self, language):
+        """
+        Say in which language the text is, and translate it again
+
+        :param language: The code of the language, or None to find it out
+        """
+        item = self.service_item
+        manager = Registry().get('translation_manager')
+        manager.store.set_source(get_slides(item), language)
+        target = item.translation_language or self.settings.value('translation/language')
+        if target and target == language:
+            # There is nothing to translate any more
+            self.show_translation(None)
+        elif target:
+            self.translate_item(target)
 
     def on_translate_clicked(self):
         """
@@ -3186,7 +3254,9 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
             """Show the translation, if the item is still there"""
             if self.service_item == item:
                 self.show_translation(language, is_quiet)
-                self.update_translation()
+                if not self.is_processing:
+                    # Otherwise the new version waits for the one which is being shown, and asks for this by itself
+                    self.update_translation()
 
         Registry().get('translation_manager').translate_slides(get_slides(item), language, on_ready, is_quiet=is_quiet)
 

@@ -213,6 +213,15 @@ public final class ShareService extends Service {
         return START_NOT_STICKY;
     }
 
+    /** Who throws the app away in the list of the open apps wants to end it. Otherwise the audience sees what comes next. */
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        super.onTaskRemoved(rootIntent);
+        if (sender != null) {
+            sender.stop();
+        }
+    }
+
     /**
      * Neither the processor nor the network may sleep while something is sent
      *

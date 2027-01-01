@@ -17,7 +17,7 @@ def scenario(check, spin, root):
         t = QtCore.QDeadlineTimer(ms)
         while not f() and not t.hasExpired(): spin(50)
         return f()
-    speech.Microphone.start = lambda self: setattr(self, 'input', object())  # the microphone of this computer stays off
+    speech.Microphone.start = lambda self: setattr(self, 'input', type('Input', (), {'close': lambda s: None})())  # the microphone of this computer stays off
     form = songs.on_listen_click(); form.language_combo_box.setCurrentIndex(form.language_combo_box.findData('it')); form.update_state()
     check('the model has to be downloaded once', form.download_button.isVisible() and str(singing.MODEL_SIZE) in form.download_button.text(), (form.download_button.text(), form.status_label.text()))
     singing.get_model_path = lambda: Path(MODEL); form.update_state(); check('and then it can start', form.start_button.isEnabled() and not form.download_button.isVisible(), form.status_label.text())

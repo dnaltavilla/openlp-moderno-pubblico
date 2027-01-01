@@ -26,7 +26,7 @@ from pathlib import Path
 
 import chardet
 from PySide6 import QtCore
-from sqlalchemy import Column, ForeignKey, func, or_
+from sqlalchemy import Column, ForeignKey, and_, func, or_
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, declarative_base, relationship
 from sqlalchemy.types import Integer, Unicode, UnicodeText
@@ -39,11 +39,26 @@ from openlp.core.db.helpers import init_db
 from openlp.core.db.manager import DBManager
 from openlp.core.lib.ui import critical_error_message_box
 from openlp.plugins.bibles.lib import BibleStrings, upgrade
+from openlp.plugins.bibles.lib.versetextindex import LEAST_WORDS, VerseTextIndex, fold
 
 
 log = logging.getLogger(__name__)
 
 RESERVED_CHARACTERS = '\\.^$*+?{}[]()'
+# Letters which can have an accent in the text of a Bible
+ACCENT_LETTERS = re.compile('[aceinosuyzlgrtd]')
+# How many verses are shown when none has the text which was searched
+MAX_SIMILAR = 10
+
+
+def get_pattern(word):
+    """
+    Get what the database has to look for, which is more than the word. It does not know that two letters are the same
+    one with and without an accent.
+
+    :param word: A word without accents, in small letters
+    """
+    return f'%{ACCENT_LETTERS.sub("_", word)}%' if word.isascii() else '%'
 
 
 class BibleDB(DBManager):
@@ -97,6 +112,8 @@ class BibleDB(DBManager):
         if self.session and 'file' in kwargs:
             self.get_name()
         self._is_web_bible = None
+        # The words of the verses, and when the file was changed the last time
+        self._text_index = None
 
     def init_schema(self, url: str) -> Session:
         """
@@ -366,26 +383,67 @@ class BibleDB(DBManager):
 
     def verse_search(self, text: str):
         """
-        Search for verses containing text ``text``.
+        Search for verses containing text ``text``. Capital letters, accents, apostrophes and punctuation do not matter.
 
         :param text:
             The text to search for. If the text contains commas, it will be
             split apart and OR'd on the list of values. If the text just
             contains spaces, it will split apart and AND'd on the list of
             values.
+        :return: The verses, first the ones which have the whole text. When there are none, the most similar ones.
         """
         log.debug('BibleDB.verse_search("{text}")'.format(text=text))
-        verses = self.session.query(self.Verse)
-        if text.find(',') > -1:
-            keywords = ['%{keyword}%'.format(keyword=keyword.strip()) for keyword in text.split(',') if keyword.strip()]
-            or_clause = [self.Verse.text.like(keyword) for keyword in keywords]
-            verses = verses.filter(or_(*or_clause))
-        else:
-            keywords = ['%{keyword}%'.format(keyword=keyword.strip()) for keyword in text.split(' ') if keyword.strip()]
-            for keyword in keywords:
-                verses = verses.filter(self.Verse.text.like(keyword))
-        verses = verses.all()
+        words = fold(text).split()
+        if not words:
+            return []
+        phrase = ' '.join(words)
+        phrases = [part for part in map(fold, text.split(',')) if part] if ',' in text else None
+        query = self.session.query(self.Verse.id, self.Verse.text)
+        conditions = [and_(*[self.Verse.text.like(pattern) for pattern in map(get_pattern, part.split())])
+                      for part in phrases or [phrase]]
+        whole, others = [], []
+        for verse_id, verse_text in query.filter(or_(*conditions)).order_by(self.Verse.id):
+            verse_text = fold(verse_text)
+            if phrase in verse_text:
+                whole.append(verse_id)
+            elif any(part in verse_text for part in phrases) if phrases else all(word in verse_text for word in words):
+                others.append(verse_id)
+        found = whole + others
+        if not found:
+            found = self._find_similar_verses(text)
+        verses = []
+        for start in range(0, len(found), 500):
+            part = {verse.id: verse for verse in
+                    self.session.query(self.Verse).filter(self.Verse.id.in_(found[start:start + 500]))}
+            verses += [part[verse_id] for verse_id in found[start:start + 500]]
         return verses
+
+    def _find_similar_verses(self, text):
+        """
+        Find the verses which have nearly these words, as they were typed from memory or from another translation
+
+        :param text: The text to search for
+        :return: The ids of the verses, the best one first
+        """
+        if not self.file_path or len(fold(text).split()) < LEAST_WORDS:
+            return []
+        path = Path(self.path) / self.file_path
+        try:
+            key = path.stat().st_mtime_ns
+        except OSError:
+            return []
+        if self._text_index is None or self._text_index[0] != key:
+            index = VerseTextIndex([path])
+            index.load()
+            self._text_index = key, index
+        found = []
+        for verse in self._text_index[1].find(text)[:MAX_SIMILAR]:
+            row = self.session.query(self.Verse.id).join(self.Book).filter(
+                self.Book.book_reference_id == verse.book_id, self.Verse.chapter == verse.chapter,
+                self.Verse.verse == verse.verse).first()
+            if row:
+                found.append(row[0])
+        return found
 
     def get_chapter_count(self, book) -> int:
         """

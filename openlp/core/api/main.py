@@ -25,24 +25,41 @@ import json
 import os
 from pathlib import Path
 
-from flask import Blueprint, Response, abort, send_from_directory
+from flask import Blueprint, Response, abort, redirect, request, send_from_directory
 from openlp.core.api.deploy import BUNDLED_VERSION, get_installed_version
 from openlp.core.common.applocation import AppLocation
 from openlp.core.common.mime import get_mime_type
 
 main_views = Blueprint('main', __name__)
 PAGES_PATH = Path(__file__).parent / 'pages'
+# Which web remote a browser has chosen, and for how long it is remembered, in seconds
+REMOTE_COOKIE = 'openlp-remote'
+COOKIE_TIME = 400 * 24 * 3600
 
 
 @main_views.route('/')
 def remote():
     """
-    Serve the web remote of OpenLP. The one which was downloaded is still there with its own addresses, like /service.
+    Serve the web remote of OpenLP. The classic one, which was downloaded, has its own addresses, like /service. Every
+    browser can choose which of them it wants to see here.
 
     :return: The page.
     :rtype: flask.Response
     """
+    has_classic = (AppLocation.get_section_data_path('remotes') / 'index.html').is_file()
+    chosen = request.args.get('remote')
+    if chosen in ('classic', 'new'):
+        response = redirect('/service' if chosen == 'classic' and has_classic else '/')
+        response.set_cookie(REMOTE_COOKIE, chosen, max_age=COOKIE_TIME, samesite='Lax')
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+    if has_classic and not request.args and request.cookies.get(REMOTE_COOKIE) == 'classic':
+        response = redirect('/service')
+        response.headers['Cache-Control'] = 'no-store'
+        return response
     page = (PAGES_PATH / 'remote.html').read_text(encoding='utf-8').replace('REMOTE_VERSION', BUNDLED_VERSION)
+    if has_classic:
+        page = page.replace('data-t="classic" hidden>', 'data-t="classic">')
     return Response(page, mimetype='text/html', headers={'Cache-Control': 'no-cache'})
 
 

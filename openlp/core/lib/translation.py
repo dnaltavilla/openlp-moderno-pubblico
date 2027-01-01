@@ -102,7 +102,7 @@ PREPOSITIONS = set('di a da in con su per tra fra del dello della dei degli dell
 SENTENCE_ENDS = ('.', '!', '?', '…', '。', '！', '？')
 QUOTES = '"\'”’»)'
 # Translations which were made in another way are not used any more
-STORE_VERSION = 8
+STORE_VERSION = 9
 # Hebrew with its letters, and with ours
 HEBREW = ('he', hebrew.CODE)
 # What is also sung in English between Hebrew lines
@@ -219,6 +219,28 @@ def _is_short_hebrew(lines):
     return in_archive * 2 >= count or known >= .5 and known * count + sure * 2 >= 4
 
 
+def _find_known_hebrew(slides):
+    """
+    Find the slides where all the words sound like Hebrew and the dictionary has many of them. They are Hebrew also when
+    there are no words which only Hebrew has.
+
+    :param slides: The lines of every slide
+    :return: For every line True or False
+    """
+    result, are_sure = [], []
+    for lines in slides:
+        words = {word.lower() for word in WORD.findall(' '.join(lines)) if word.lower() not in hebrew.KNOWN_EVERYWHERE}
+        # It is asked for every song, so the dictionary is only used when the rest is right
+        shares = [hebrew.get_share(line, _get_common_words()) for line in lines] if len(words) >= 2 else [0]
+        is_hebrew = min(shares) > .4 and sum(shares) > .7 * len(shares)
+        known = hebrewwords.get_known(' '.join(lines)) if is_hebrew else 0
+        result.append((is_hebrew and known >= .3, len(lines)))
+        are_sure.append(known >= .5 and known * len(words) >= 4)
+    # One slide alone could be a coincidence
+    is_enough = any(are_sure) and sum(is_hebrew for is_hebrew, _ in result) * 2 >= len(slides)
+    return [is_hebrew and is_enough for is_hebrew, count in result for _ in range(count)]
+
+
 def detect_languages(slides, default):
     """
     Find out the language of every slide of a song. It is the same one for all of them, but a song can also have verses
@@ -232,6 +254,7 @@ def detect_languages(slides, default):
     marks = hebrew.find_hebrew(lines, _get_common_words())
     if not any(marks) and _is_short_hebrew(lines):
         marks = [True] * len(lines)
+    marks = [is_hebrew or is_known for is_hebrew, is_known in zip(marks, _find_known_hebrew(slides))]
     others = [line for line, is_hebrew in zip(lines, marks) if not is_hebrew]
     language = detect_language(others, default) if others or not lines else default
     marks = iter(marks)
@@ -272,7 +295,7 @@ def add_translation(raw_text, translation):
     Put the translation of every line after it
 
     :param raw_text: The text of the slide with its formatting tags
-    :param translation: A translation for each one of the lines from get_words
+    :param translation: A translation for each one of the lines from get_words. It can have several lines too.
     """
     result, translation = [], list(translation)
     raw_lines, plain_lines = raw_text.split('\n'), get_plain_lines(raw_text)
@@ -281,7 +304,9 @@ def add_translation(raw_text, translation):
         if translation and any(character.isalpha() for character in plain_line):
             text = translation.pop(0)
             if text:
-                raw_line += f'<span class=translation>{html.escape(text, quote=False)}</span>'
+                # The slash is there because the other line breaks are where a slide can be divided
+                text = html.escape(text, quote=False).replace('\n', '<br/>')
+                raw_line += f'<span class=translation>{text}</span>'
         result.append(raw_line)
     return '\n'.join(result)
 
@@ -293,7 +318,8 @@ def split_translation(page):
     :param page: The text with the translation after every line
     :return: The text and the lines of the translation
     """
-    return TRANSLATION.sub('', page), [html.unescape(text) for text in TRANSLATION.findall(page)]
+    return TRANSLATION.sub('', page), [
+        html.unescape(text.replace('<br/>', '\n')) for text in TRANSLATION.findall(page)]
 
 
 def split_marks(line):
@@ -767,7 +793,7 @@ def _translate_latin_hebrew(service, slides, units, target):
     language = target if target in hebrewwords.LANGUAGES else 'en'
     flat_units = [unit for slide_units in units for unit in slide_units]
     # Lines in another language, in the middle of the Hebrew ones
-    others = [_detect_other_language(unit) for unit in flat_units]
+    others = [detect_other_language(unit) for unit in flat_units]
     results = [None] * len(flat_units)
     for other in sorted(set(filter(None, others))):
         places = [index for index, code in enumerate(others) if code == other]
@@ -789,7 +815,11 @@ def _translate_latin_hebrew(service, slides, units, target):
                     if score is not None and score < hebrewwords.ENOUGH]
     readings = {number: hebrew.prepare(texts[number], hebrew.CODE) for number in places_again}
     places_again = [number for number in places_again if readings[number] != prepared[number]]
-    others = _translate_and_clean(service, [readings[number] for number in places_again], language)
+    try:
+        others = _translate_and_clean(service, [readings[number] for number in places_again], language)
+    except TranslationError:
+        # It would only be better. An online service can have reached its limit in the meantime.
+        others = []
     for number, other in zip(places_again, others):
         score = hebrewwords.get_score(texts[number], other, language)
         if score > scores[number]:
@@ -809,7 +839,7 @@ def _translate_latin_hebrew(service, slides, units, target):
     return [[line for _ in slide_units for line in next(flat)] for slide_units in units]
 
 
-def _detect_other_language(lines):
+def detect_other_language(lines):
     """
     Find out if some lines of a Hebrew slide are in another language
 
@@ -1272,6 +1302,8 @@ class TranslationStore:
         """
         self.path = Path(path or Path(AppLocation.get_data_path()) / 'translations' / 'translations.sqlite')
         self.cache = OrderedDict()
+        # The languages which the user has chosen, by the key of the slide. They are read when they are needed.
+        self.sources = None
 
     def _connect(self):
         """
@@ -1296,6 +1328,8 @@ class TranslationStore:
                     (key,) for key, source in rows
                     if hebrew.count_sure_words([source]) or hebrew.is_hebrew_script(source) or
                     any(hebrew.get_share(line, _get_common_words()) > .65 for line in source.split('\n'))])
+            connection.execute('CREATE TABLE IF NOT EXISTS sources (key TEXT NOT NULL PRIMARY KEY, '
+                               'language TEXT NOT NULL)')
             connection.execute(f'PRAGMA user_version = {STORE_VERSION}')
         return connection
 
@@ -1346,6 +1380,37 @@ class TranslationStore:
                     (key, language, '\n'.join(lines), json.dumps(translation, ensure_ascii=False), service))
                 self.cache.pop((key, language), None)
 
+    def get_source(self, lines):
+        """
+        Get the language which the user has chosen for a slide
+
+        :param lines: The lines of the slide
+        :return: The code of the language, or None if it has to be found out
+        """
+        if self.sources is None:
+            self.sources = {}
+            if self.path.exists():
+                with closing(self._connect()) as connection:
+                    self.sources = dict(connection.execute('SELECT key, language FROM sources'))
+        return self.sources.get(get_key(lines)) if self.sources else None
+
+    def set_source(self, slides, language):
+        """
+        Save in which language a text is. Its automatic translations have to be made again.
+
+        :param slides: The lines of every slide
+        :param language: The code of the language, or None to find it out
+        """
+        keys = [(get_key(lines),) for lines in slides]
+        with closing(self._connect()) as connection, connection:
+            connection.executemany('DELETE FROM sources WHERE key = ?', keys)
+            if language:
+                connection.executemany('INSERT OR REPLACE INTO sources VALUES (?, ?)',
+                                       [(*key, language) for key in keys])
+            connection.executemany("DELETE FROM translations WHERE key = ? AND service != 'manual'", keys)
+        self.cache.clear()
+        self.sources = None
+
     def get_corrected_lines(self, language):
         """
         Get the lines which the user has translated, for the other slides where they are. Short ones can mean something
@@ -1361,7 +1426,11 @@ class TranslationStore:
                                       'language = ? ORDER BY rowid', (language,)).fetchall()
         result = {}
         for source, lines in rows:
-            for line, text in zip(source.split('\n'), json.loads(lines)):
+            lines = json.loads(lines)
+            if '\n' in lines[-1]:
+                # There are more lines than in the text, so they do not have to be beside what they translate
+                continue
+            for line, text in zip(source.split('\n'), lines):
                 plain_line = get_plain_line(line)
                 if text and plain_line.count(' ') >= 2:
                     result[plain_line] = text

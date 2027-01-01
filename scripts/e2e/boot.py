@@ -36,6 +36,9 @@ def run(repo, scenario, settings=None, timeout=60, web=False, qpa='offscreen'):
     from openlp.core.common.applocation import AppLocation
     _directory = AppLocation.get_directory
     AppLocation.get_directory = staticmethod(lambda kind=1: root / 'Cache' if kind == AppLocation.CacheDir else _directory(kind))
+    # It uses the same timer as the limit of this script
+    from openlp.core.common.freezes import FreezeRecorder
+    FreezeRecorder.start = FreezeRecorder.stop = lambda *args: None
     fails = []
     def check(name, ok, info=''):
         print('PASS' if ok else 'FAIL', name, '' if ok else info, flush=True); ok or fails.append(name)

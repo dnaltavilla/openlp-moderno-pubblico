@@ -52,6 +52,10 @@ SECOND_CONFIDENCE = 0.85
 MAX_CANDIDATES = 50
 # A sentence can continue the previous one if there were not more than these seconds between them
 MAX_SILENCE = 8
+# How long to wait until no more devices are connected or removed, in milliseconds
+DEVICES_TIME = 500
+# To read the inputs makes Windows tell that they have changed. For this time, in seconds, it can be only an echo.
+ECHO_TIME = 3
 
 
 @dataclass(frozen=True)
@@ -85,6 +89,9 @@ class CandidateFinder(object):
     language = None
     # Whether what is found is a part of something larger, like a verse of a chapter
     has_context = False
+    # Whether it also recognises what is read, and not only what is named, and whether the user wants it
+    can_read = False
+    is_reading = False
     # Whether what it finds can also be sung, see find_sung
     can_sing = False
 
@@ -198,7 +205,13 @@ class ListeningForm(QtWidgets.QWidget, RegistryProperties):
         self.added_items = []
         self.setup_ui()
         self.media_devices = QtMultimedia.QMediaDevices(self)
-        self.media_devices.audioInputsChanged.connect(self.load_devices)
+        # A device which is pulled out is told many times, and every look at the devices takes a while
+        self.devices_timer = QtCore.QTimer(self, singleShot=True)
+        self.devices_timer.timeout.connect(self.load_devices)
+        # When they were read, and whether that was to be sure after an echo
+        self.devices_time = 0
+        self.is_last_look = False
+        self.media_devices.audioInputsChanged.connect(self.on_devices_changed)
         self.load_devices()
         self.update_state()
 
@@ -293,6 +306,14 @@ class ListeningForm(QtWidgets.QWidget, RegistryProperties):
             'Otherwise only the verses which were said are taken.'))
         self.context_check_box.setChecked(self.settings.value('core/listening whole chapter'))
         self.context_check_box.setVisible(self.finder.has_context)
+        self.read_check_box = WrappingCheckBox(
+            translate('OpenLP.ListeningForm', 'Recognise &verses by their text'), self)
+        self.read_check_box.setToolTip(translate(
+            'OpenLP.ListeningForm', 'Finds a verse which is read or quoted without its reference. It is searched in '
+            'all the installed Bibles of the language which is spoken, and shown from the selected one.'))
+        self.read_check_box.setChecked(self.settings.value('core/listening verse text'))
+        self.read_check_box.setVisible(self.finder.can_read)
+        self.finder.is_reading = self.finder.can_read and self.read_check_box.isChecked()
         self.options_button.setObjectName('options_button')
         self.options_panel = OptionsPanel(self.options_button, content)
         layout.insertWidget(1, self.options_panel)
@@ -302,6 +323,8 @@ class ListeningForm(QtWidgets.QWidget, RegistryProperties):
             self.options_panel.add_row(None, check_box)
         if self.finder.has_context:
             self.options_panel.add_row(None, self.context_check_box)
+        if self.finder.can_read:
+            self.options_panel.add_row(None, self.read_check_box)
         self.wheel_guard = WheelGuard(self)
         self.wheel_guard.protect(self.options_panel)
         action_widget = QtWidgets.QWidget(self)
@@ -331,6 +354,7 @@ class ListeningForm(QtWidgets.QWidget, RegistryProperties):
             lambda is_checked: self.settings.setValue('core/listening add to service', is_checked))
         self.context_check_box.toggled.connect(
             lambda is_checked: self.settings.setValue('core/listening whole chapter', is_checked))
+        self.read_check_box.toggled.connect(self.on_read_toggled)
         self.candidate_list.currentRowChanged.connect(self.on_candidate_changed)
         self.correction_edit.returnPressed.connect(self.on_correction)
         self.preview_button.clicked.connect(lambda: self.send(self.finder.media_item.preview_controller))
@@ -343,6 +367,15 @@ class ListeningForm(QtWidgets.QWidget, RegistryProperties):
         """
         if is_shown:
             QtCore.QTimer.singleShot(0, self, lambda: self.scroll_area.verticalScrollBar().setValue(0))
+
+    def on_read_toggled(self, is_checked):
+        """
+        Recognise what is read, or only what is named
+        """
+        self.settings.setValue('core/listening verse text', is_checked)
+        self.finder.is_reading = is_checked
+        if self.is_running:
+            self.finder.prepare()
 
     @property
     def language(self):
@@ -359,6 +392,17 @@ class ListeningForm(QtWidgets.QWidget, RegistryProperties):
         """The name of the thread, which is different for each window"""
         return f'listening_{id(self)}'
 
+    def on_devices_changed(self):
+        """
+        A device has been connected or removed. To answer to every echo would never end, and stop OpenLP.
+        """
+        is_echo = time.monotonic() - self.devices_time < ECHO_TIME
+        if is_echo and self.is_last_look:
+            return
+        # It can also be another change, so after an echo they are read once more
+        self.is_last_look = is_echo
+        self.devices_timer.start(int(ECHO_TIME * 1000) if is_echo else DEVICES_TIME)
+
     def load_devices(self):
         """
         Show the audio inputs, and keep the selected one
@@ -370,6 +414,7 @@ class ListeningForm(QtWidgets.QWidget, RegistryProperties):
         if index < 0:
             index = self.device_combo_box.findText(QtMultimedia.QMediaDevices.defaultAudioInput().description())
         self.device_combo_box.setCurrentIndex(max(index, 0))
+        self.devices_time = time.monotonic()
         if not self.is_running:
             self.update_state()
 

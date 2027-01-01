@@ -239,6 +239,8 @@ class NdiDisplay(DisplayWindow):
         elif self.config['kind'] != Layout.LowerThird:
             # The slides are made for a text which is divided like on the screen
             self._add_text_parts(theme)
+        if self.config.get('shadow') is False:
+            theme.font_main_shadow = False
         theme.font_main_name = self._fix_font_name(theme.font_main_name)
         theme.font_footer_name = self._fix_font_name(theme.font_footer_name)
         self.run_in_display('setTheme', raw_parameters=theme.export_theme(is_js=True), is_sync=is_sync)

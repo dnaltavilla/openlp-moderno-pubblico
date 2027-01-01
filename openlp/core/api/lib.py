@@ -31,7 +31,7 @@ from threading import Event, Lock
 from flask import abort, jsonify, request
 from PySide6 import QtCore
 
-from openlp.core.api.devices import find_device, is_paired_device
+from openlp.core.api.devices import find_device, is_paired_device, is_suspended
 from openlp.core.common.registry import Registry
 from openlp.core.common.settings import Settings
 from openlp.core.ui.notices import tell
@@ -47,6 +47,8 @@ _innari_cache = {}
 # After this many wrong passwords in a minute nobody can log in for the rest of that minute
 MAX_FAILED_LOGINS = 10
 _failed_logins = deque(maxlen=MAX_FAILED_LOGINS)
+# These do something although they are only asked for
+CHANGING_ENDPOINTS = ('service.new_service', 'v2-plugins.transpose', 'songs.search_innari')
 
 
 class GuiThreadTimeout(Exception):
@@ -337,6 +339,15 @@ def _wait_for_item(convert):
     return result
 
 
+def is_refused():
+    """
+    Is this request from a device whose access was taken away, and would it do more than to look?
+    """
+    token = request.headers.get('Authorization', '')
+    is_looking = request.method in ('GET', 'HEAD', 'OPTIONS') and request.endpoint not in CHANGING_ENDPOINTS
+    return bool(token) and not is_looking and is_suspended(token)
+
+
 def get_login_problem():
     """
     Find out why this request is not allowed to change songs or to show files. It does not depend on the setting of the
@@ -344,7 +355,10 @@ def get_login_problem():
 
     :return: The code of the error and the HTTP status, or None if it is allowed
     """
-    if is_paired_device(request.headers.get('Authorization', '')):
+    token = request.headers.get('Authorization', '')
+    if is_refused():
+        return 'device-suspended', 403
+    if is_paired_device(token):
         # The operator has shown it the code, so it does not matter who knows the password
         return None
     password = Registry().get('settings_thread').value('api/password')
@@ -361,7 +375,7 @@ def is_logged_in():
     Check if this request has the key of the current session, or the one of a trusted device
     """
     token = request.headers.get('Authorization', '')
-    return bool(token) and (
+    return bool(token) and not is_refused() and (
         secrets.compare_digest(token.encode(), str(Registry().get('authentication_token')).encode()) or
         find_device(token) is not None)
 

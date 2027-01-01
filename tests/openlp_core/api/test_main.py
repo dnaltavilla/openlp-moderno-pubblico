@@ -62,6 +62,25 @@ def test_remote(flask_client, remotes_path):
         assert response.headers['Cache-Control'] == 'no-cache'
 
 
+def test_choose_remote(flask_client, remotes_path):
+    """Every browser keeps the remote which it has chosen, and can always go back to the other one"""
+    # WHEN: There is no classic one
+    assert 'data-t="classic" hidden>' in flask_client.get('/').text
+    assert flask_client.get('/?remote=classic').location == '/'
+    assert flask_client.get('/').status_code == 200
+    # WHEN: It is there and is chosen
+    (remotes_path / 'index.html').write_text('<html><head></head></html>', encoding='utf-8')
+    assert flask_client.get('/?remote=classic').location == '/service'
+    # THEN: The first page is that one, but a link with a wish opens the new one
+    assert flask_client.get('/').location == '/service'
+    assert 'data-t="classic">' in flask_client.get('/?pair=1').text
+    # WHEN: The new one is chosen again
+    assert flask_client.get('/?remote=new').location == '/'
+    assert flask_client.get('/').status_code == 200
+    # THEN: A strange wish changes nothing
+    assert flask_client.get('/?remote=//example.com').status_code == 200
+
+
 def test_index_without_remote(flask_client, remotes_path):
     """Without the downloaded web remote its addresses do not exist"""
     assert flask_client.get('/slides').status_code == 404

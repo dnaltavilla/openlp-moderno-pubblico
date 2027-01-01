@@ -4,7 +4,7 @@
         <item name="android:windowBackground">@color/background</item>
         <item name="android:statusBarColor">@color/background</item>
         <item name="android:navigationBarColor">@color/background</item>
-        <item name="android:colorAccent">#8FD6AE</item>
+        <item name="android:colorAccent">@color/accent</item>
     </style>
 
     <style name="Tab" parent="@android:style/Widget.Material.Button.Borderless">

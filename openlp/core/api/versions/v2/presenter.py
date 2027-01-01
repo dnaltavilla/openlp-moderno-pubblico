@@ -200,19 +200,24 @@ def get_requester_name():
         get_device_name(request.headers.get('User-Agent', ''))
 
 
-def create_share_ticket(address='', is_replacing=True, name=''):
+def create_share_ticket(address='', is_replacing=True, name='', device_id=None):
     """
     Let in a device which wants to share. The window which receives the screens is made the first time.
 
     :param address: The address of the device
     :param is_replacing: It may end what another device is sharing
     :param name: The name of the device
+    :param device_id: Its id, if it is remembered
     :return: See ScreenShareForm.create_ticket. When another device is sharing it is only its name.
     """
     from openlp.core.ui.screenshareform import get_screen_share_form
     form = get_screen_share_form()
     other = '' if is_replacing else form.get_other_sharer(address)
-    return {'sharer': other} if other else form.create_ticket(name)
+    if other:
+        return {'sharer': other}
+    if device_id:
+        form.device_addresses[device_id] = address
+    return form.create_ticket(name)
 
 
 @presenter_views.route('/share', methods=['POST'])
@@ -226,7 +231,8 @@ def share_screen():
     is_replacing = isinstance(data, dict) and data.get('replace') is True
     address = request.remote_addr or ''
     name = get_requester_name()
-    ticket = run_in_gui_thread(lambda: create_share_ticket(address, is_replacing, name))
+    device_id = find_device(request.headers.get('Authorization', ''))
+    ticket = run_in_gui_thread(lambda: create_share_ticket(address, is_replacing, name, device_id))
     if ticket and 'sharer' in ticket:
         return jsonify({'error': 'already-sharing', 'name': ticket['sharer']}), 409
     if not ticket:

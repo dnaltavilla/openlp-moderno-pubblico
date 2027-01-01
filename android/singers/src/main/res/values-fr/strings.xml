@@ -69,7 +69,10 @@
     <string name="guide_turn_title">Défiler et tourner la page</string>
     <string name="guide_turn_text">Agrandissez avec deux doigts et faites défiler avec un seul. Une pédale Bluetooth tourne la page. Ce guide reste disponible dans le menu en haut à droite.</string>
     <string name="open_first">À ouvrir en premier</string>
-    <string name="open_first_help">Si un chant ne l’a pas, l’autre s’ouvre. Sans aucun des deux, les paroles sont affichées.</string>
+    <string name="open_first_help">Si un chant ne l’a pas, l’autre s’ouvre. Sans aucun des deux, les paroles sont affichées. Avec « Toujours les paroles d’OpenLP », rien d’autre ne s’ouvre tout seul.</string>
+    <string name="always_text">Toujours les paroles d’OpenLP</string>
+    <string name="light_mode">Mode clair</string>
+    <string name="dark_mode">Mode sombre</string>
     <string name="innari_missing">« %s » n’est pas lié à Innari.it. Il est possible de le chercher ici.</string>
     <string name="innari_offline">Innari.it est inaccessible. Vérifier la connexion Internet, puis toucher ici pour réessayer.</string>
     <string name="innari_google">Google n’autorise pas sa connexion dans une application. Sur Innari.it, utiliser le nom d’utilisateur et le mot de passe.</string>

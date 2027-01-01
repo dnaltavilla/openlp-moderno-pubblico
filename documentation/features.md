@@ -11,7 +11,7 @@ What this version adds to OpenLP, with the files to begin with and the checks wh
 | One to six lines per slide, with the progress | `core/lib/slidelines.py`, `core/widgets/verseprogress.py` | `lines`, `linesweb` |
 | Long texts in parts, or with their own lines | `core/lib/textblocks.py`, `core/display/html/display.js` | `parts`, `fit`, `keeplines` |
 | Versions of one song | `plugins/songs/lib/versions.py`, `forms/songversionsform.py`, `forms/joinversionsform.py` | `versions`, `versionsweb` |
-| Duplicates: compare, merge, delete. The database is copied first | `plugins/songs/lib/duplicates.py`, `forms/duplicatesform.py` | `duplicates` |
+| Duplicates: three rules (text, title, song for Innari.it), choices for one song, merge, divide, undo, delete. The database is copied first | `plugins/songs/lib/duplicates.py`, `mergerules.py`, `forms/duplicatesform.py` | `duplicates`, `duplicatesreal` |
 | Song books which are not listed. The names are in the table `metadata` | `plugins/songs/lib/hiddenbooks.py`, `quicksearch.py` | `hiddenbooks` |
 | History of the changes, in a file of its own, `songs/history.sqlite` | `plugins/songs/lib/songhistory.py`, `forms/songhistoryform.py` | `temporary` |
 | Songs from a text or a picture | `plugins/songs/lib/textstructure.py`, `textcleanup.py`, `ocr.py`, `forms/textimportform.py` | `ocr` |
@@ -44,7 +44,7 @@ The models are downloaded once, when the user asks for it. They are not in this 
 | Remote | `core/api/pages/remote.html` | `newremote`, `custom`, `remotefit`, `remoteload`, `tapchoice` |
 | Pages for the singers, the stage and the chords | `core/api/pages/singers.html`, `stage.html` | `stageview` |
 | Editor of songs | `core/api/pages/song-editor.html`, `core/api/versions/v2/songs.py` | `phonepages`, `remote` |
-| Access with a request, a code or a password | `core/api/access.py`, `pairing.py`, `devices.py`, `pages/login.js` | `access`, `devicename` |
+| Access with a request, a code or a password | `core/api/access.py`, `pairing.py`, `devices.py`, `pages/login.js` | `access`, `accesssettings`, `devicename` |
 | Who is connected, and what happens when OpenLP is closed | `core/api/presence.py`, `pages/connection.js` | `connection`, `closing` |
 | Why a request did not work | `core/ui/notices.py` | `notices` |
 | Texts of the pages in all languages | `core/api/pages/translations.js` | `languages` |

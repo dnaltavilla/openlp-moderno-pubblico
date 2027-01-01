@@ -23,10 +23,12 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from openlp.core.api.devicelist import DeviceList
 from openlp.core.api.devices import MOST_DEVICES, find_device, forget_all_devices, forget_device, get_device_name, \
-    get_devices, get_name, is_paired_device, rename_device, trust_device
+    get_devices, get_name, is_paired_device, is_suspended, rename_device, set_suspended, trust_device
 from openlp.core.common.registry import Registry
 from openlp.core.common.settings import Settings
+from openlp.core.state import State
 
 
 def test_trust_and_forget(settings: Settings):
@@ -149,3 +151,73 @@ def test_new_device_is_told_once(flask_client, settings: Settings):
         flask_client.post('/api/v2/core/login', json=login)
         # THEN: The new device is only remembered
         assert mocked_tell.call_count == 1 and len(get_devices()) == 2
+
+
+def test_suspended_device(flask_client, settings: Settings):
+    """
+    Test that a suspended device can only look, also where no login is needed, until it is allowed again
+    """
+    # GIVEN: Two devices, and no password
+    settings.setValue('api/authentication enabled', False)
+    token, other = trust_device('Phone'), trust_device('Tablet')
+    device_id = find_device(token)
+    url = '/api/v2/core/plugins'
+    State().load_settings()
+    assert flask_client.get(url, headers={'Authorization': token}).status_code == 200
+    # WHEN: One is suspended
+    set_suspended(device_id, True)
+    # THEN: Only that one is refused, and its page is told why
+    for method, path in (('post', 'controller/progress'), ('post', 'service/show'), ('delete', 'presenter/abc'),
+                         ('put', 'songs/1'), ('post', 'presenter/share'), ('post', 'core/login'),
+                         ('get', 'service/new'), ('get', 'plugins/songs/transpose-live-item/1'),
+                         ('get', 'songs/innari?text=a')):
+        answer = getattr(flask_client, method)('/api/v2/' + path, headers={'Authorization': token}, json={})
+        assert answer.status_code == 403 and answer.headers['X-OpenLP-Access'] == 'suspended', path
+    assert flask_client.get(url, headers={'Authorization': token}).status_code == 200
+    assert is_suspended(token) and not is_suspended(other)
+    assert flask_client.get(url, headers={'Authorization': other}).status_code == 200
+    assert flask_client.get('/api/v2/core/system', headers={'Authorization': token}).status_code == 200
+    assert [device.get('suspended', False) for device in sorted(get_devices(), key=lambda device: device['name'])] == \
+        [True, False]
+    # WHEN: It is allowed again
+    set_suspended(device_id, False)
+    # THEN: It goes on with the same key
+    assert not is_suspended(token)
+    assert flask_client.get(url, headers={'Authorization': token}).status_code == 200
+
+
+def test_device_list(settings: Settings, registry: Registry):
+    """
+    Test the buttons below the list of the devices
+    """
+    # GIVEN: The list with two devices
+    told = MagicMock()
+    registry.register_function('device_suspended', told)
+    tokens = [trust_device('Phone'), trust_device('Tablet')]
+    widget = DeviceList()
+    widget.load()
+    assert not widget.suspend_button.isEnabled()
+    # WHEN: One is suspended
+    line = next(item for item in widget.get_items() if item.text(0) == 'Phone')
+    line.setSelected(True)
+    assert widget.suspend_button.text() == 'Suspend'
+    widget.suspend_button.click()
+    # THEN: The list tells it, what the device shares is ended, and the button gives the access back
+    line = next(item for item in widget.get_items() if item.text(0) == 'Phone')
+    assert line.isSelected() and 'Suspended' in line.text(2)
+    told.assert_called_once_with(find_device(tokens[0]))
+    assert widget.suspend_button.text() == 'Allow Again' and is_suspended(tokens[0])
+    widget.suspend_button.click()
+    assert not is_suspended(tokens[0]) and told.call_count == 1
+    # WHEN: Both are selected and only one of them is suspended
+    set_suspended(find_device(tokens[1]), True)
+    widget.load()
+    widget.tree.selectAll()
+    # THEN: Both are suspended
+    widget.suspend_button.click()
+    assert all(is_suspended(token) for token in tokens)
+    # WHEN: A new device is let in while the window is open
+    trust_device('Laptop')
+    widget.show_online()
+    # THEN: It is in the list
+    assert widget.tree.topLevelItemCount() == 3

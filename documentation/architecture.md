@@ -14,7 +14,7 @@ Python 3.10 or later, PySide6 (Qt Widgets and WebEngine), SQLAlchemy and Alembic
 | Service | `openlp/core/ui/servicemanager.py`, `openlp/core/lib/serviceitem.py` | `test_servicemanager.py`, `test_serviceitem.py` |
 | Projection | `openlp/core/display/window.py`, `render.py`, `screens.py`, `html/display.js` | `tests/openlp_core/display`, `tests/js` |
 | Songs | `openlp/plugins/songs/lib/db.py`, `mediaitem.py`, `forms/editsongform.py` | `tests/openlp_plugins/songs` |
-| Versions and duplicates of songs | `openlp/plugins/songs/lib/versions.py`, `duplicates.py`, `forms/duplicatesform.py` | `test_duplicates.py` |
+| Versions and duplicates of songs | `openlp/plugins/songs/lib/versions.py`, `duplicates.py`, `mergerules.py`, `forms/duplicatesform.py` | `test_duplicates.py`, `test_mergerules.py` |
 | Import of songs | `openlp/plugins/songs/lib/importer.py`, `importers/` | `tests/openlp_plugins/songs` |
 | Bibles | `openlp/plugins/bibles/lib/__init__.py`, `mediaitem.py` | `tests/openlp_plugins/bibles` |
 | Presentations | `openlp/plugins/presentations/lib/powerpointcontroller.py` and the other controllers | `tests/openlp_plugins/presentations` |

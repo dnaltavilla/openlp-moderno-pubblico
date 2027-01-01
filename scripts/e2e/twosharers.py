@@ -43,6 +43,6 @@ def scenario(check, spin, root):
     second = subprocess.Popen([sys.executable, '-X', 'utf8', '-u', HERE + '/sharer.py', js('window.opened[window.opened.length - 1].location'), '', '12'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     check('the second one is live', wait(lambda: form.sharer and form.sharer[1] != name and form.live_item is not None, 20000), form.status_label.text())
     told = lambda: open(os.path.join(root, 'first.txt'), encoding='utf-8').read()
-    check('the first one is told who shares now', wait(lambda: '127.0.0.1' in told(), 6000), told()); print(told())
+    check('the first one is told who shares now', wait(lambda: 'ora condivide ' + form.sharer[1] in told(), 6000), told()); print(told())
     check('it does not come back', wait(lambda: form.sharer is None, 16000), form.status_label.text()); second.wait(); first.terminate(); form.stop()
 boot.run(sys.argv[1], scenario, {'api/password': 'prova-e2e', 'api/authentication enabled': True, 'api/port': 4386, 'api/websocket port': 4388, 'api/ip address': '127.0.0.1', 'core/display on monitor': True}, web=True, timeout=110)

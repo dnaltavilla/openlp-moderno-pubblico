@@ -26,6 +26,7 @@ import pytest
 
 from openlp.core.common.registry import Registry
 from openlp.core.common.settings import Settings
+from openlp.core.lib.serviceitem import ItemCapabilities
 from openlp.core.state import State
 from openlp.core.ui import DisplayControllerType, HideMode
 from openlp.core.ui.media import MediaPlayItem, MediaState, MediaType
@@ -613,6 +614,42 @@ def test_media_play(media_env, settings):
     assert result is True
     media_env.live_hide_timer.stop.assert_called_once_with()
     mocked_controller._set_theme.assert_called_once()
+
+
+@pytest.mark.parametrize('is_live', (True, False))
+def test_load_device_which_is_used(media_env, settings, is_live):
+    """
+    Test that a device goes live at once when it is in the preview too. A message box would let it load without being
+    started, and it would hold up what the audience sees. Live is never interrupted by the preview.
+    """
+    # GIVEN: The same device is shown by the other controller
+    controller = media_env.media_controller
+    target, other = MagicMock(is_live=is_live), MagicMock(is_live=not is_live)
+    other.media_play_item.media_type = MediaType.DeviceStream
+    live, preview = (target, other) if is_live else (other, target)
+    Registry().register('live_controller', live)
+    Registry().register('preview_controller', preview)
+    service_item = MagicMock()
+    service_item.is_capable.side_effect = lambda capability: capability == ItemCapabilities.CanStream
+    service_item.get_frames.return_value = [{'path': 'devicestream:test&&qt6video=Camera;qt6audio=&&'}]
+    controller._display_controllers = MagicMock(return_value=target)
+    controller.media_reset = MagicMock()
+    controller._media_bar = MagicMock()
+    controller._media_set_visibility = MagicMock()
+    steps = []
+    controller.decide_autostart = MagicMock(side_effect=lambda *args: steps.append('decide'))
+    controller._check_file_type_and_load = MagicMock(side_effect=lambda *args: steps.append('load') or True)
+
+    # WHEN: It is loaded
+    with patch('openlp.core.lib.ui.QtWidgets.QMessageBox') as mocked_box:
+        result = controller.load_media(DisplayControllerType.Live, service_item)
+
+    # THEN: There is no message box, and only live gets the device
+    assert mocked_box.mock_calls == []
+    assert result is is_live
+    assert steps == (['decide', 'load'] if is_live else [])
+    assert preview.on_media_close.called is is_live
+    assert not live.on_media_close.called
 
 
 @pytest.mark.parametrize("tests", [[False, False, False, False, MediaType.Audio, False],

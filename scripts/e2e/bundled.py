@@ -81,8 +81,8 @@ if main:
     x0, y0, x1, y1 = win32gui.GetWindowRect(main[0]); dc = win32gui.GetWindowDC(main[0]); source = win32ui.CreateDCFromHandle(dc); memory = source.CreateCompatibleDC(); bitmap = win32ui.CreateBitmap(); bitmap.CreateCompatibleBitmap(source, x1 - x0, y1 - y0); memory.SelectObject(bitmap)
     u.PrintWindow(main[0], memory.GetSafeHdc(), 2); QtGui.QImage(bitmap.GetBitmapBits(True), x1 - x0, y1 - y0, QtGui.QImage.Format.Format_RGB32).save(sys.argv[2])
     for h in main[:1]: u.PostMessageW(h, 0x10, 0, 0)
-    # The service was changed, so OpenLP asks: D is the key of the button which does not save, in English, N in Italian
-    time.sleep(3); wins.clear(); u.EnumWindows(found, 0); asks = [w for w in wins if w[0] != main[0]]; print('asks', [w[1] for w in asks]); check('asks about the changed service', len(asks) == 1 and p.poll() is None, wins)
+    # With a second screen the window for the audience is there too. The service was changed, so OpenLP asks: D is the key of the button which does not save, in English, N in Italian
+    time.sleep(3); wins.clear(); u.EnumWindows(found, 0); shown = ('Display Window', 'Finestra di visualizzazione'); asks = [w for w in wins if w[0] != main[0] and w[1] not in shown]; print('asks', [w[1] for w in asks]); check('asks about the changed service', len(asks) == 1 and p.poll() is None, wins)
     if len(asks) == 1: u.PostMessageW(asks[0][0], 0x100, 0x09, 0); time.sleep(.3); u.PostMessageW(asks[0][0], 0x100, 0x20, 0); u.PostMessageW(asks[0][0], 0x101, 0x20, 0)
 try: check('closes', p.wait(20) == 0, p.returncode)
 except subprocess.TimeoutExpired: check('closes', False, 'still running'); p.kill()

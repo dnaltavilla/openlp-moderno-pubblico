@@ -347,6 +347,7 @@ var Display = {
     height: "100%"
   },
   _lastRequestAnimationFrameHandle: null,
+  _themePicture: null,
 
   /**
    * Start up reveal and do any other initialisation
@@ -1329,7 +1330,31 @@ var Display = {
     if (Display._theme != theme) {
       Display._themeApplied = false;
       Display._theme = theme;
+      Display._loadThemePicture(theme);
     }
+  },
+  /**
+   * Load the picture of a theme before it is needed
+   * @param {Object} theme - The theme
+   */
+  _loadThemePicture: function (theme) {
+    var hasPicture = theme && theme.background_type === BackgroundType.Image && theme.background_filename;
+    var address = hasPicture ? Display._getFileUrl(theme.background_filename) : "";
+    if (!address) {
+      Display._themePicture = null;
+    } else if (!Display._themePicture || Display._themePicture.address !== address) {
+      var image = new Image(), picture = {address: address, image: image, isReady: false};
+      image.src = address;
+      picture.promise = image.decode().catch(() => {}).then(() => { picture.isReady = true; });
+      Display._themePicture = picture;
+    }
+  },
+  /**
+   * Get the picture of the theme if it is not there yet
+   * @returns {?Promise} It ends when the picture is there, or when it is known that it can not be shown
+   */
+  getMissingPicture: function () {
+    return Display._themePicture && !Display._themePicture.isReady ? Display._themePicture.promise : null;
   },
   /**
    * Set background image, replaced when theme is updated/applied
@@ -1484,6 +1509,7 @@ var Display = {
       "--translation-color": hasTranslationFont ? Display._theme.font_translation_color : "inherit",
       "--translation-style": !hasTranslationFont || Display._theme.font_translation_italics ? "italic" : "normal",
       "--translation-weight": hasTranslationFont && Display._theme.font_translation_bold ? "bold" : "normal",
+      "--translation-gap": `${(Display._theme.font_translation_gap || 0) / 100}em`,
       "--translation-line": `${115 + (hasTranslationFont ? Display._theme.font_translation_line_adjustment : 0)}%`,
       "--translation-spacing": hasTranslationFont ? `${Display._theme.font_translation_letter_adjustment}px` : "inherit",
       width: `${Display._theme.font_main_width}px`,

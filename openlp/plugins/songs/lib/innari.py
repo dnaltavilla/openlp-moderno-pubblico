@@ -32,6 +32,7 @@ import json
 import logging
 import re
 import time
+from functools import lru_cache
 from threading import Lock
 from urllib.parse import parse_qs, urlparse
 
@@ -184,6 +185,7 @@ def get_song_id(address):
     return int(number) if re.fullmatch(r'[0-9]{1,9}', number) else None
 
 
+@lru_cache(maxsize=20000)
 def get_linked_song_id(comments):
     """
     Find out which song of Innari.it a song was made from

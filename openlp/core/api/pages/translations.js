@@ -5,6 +5,10 @@ window.openlpTexts = (() => {
   const LANGUAGES = ['es', 'fr', 'de', 'pt', 'ro'];
   const ROWS = [
     // Several pages
+    ['Light mode', 'Modo claro', 'Mode clair', 'Heller Modus', 'Modo claro', 'Mod luminos'],
+    ['Classic Remote', 'Remote clásico', 'Remote classique', 'Klassischer Remote', 'Remote clássico', 'Remote clasic'],
+    ['The access of this device is suspended. To change or present something, ask for access again.', 'El acceso de este dispositivo está suspendido. Para modificar o presentar algo, vuelve a pedir acceso.', 'L’accès de cet appareil est suspendu. Pour modifier ou présenter quelque chose, demandez de nouveau l’accès.', 'Der Zugriff dieses Geräts ist ausgesetzt. Um etwas zu ändern oder zu präsentieren, den Zugriff erneut anfragen.', 'O acesso deste dispositivo está suspenso. Para alterar ou apresentar algo, peça novamente o acesso.', 'Accesul acestui dispozitiv este suspendat. Pentru a modifica sau a prezenta ceva, cere din nou accesul.'],
+    ['This device is allowed again.', 'Este dispositivo vuelve a estar permitido.', 'Cet appareil est de nouveau autorisé.', 'Dieses Gerät ist wieder zugelassen.', 'Este dispositivo voltou a ser permitido.', 'Acest dispozitiv este permis din nou.'],
     ['User name', 'Usuario', 'Nom d’utilisateur', 'Benutzername', 'Utilizador', 'Nume de utilizator'],
     ['Password', 'Contraseña', 'Mot de passe', 'Passwort', 'Palavra-passe', 'Parolă'],
     ['Log in', 'Entrar', 'Se connecter', 'Anmelden', 'Entrar', 'Conectare'],
@@ -438,6 +442,7 @@ window.openlpTexts = (() => {
   function showLook() {
     const look = getChoice('look');
     root.dataset.look = ['light', 'dark'].includes(look) ? look : root.dataset.usualLook || (dark.matches ? 'dark' : 'light');
+    window.dispatchEvent(new Event('openlp-look'));
   }
   if (dark.addEventListener) { dark.addEventListener('change', showLook); }
   window.addEventListener('storage', showLook);

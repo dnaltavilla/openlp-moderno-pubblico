@@ -90,6 +90,8 @@ def get_outputs(settings):
             'kind': output.get('kind') if output.get('kind') in KINDS else 'text',
             'theme': str(output.get('theme') or ''),
             'transparent': output.get('transparent') is not False,
+            # Whether the slides keep the shadow of their theme. The text has its own one in the style.
+            'shadow': output.get('shadow') is not False,
             'hide': output.get('hide') is not False,
             # Of the slides. An empty text is the size of the screen. The text has its size in the style.
             'size': output.get('size') if is_resolution(output.get('size')) else '',
@@ -345,7 +347,7 @@ class StreamManager(QtCore.QObject, RegistryBase, LogMixin, RegistryProperties):
         if style['content'] == 'original' or not lines:
             return []
         if not style['language']:
-            translated = slide.get('translation', '').split('\n')
+            translated = slide.get('translation_lines') or slide.get('translation', '').split('\n')
         else:
             translated = Registry().get('translation_manager').get_translations([lines], style['language']).get(
                 translation.get_key(lines), [])[first:first + len(words)]

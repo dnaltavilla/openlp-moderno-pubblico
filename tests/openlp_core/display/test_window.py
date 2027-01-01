@@ -1027,7 +1027,7 @@ def test_run_in_display_honors_is_sync(display_window_env, mock_settings):
     display_window.run_in_display('test_event', is_sync=True)
 
     # THEN: The event should be called
-    display_window._run_javascript.assert_called_once_with('requestAction(\'test_event\')', True)
+    display_window._run_javascript.assert_called_once_with('requestActionNow(\'test_event\')', True)
 
 
 def test_run_in_display_honors_raw_parameters(display_window_env, mock_settings):

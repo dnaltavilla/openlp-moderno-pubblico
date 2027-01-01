@@ -412,7 +412,7 @@ class DisplayWindow(QtWidgets.QWidget, RegistryProperties, LogMixin):
         if parameters:
             raw_parameters = ', '.join(json.dumps(parameter) for parameter in parameters)
         script = f"requestActionAsync('{action}', '{return_event_name}'" if return_event_name else \
-            f"requestAction('{action}'"
+            f"{'requestActionNow' if is_sync else 'requestAction'}('{action}'"
         script = f'{script}, {raw_parameters})' if raw_parameters else f'{script})'
         if self._waiting_scripts is not None and action != 'init':
             if not is_sync:

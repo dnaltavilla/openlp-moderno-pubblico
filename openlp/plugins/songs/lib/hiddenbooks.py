@@ -37,19 +37,45 @@ log = logging.getLogger(__name__)
 KEY = 'hidden_books'
 
 
+def read_value(connection, key):
+    """
+    Read something which belongs to the songs and not to this computer
+
+    :param connection: The session or the connection
+    :param key: Its name
+    :return: What was written, or None
+    """
+    try:
+        value = connection.execute(text(f'SELECT value FROM metadata WHERE {_get_column(connection)} = :key'),
+                                   {'key': key}).scalar()
+        return json.loads(value) if isinstance(value, str) else None
+    except (SQLAlchemyError, ValueError, TypeError):
+        log.debug('%s can not be read', key)
+        return None
+
+
+def write_value(connection, key, value):
+    """
+    Write something which belongs to the songs and not to this computer
+
+    :param connection: The session or the connection
+    :param key: Its name
+    :param value: Anything which fits into JSON. What is empty is removed.
+    """
+    column = _get_column(connection)
+    connection.execute(text(f'DELETE FROM metadata WHERE {column} = :key'), {'key': key})
+    if value:
+        connection.execute(text(f'INSERT INTO metadata ({column}, value) VALUES (:key, :value)'),
+                           {'key': key, 'value': json.dumps(value)})
+
+
 def _read(connection):
     """
     Read the list
 
     :param connection: The session or the connection
     """
-    try:
-        value = connection.execute(text(f'SELECT value FROM metadata WHERE {_get_column(connection)} = :key'),
-                                   {'key': KEY}).scalar()
-        books = json.loads(value) if isinstance(value, str) else []
-    except (SQLAlchemyError, ValueError, TypeError):
-        log.debug('The hidden song books can not be read')
-        return set()
+    books = read_value(connection, KEY)
     return {book for book in books if isinstance(book, int)} if isinstance(books, list) else set()
 
 
@@ -68,11 +94,7 @@ def _write(connection, books):
     :param connection: The session or the connection
     :param books: The ids of the song books
     """
-    column = _get_column(connection)
-    connection.execute(text(f'DELETE FROM metadata WHERE {column} = :key'), {'key': KEY})
-    if books:
-        connection.execute(text(f'INSERT INTO metadata ({column}, value) VALUES (:key, :value)'),
-                           {'key': KEY, 'value': json.dumps(sorted(books))})
+    write_value(connection, KEY, sorted(books))
 
 
 def get_hidden_books(manager):

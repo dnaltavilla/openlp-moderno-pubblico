@@ -378,6 +378,7 @@ class Settings(QtCore.QSettings):
         'core/listening whole chapter': True,
         'core/listening add to service': True,
         'core/listening prepare': True,
+        'core/listening verse text': True,
         'core/screen share port': 4318,
         # How long the picture and the sound of another device wait, in milliseconds
         'core/screen share buffer': 500,
@@ -517,8 +518,8 @@ class Settings(QtCore.QSettings):
         'songs/innari permission': False,   # The user has said once that the songs may be copied
         'songs/innari sources': '',         # The song on Innari.it for the versions which have more of them
         'songs/separate songs': '',         # The songs which are similar, but not the same one
-        'songs/master book': '',            # Whose songs are the default versions, see duplicates.choose_songs
-        'songs/innari master book': '',     # Whose songs are shown on Innari.it when a song is there more than once
+        'songs/merge rules': '',            # Which text, title and song of Innari.it is used, see mergerules.MergeRules
+        'songs/preferred books': '',        # What the older versions had instead
         'songs/innari sync group': '',      # The group on Innari.it which follows the live songs
         'songs/innari sync at start': False,
         'songs/last directory import': None,

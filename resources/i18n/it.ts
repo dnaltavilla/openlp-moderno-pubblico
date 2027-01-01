@@ -2281,6 +2281,10 @@ Vuoi aggiungere comunque le altre?</translation>
         <source>Including all the versions: {total}</source>
         <translation>Comprese tutte le versioni: {total}</translation>
     </message>
+    <message>
+        <source>No song has exactly this text. These are similar.</source>
+        <translation>Nessun brano contiene esattamente questo testo. Questi sono simili.</translation>
+    </message>
 </context>
 <context>
     <name>CustomPlugin.EditCustomForm</name>
@@ -2486,6 +2490,10 @@ Vuoi aggiungere comunque le altre?</translation>
     <message>
         <source>Video and audio from an NDI source</source>
         <translation>Video e audio da una sorgente NDI</translation>
+    </message>
+    <message>
+        <source>There is no preview of a device while a device is live.</source>
+        <translation>Un dispositivo non si può vedere in anteprima mentre un dispositivo è in diretta.</translation>
     </message>
 </context>
 <context>
@@ -3911,6 +3919,14 @@ Estensione del file non supportata</translation>
     <message>
         <source>Clear the preview</source>
         <translation>Svuota anteprima</translation>
+    </message>
+    <message>
+        <source>Language of the text</source>
+        <translation>Lingua del testo</translation>
+    </message>
+    <message>
+        <source>Recognise it automatically</source>
+        <translation>Riconosci automaticamente</translation>
     </message>
 </context>
 <context>
@@ -10910,6 +10926,26 @@ sembra contenere file di OpenLP. Vuoi sovrascrivere questi file con quelli corre
         <source>Who has neither the code nor the password can ask for access. Nobody gets in before you have allowed it on this computer.</source>
         <translation>Chi non ha il codice né la password può richiedere l’accesso. Nessuno entra prima dell’approvazione su questo computer.</translation>
     </message>
+    <message>
+        <source>Suspend</source>
+        <translation>Sospendi</translation>
+    </message>
+    <message>
+        <source>Suspended</source>
+        <translation>Sospeso</translation>
+    </message>
+    <message>
+        <source>Allow Again</source>
+        <translation>Ripristina</translation>
+    </message>
+    <message>
+        <source>Devices and Access</source>
+        <translation>Dispositivi e accessi</translation>
+    </message>
+    <message>
+        <source>A suspended device stays in the list, but it can control nothing until you allow it again. Whoever knows the password could log in from another browser: change it, too, if that matters.</source>
+        <translation>Un dispositivo sospeso resta in elenco, ma non può comandare nulla finché non viene ripristinato. Chi conosce la password potrebbe accedere da un altro browser: se necessario, cambiare anche la password.</translation>
+    </message>
 </context>
 <context>
     <name>OpenLP.RemoteTab</name>
@@ -13952,6 +13988,14 @@ has been successfully created.</source>
         <source>&amp;Continue</source>
         <translation>&amp;Continua</translation>
     </message>
+    <message>
+        <source>Finds a verse which is read or quoted without its reference. It is searched in all the installed Bibles of the language which is spoken, and shown from the selected one.</source>
+        <translation>Trova un versetto letto o citato senza il riferimento. La ricerca avviene in tutte le Bibbie installate nella lingua parlata; il testo mostrato è quello della Bibbia selezionata.</translation>
+    </message>
+    <message>
+        <source>Recognise &amp;verses by their text</source>
+        <translation>Riconosci i &amp;versetti dal testo</translation>
+    </message>
 </context>
 <context>
     <name>OpenLP.ScreenShareForm</name>
@@ -14539,6 +14583,26 @@ has been successfully created.</source>
         <source>A device wants to share something. Go on there.</source>
         <translation>Un dispositivo vuole condividere qualcosa. Prosegui da lì.</translation>
     </message>
+    <message>
+        <source>De&amp;vices and Access...</source>
+        <translation>Dispositi&amp;vi e accessi...</translation>
+    </message>
+    <message>
+        <source>Suspend a device which was let in, allow it again, rename it or remove it</source>
+        <translation>Sospendi, ripristina, rinomina o rimuovi un dispositivo autorizzato</translation>
+    </message>
+    <message>
+        <source>The code works once. The device is remembered. With &quot;Devices and Access&quot; you can suspend or remove it.</source>
+        <translation>Il codice vale una volta sola. Il dispositivo viene ricordato: con «Dispositivi e accessi» è possibile sospenderlo o rimuoverlo.</translation>
+    </message>
+    <message>
+        <source>{name} does not answer. It is shown again as soon as it is back.</source>
+        <translation>{name} non risponde. Tornerà visibile appena si ricollega.</translation>
+    </message>
+    <message>
+        <source>The sharing has ended.</source>
+        <translation>Condivisione terminata.</translation>
+    </message>
 </context>
 <context>
     <name>OpenLP.WebBrowserForm</name>
@@ -15061,6 +15125,14 @@ has been successfully created.</source>
     <message>
         <source>Below every line</source>
         <translation>Sotto ogni riga</translation>
+    </message>
+    <message>
+        <source>Space above:</source>
+        <translation>Spazio sopra:</translation>
+    </message>
+    <message>
+        <source>The space between the text and its translation. 100 % is as high as the letters of the translation.</source>
+        <translation>Lo spazio tra il testo e la traduzione. 100 % corrisponde all’altezza del carattere della traduzione.</translation>
     </message>
 </context>
 <context>
@@ -16144,6 +16216,26 @@ OpenLP si chiuderà ora e ripristinerà il backup al prossimo avvio.</translatio
         <source>Drag the text to move it, or its edges to change its size. The arrow keys move it a little.</source>
         <translation>Trascina il testo per spostarlo, o i bordi per cambiarne la grandezza. Le frecce della tastiera lo spostano di poco.</translation>
     </message>
+    <message>
+        <source>Outline</source>
+        <translation>Contorno</translation>
+    </message>
+    <message>
+        <source>Shadow</source>
+        <translation>Ombra</translation>
+    </message>
+    <message>
+        <source>Shadow of the text</source>
+        <translation>Ombra del testo</translation>
+    </message>
+    <message>
+        <source>Without it, this output has no shadow even if the theme has one.</source>
+        <translation>Se disattivata, questa uscita non ha ombra anche quando il tema la prevede.</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation>Sfondo</translation>
+    </message>
 </context>
 <context>
     <name>OpenLP.TranslationForm</name>
@@ -16190,6 +16282,10 @@ OpenLP si chiuderà ora e ripristinerà il backup al prossimo avvio.</translatio
     <message>
         <source>Search the archive of Hebrew songs and prayers, which has a translation for every line</source>
         <translation>Cerca nell’archivio di canti e preghiere ebraiche, che ha la traduzione di ogni riga</translation>
+    </message>
+    <message>
+        <source>The translation can have more lines than the text: the other ones are shown after the last one. With Shift+Enter you start a line which stays with the same line of the text.</source>
+        <translation>La traduzione può avere più righe del testo: quelle in più vengono mostrate dopo l’ultima. Con Maiusc+Invio si va a capo restando sulla stessa riga del testo.</translation>
     </message>
 </context>
 <context>
@@ -16899,6 +16995,14 @@ Dimensione: circa {size} MB. Dopo il download la traduzione non richiede la conn
     <message>
         <source>{count} versions</source>
         <translation>{count} versioni</translation>
+    </message>
+    <message>
+        <source>Imported from innari.it</source>
+        <translation>Importato da innari.it</translation>
+    </message>
+    <message>
+        <source>Imported from {book} – innari.it</source>
+        <translation>Importato da {book} – innari.it</translation>
     </message>
 </context>
 <context>
@@ -17952,6 +18056,286 @@ Nessun brano viene eliminato. Le versioni predefinite provengono da: {book}. I g
         <source>The one of the default version</source>
         <translation>Quello della versione predefinita</translation>
     </message>
+    <message>
+        <source>&amp;Title:</source>
+        <translation>&amp;Titolo:</translation>
+    </message>
+    <message>
+        <source>All the songbooks</source>
+        <translation>Tutte le raccolte</translation>
+    </message>
+    <message>
+        <source>Choose which songbook decides about the default version and its title</source>
+        <translation>Scegli quale raccolta determina la versione predefinita e il titolo</translation>
+    </message>
+    <message>
+        <source>Groups without these song&amp;books:</source>
+        <translation>Gruppi senza queste &amp;raccolte:</translation>
+    </message>
+    <message>
+        <source>Leave them in the list</source>
+        <translation>Lasciali in elenco</translation>
+    </message>
+    <message>
+        <source>Merge them, the song added first is the default version</source>
+        <translation>Uniscili: la versione predefinita è il brano aggiunto per primo</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Sposta giù</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Sposta su</translation>
+    </message>
+    <message>
+        <source>No preferred songbook</source>
+        <translation>Nessuna raccolta preferita</translation>
+    </message>
+    <message>
+        <source>Preferred Songbooks</source>
+        <translation>Raccolte preferite</translation>
+    </message>
+    <message>
+        <source>Preferred Songbooks...</source>
+        <translation>Raccolte preferite...</translation>
+    </message>
+    <message>
+        <source>Show only the groups with a song from this songbook</source>
+        <translation>Mostra solo i gruppi con un brano di questa raccolta</translation>
+    </message>
+    <message>
+        <source>The default version is the song from the first of these songbooks. When a group has no song from it, the next one decides.</source>
+        <translation>La versione predefinita è il brano della prima di queste raccolte. Se un gruppo non ne contiene, decide la raccolta successiva.</translation>
+    </message>
+    <message>
+        <source>The title in the library. The song is still found by the title which it has now.</source>
+        <translation>Il titolo nell’archivio. Il brano si trova ancora anche con il titolo attuale.</translation>
+    </message>
+    <message>
+        <source>Title from Innari.it</source>
+        <translation>Titolo di Innari.it</translation>
+    </message>
+    <message>
+        <source>Use the title of the song on Innari.it, which can have the number of the song in the songbook</source>
+        <translation>Usa il titolo del brano su Innari.it, che può contenere il numero nella raccolta</translation>
+    </message>
+    <message>
+        <source>Without a song from these songbooks: {count}.</source>
+        <translation>Senza un brano di queste raccolte: {count}.</translation>
+    </message>
+    <message>
+        <source>1. Text to use</source>
+        <translation>1. Testo da usare</translation>
+    </message>
+    <message>
+        <source>2. Title to show</source>
+        <translation>2. Titolo da mostrare</translation>
+    </message>
+    <message>
+        <source>3. Song to send to Innari.it</source>
+        <translation>3. Brano da mandare su Innari.it</translation>
+    </message>
+    <message>
+        <source>A change is saved at once.</source>
+        <translation>Le modifiche si salvano subito.</translation>
+    </message>
+    <message>
+        <source>All these songs already follow the rules.</source>
+        <translation>Tutti questi brani seguono già le regole.</translation>
+    </message>
+    <message>
+        <source>Already in OpenLP</source>
+        <translation>Già presente in OpenLP</translation>
+    </message>
+    <message>
+        <source>Another Title</source>
+        <translation>Altro titolo</translation>
+    </message>
+    <message>
+        <source>Another Title...</source>
+        <translation>Altro titolo...</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Applica</translation>
+    </message>
+    <message>
+        <source>Apply the Rules</source>
+        <translation>Applica le regole</translation>
+    </message>
+    <message>
+        <source>Apply the Rules to All...</source>
+        <translation>Applica le regole a tutti...</translation>
+    </message>
+    <message>
+        <source>Ask for each song</source>
+        <translation>Chiedi ogni volta</translation>
+    </message>
+    <message>
+        <source>Choose first which song is sent to Innari.it.</source>
+        <translation>Scegli prima quale brano mandare su Innari.it.</translation>
+    </message>
+    <message>
+        <source>Divide</source>
+        <translation>Dividi</translation>
+    </message>
+    <message>
+        <source>Divide {count} songs? All their versions become separate songs again.</source>
+        <translation>Dividere {count} brani? Tutte le loro versioni tornano brani separati.</translation>
+    </message>
+    <message>
+        <source>Follow the Rules</source>
+        <translation>Segui le regole</translation>
+    </message>
+    <message>
+        <source>For the songs which are also in these collections:</source>
+        <translation>Per i brani che sono anche in queste raccolte:</translation>
+    </message>
+    <message>
+        <source>In blue: what you have chosen by hand. The rules do not change it.</source>
+        <translation>In blu le scelte fatte a mano: le regole non le cambiano.</translation>
+    </message>
+    <message>
+        <source>Keep Only the Text to Use...</source>
+        <translation>Mantieni solo il testo da usare...</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>Altro</translation>
+    </message>
+    <message>
+        <source>Move them back to the songs to merge</source>
+        <translation>Li riporta tra i brani da unire</translation>
+    </message>
+    <message>
+        <source>Nothing changes until you merge them.</source>
+        <translation>Nulla cambia finché non li unisci.</translation>
+    </message>
+    <message>
+        <source>Now</source>
+        <translation>Ora</translation>
+    </message>
+    <message>
+        <source>On Innari.it</source>
+        <translation>Su Innari.it</translation>
+    </message>
+    <message>
+        <source>Only to choose ({count})</source>
+        <translation>Solo da scegliere ({count})</translation>
+    </message>
+    <message>
+        <source>Propose Again</source>
+        <translation>Proponi di nuovo</translation>
+    </message>
+    <message>
+        <source>Search a song or a collection</source>
+        <translation>Cerca un brano o una raccolta</translation>
+    </message>
+    <message>
+        <source>Song</source>
+        <translation>Brano</translation>
+    </message>
+    <message>
+        <source>Songs to merge: {count}. They get one row in the library, and no text is lost.</source>
+        <translation>Brani da unire: {count}. Avranno una sola riga nella libreria e nessun testo va perso.</translation>
+    </message>
+    <message>
+        <source>Songs where the one for Innari.it is still to choose: {count}.</source>
+        <translation>Brani per cui resta da scegliere quale mandare su Innari.it: {count}.</translation>
+    </message>
+    <message>
+        <source>Songs which change: {count} of {total}. What you have chosen by hand stays. A backup is made first.</source>
+        <translation>Brani che cambiano: {count} su {total}. Le scelte fatte a mano restano. Prima viene fatta una copia di sicurezza.</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Interrompi</translation>
+    </message>
+    <message>
+        <source>Take Out a Song</source>
+        <translation>Togli un brano dal gruppo</translation>
+    </message>
+    <message>
+        <source>Text to use</source>
+        <translation>Testo da usare</translation>
+    </message>
+    <message>
+        <source>The version which opens from the library. The others stay available.</source>
+        <translation>È la versione che si apre dalla libreria. Le altre restano disponibili.</translation>
+    </message>
+    <message>
+        <source>Their text is not identical to the one which stays.</source>
+        <translation>Il loro testo non è identico a quello che resta.</translation>
+    </message>
+    <message>
+        <source>Then</source>
+        <translation>Dopo</translation>
+    </message>
+    <message>
+        <source>There are no songs to merge.</source>
+        <translation>Non ci sono brani da unire.</translation>
+    </message>
+    <message>
+        <source>They Are Different Songs</source>
+        <translation>Sono brani diversi</translation>
+    </message>
+    <message>
+        <source>They become separate songs again, with the titles which they had before.</source>
+        <translation>Tornano brani separati, con i titoli che avevano prima.</translation>
+    </message>
+    <message>
+        <source>They get one row in the library. No text is lost.</source>
+        <translation>Avranno una sola riga nella libreria. Nessun testo va perso.</translation>
+    </message>
+    <message>
+        <source>Title in OpenLP</source>
+        <translation>Titolo di OpenLP</translation>
+    </message>
+    <message>
+        <source>Title in the library:</source>
+        <translation>Titolo nella libreria:</translation>
+    </message>
+    <message>
+        <source>Title on Innari.it</source>
+        <translation>Titolo di Innari.it</translation>
+    </message>
+    <message>
+        <source>To choose</source>
+        <translation>Da scegliere</translation>
+    </message>
+    <message>
+        <source>To choose first, so they stay as they are: {count}.</source>
+        <translation>Da scegliere prima, quindi restano come sono: {count}.</translation>
+    </message>
+    <message>
+        <source>To merge</source>
+        <translation>Da unire</translation>
+    </message>
+    <message>
+        <source>Undo the Last Change</source>
+        <translation>Annulla l&apos;ultima modifica</translation>
+    </message>
+    <message>
+        <source>Version to compare</source>
+        <translation>Versione da confrontare</translation>
+    </message>
+    <message>
+        <source>Versions</source>
+        <translation>Versioni</translation>
+    </message>
+    <message>
+        <source>What</source>
+        <translation>Cosa</translation>
+    </message>
+    <message>
+        <source>When a song is in more than one collection:</source>
+        <translation>Se un brano è in più raccolte:</translation>
+    </message>
+    <message>
+        <source>{count} songs are selected</source>
+        <translation>{count} brani selezionati</translation>
+    </message>
 </context>
 <context>
     <name>SongsPlugin.JoinVersionsForm</name>
@@ -17970,6 +18354,13 @@ Nessun brano viene eliminato. Le versioni predefinite provengono da: {book}. I g
     <message>
         <source>Merge</source>
         <translation>Unisci</translation>
+    </message>
+</context>
+<context>
+    <name>OpenLP.Toasts</name>
+    <message>
+        <source>Close</source>
+        <translation>Chiudi</translation>
     </message>
 </context>
 </TS>

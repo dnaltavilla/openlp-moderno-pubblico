@@ -2,6 +2,8 @@
 // It is loaded before the web remote, whose files are not changed.
 (() => {
   'use strict';
+  // Only the new remote knows what to do with the code of the computer
+  if (location.hash.startsWith('#pair=')) { location.replace('/?pair=1' + location.hash); return; }
   const TEXTS = {
     en: {
       remember: 'Remember this device', logout: 'Forget this device', yes: 'Yes', no: 'No',
@@ -32,7 +34,7 @@
       saved: 'Brano salvato.', notLive: 'Elemento non mandato in diretta. Aggiornare l’elenco o verificare sul computer.',
       noAnswer: 'OpenLP non risponde. Verificare la rete e riprovare.',
       slow: 'OpenLP è occupato. Verificare lo schermo prima di riprovare.', notDone: 'Operazione non riuscita. Riprovare.',
-      modern: 'Nuovo remote', menu: 'Altri comandi', close: 'Chiudi', edit: 'Modifica il brano in diretta', songs: 'Cerca o aggiungi un brano',
+      modern: 'Nuovo Remote', menu: 'Altri comandi', close: 'Chiudi', edit: 'Modifica il brano in diretta', songs: 'Cerca o aggiungi un brano',
       singers: 'Testo per i cantanti', present: 'Presenta da questo dispositivo', translation: 'Traduzione', show: 'Mostra la traduzione',
       hide: 'Nascondi la traduzione', language: 'Lingua', busy: 'Traduzione in corso…', username: 'Nome utente',
       password: 'Password', login: 'Accedi', needsLogin: 'Accedi per cambiare i brani, le slide e la traduzione.',
@@ -66,6 +68,7 @@
       }).catch(() => { /* It was not a login after all */ });
     } else if (status === 401) { memory.forget(own.token); refresh();
     } else if (own.isCommand && status >= 400) {
+      if (status === 403) { memory.showSuspended(); return; }
       tell(status === 409 ? T.notLive : status === 503 ? T.slow : T.notDone, 'error');
     } else if (own.isLive) { tellWhatIsLive(); }
   };
@@ -129,6 +132,8 @@
     #quick { align-items: center; background: #fff; border: 2px solid #1a66c2; border-radius: 28px; bottom: 88px;
       box-shadow: 0 2px 8px #0006; color: #0d3f7d; display: flex; font-weight: 600; height: 56px; left: 84px;
       margin: 0; max-width: calc(100vw - 100px); padding: 0 18px; position: fixed; width: auto; z-index: 900; }
+    #new { background: #fff; border: 2px solid #1a66c2; border-radius: 22px; bottom: 152px; box-shadow: 0 2px 8px #0006;
+      left: 16px; font-weight: 600; margin: 0; position: fixed; width: auto; z-index: 900; }
     #quick[aria-pressed=true] { background: #1a66c2; color: #fff; }
     #toast { align-items: center; background: #1f5c2e; border-radius: 12px; box-shadow: 0 4px 18px #0008; color: #fff;
       display: flex; flex-wrap: wrap; gap: 8px; left: 50%; max-width: calc(100vw - 32px); padding: 12px 16px;
@@ -169,10 +174,10 @@
       stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M4 6h16M4 12h7M4 18h5"/><path d="M13 19l.7-3 5.3-5.3 2.3 2.3-5.3 5.3z"/></svg></button>
     <button id="quick" hidden></button>
+    <a id="new" href="/?remote=new" data-t="modern"></a>
     <div id="toast" role="status" aria-live="polite" hidden></div>
     <div id="panel" role="dialog" hidden>
       <header><h2 data-t="menu"></h2><button id="close">✕</button></header>
-      <a href="/" data-t="modern"></a>
       <a href="/singers" data-t="singers"></a>
       <form id="login" hidden>
         <p data-t="needsLogin"></p>
@@ -301,6 +306,7 @@
     if (isForAll !== undefined) { body.for_all = isForAll; }
     const result = await call('POST', 'controller/translation', body);
     wanted = result.status === 409 ? wanted : null;
+    if (result.status === 403) { memory.showSuspended(); refresh(); return; }
     const problem = result.data.error ? T[result.data.error] || T.failed : result.status === 0 ? T.noAnswer :
       result.status === 401 ? T.needsLogin : result.status >= 400 ? T.slow : '';
     if (problem && get('panel').hidden) { tell(problem, 'error'); } else if (problem) { say(problem); }
@@ -312,7 +318,7 @@
   }
   function toggle(isOpen) {
     get('panel').hidden = !isOpen;
-    get('open').hidden = isOpen;
+    get('open').hidden = get('new').hidden = isOpen;
     if (isOpen) { get('quick').hidden = true; }
     get('open').setAttribute('aria-expanded', isOpen);
     say('');

@@ -336,6 +336,9 @@ class ServiceItem(RegistryProperties):
                     'verse': verse_tag,
                     'translation': '\n'.join(translation)
                 }
+                if any('\n' in text for text in translation):
+                    # Otherwise nobody would know which lines belong together
+                    display_slide['translation_lines'] = translation
                 display_slides.append(display_slide)
                 index += 1
         if all_pages:
@@ -910,7 +913,8 @@ class ServiceItem(RegistryProperties):
         """
         if self.is_text() or self.is_capable(ItemCapabilities.IsOptical) \
                 or self.is_capable(ItemCapabilities.CanEditTitle):
-            version = self.data_string.get('version_name') if isinstance(self.data_string, dict) else None
+            data = self.data_string if isinstance(self.data_string, dict) else {}
+            version = data.get('version_label') or data.get('version_name')
             return f'{self.title} \u2013 {version}' if version else self.title
         else:
             if len(self.slides) != 1:

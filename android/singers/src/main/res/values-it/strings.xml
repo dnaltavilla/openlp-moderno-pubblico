@@ -69,7 +69,10 @@
     <string name="guide_turn_title">Scorrere e voltare pagina</string>
     <string name="guide_turn_text">Ingrandire con due dita e scorrere con una. Un pedale Bluetooth volta la pagina. Questa guida è sempre disponibile nel menu in alto a destra.</string>
     <string name="open_first">Da aprire per primo</string>
-    <string name="open_first_help">Se un brano non ce l’ha, si apre l’altro. Se mancano entrambi, si vede il testo.</string>
+    <string name="open_first_help">Se un brano non ce l’ha, si apre l’altro. Se mancano entrambi, si vede il testo. Con «Sempre il testo di OpenLP» non si apre altro da solo.</string>
+    <string name="always_text">Sempre il testo di OpenLP</string>
+    <string name="light_mode">Modalità chiara</string>
+    <string name="dark_mode">Modalità scura</string>
     <string name="innari_missing">“%s” non è collegato a Innari.it. È possibile cercarlo qui.</string>
     <string name="innari_offline">Innari.it non è raggiungibile. Verificare la connessione a Internet, poi toccare qui per riprovare.</string>
     <string name="innari_google">Google non consente il proprio accesso all’interno di un’app. Su Innari.it usare l’accesso con nome utente e password.</string>

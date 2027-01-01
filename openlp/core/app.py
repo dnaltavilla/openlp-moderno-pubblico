@@ -41,6 +41,7 @@ from openlp.core.api.deploy import check_for_remote_update
 from openlp.core.api.lib import create_password
 from openlp.core.common.applocation import AppLocation, get_separate_name, get_separate_path
 from openlp.core.common.enum import HiDPIMode
+from openlp.core.common.freezes import FreezeRecorder, keep_previous
 from openlp.core.common.i18n import LanguageManager, UiStrings, translate
 from openlp.core.common.mixins import LogMixin
 from openlp.core.common.path import create_paths, resolve
@@ -87,7 +88,10 @@ class OpenLP(QtCore.QObject, LogMixin):
         Override exec method to allow the shared memory to be released on exit
         """
         self.is_event_loop_active = True
+        recorder = FreezeRecorder(get_log_path() / 'freezes.log')
+        recorder.start(get_version()['full'])
         result = QtWidgets.QApplication.exec()
+        recorder.stop()
         if self.data_dir_lock:
             self.data_dir_lock.release()
         if hasattr(self, 'server'):
@@ -338,6 +342,16 @@ def parse_options():
     return parser.parse_args()
 
 
+def get_log_path():
+    """
+    Find the folder of the log files
+    """
+    for handler in log.handlers:
+        if isinstance(handler, logging.FileHandler):
+            return Path(handler.baseFilename).parent
+    return AppLocation.get_directory(AppLocation.CacheDir)
+
+
 def set_up_logging(log_path: str, display_on_console: bool = False):
     """
     Setup our logging using log_path
@@ -348,6 +362,7 @@ def set_up_logging(log_path: str, display_on_console: bool = False):
     """
     create_paths(log_path, do_not_log=True)
     file_path = log_path / 'openlp.log'
+    keep_previous(file_path)
     logfile = logging.FileHandler(file_path, 'w', encoding='UTF-8')
     formatter = logging.Formatter('%(asctime)s %(threadName)s %(name)-55s %(levelname)-8s %(message)s')
     logfile.setFormatter(formatter)

@@ -32,7 +32,7 @@ def scenario(check, spin, root):
         for _ in range(8): form.on_sound(bytes(3200))
         wait(lambda: form.worker.sounds.empty()); spin(700)
     form = bibles.on_listen_click(); form.language_combo_box.setCurrentIndex(0)
-    speech.Microphone.start = lambda self: setattr(self, 'input', object())  # the microphone of this computer stays off
+    speech.Microphone.start = lambda self: setattr(self, 'input', type('Input', (), {'close': lambda s: None})())  # the microphone of this computer stays off
     check('can start', form.start_button.isEnabled(), form.status_label.text()); form.start_button.click(); check('listening', wait(lambda: 'Listening' in form.status_label.text()), form.status_label.text())
     live.set_hide_mode(HideMode.Blank); say(form, 'it1')
     check('reference found', form.candidates and form.candidates[0].text == 'Giovanni 3:16', form.candidates); shows = lambda c: (c.service_item.title, len(c.service_item.display_slides), c.service_item.display_slides[c.preview_widget.current_slide_number()]['text']) if c.service_item else None; check('live has the chapter with the verse', live.service_item and 'Giovanni 3:1-36' in shows(live)[0] and shows(live)[1] == 36 and 'testo 3 16' in shows(live)[2], shows(live))

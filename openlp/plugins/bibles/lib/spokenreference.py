@@ -60,7 +60,19 @@ NUMBERED_BOOKS = {
 SOUNDS_LIKE = {
     'rat': 8, 'malattia': 39, 'sonia': 36, 'fonia': 36, 'ebrea': 15, 'cieli': 26, 'axe': 44, 'ax': 44,
     'dude': 65, 'malika': 39, 'newham': 34, 'mike_a': 33, 'have_a_cook': 35, 'feel_him_and': 57, 'is_he_keel': 26,
-    'for_libyans': 50, 'collisions': 51}
+    'for_libyans': 50, 'collisions': 51, 'sposi': 28, 'non': 34, 'hai_un': 37, 'ai_un': 37, 'a_gesu': 37, 'ad_da': 31,
+    'ad_di': 31, 'a_via': 31, 'dia': 31, 'via': 31, 'sacra_via': 38}
+# The recogniser does not have these names, and it can not learn new words. It has other words which sound the same.
+# They are only offered to it the second time, when nothing but references is possible.
+STAND_INS = {'a geo': 'aggeo', 'ab dia': 'abdia', 'abd dia': 'abdia', 'nahum': 'naum', 'so fonia': 'sofonia',
+             'sofo nia': 'sofonia', 'ruth': 'rut', 'ose a': 'osea'}
+# A short part of them which is left when the word before ends with the same sound. It could be another word, too, so it
+# needs a chapter.
+STAND_IN_PARTS = {'geo': 'aggeo', 'ose': 'osea'}
+# The books which can not be understood the first time
+STAND_IN_BOOKS = (31, 34, 36, 37)
+# These are said so often that they only are a name when the chapter and the verse come after it
+ONLY_WITH_VERSE = ('non', 'hai_un', 'ai_un', 'a_gesu')
 # These are also common words, so they are only books after a number
 NEED_NUMBER = ('re', 'kings')
 SINGLE_CHAPTER_BOOKS = (31, 57, 63, 64, 65)
@@ -81,7 +93,7 @@ FILLERS = set('il lo la i gli le l del dello della dei degli delle dell di d nel
               'the of at lettera libro epistola letter epistle book paolo paul san santo saint apostolo '
               'profeta prophet vangelo gospel according'.split())
 CODES = {'C': 'capitolo capitoli chapter chapters', 'V': 'versetto versetti verso versi verse verses versus',
-         'T': 'a al ai fino to through thru until', 'F': 'da dal dai from', 'A': 'e ed and'}
+         'T': 'a al all ai fino to through thru until', 'F': 'da dal dall dalla dai from', 'A': 'e ed and'}
 CODES = {word: code for code, words in CODES.items() for word in words.split()}
 
 AFTER_BOOK = re.compile(r' (?P<c>(?:[TF] )*C )?(?:F )?(?P<chapter>\d+)(?= )'
@@ -144,10 +156,36 @@ def _get_numbers():
 
 
 NUMBERS = _get_numbers()
+
+
+def _get_chapter_ordinals():
+    """
+    Get the words which say which chapter it is
+    """
+    words = 'primo secondo terzo quarto quinto sesto settimo ottavo nono decimo'.split()
+    ordinals = {word: number for number, word in enumerate(words, 1)}
+    for word, number in NUMBERS.items():
+        if 10 < number <= 150 and word[-1] in 'aeio' and not word.endswith('ty'):
+            stem = word if word.endswith(('tre', 'sei')) else word[:-1]
+            ordinals[f'{stem}esimo'] = number
+    words = 'first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth ' \
+            'fifteenth sixteenth seventeenth eighteenth nineteenth twentieth'.split()
+    return ordinals | {word: number for number, word in enumerate(words, 1)}
+
+
 # What the recogniser writes for a number now and then. It only counts right after "chapter" or "verse".
 MISHEARD_NUMBERS = {'quadro': 4}
+# What it writes for "verse". It only counts between the numbers of the chapter and of the verse.
+MISHEARD_VERSE = ('perfetto', 'attraverso', 'settore', 'sito')
+# "The third chapter"
+CHAPTER_ORDINALS = _get_chapter_ordinals()
+# A name which was written in another way has to be so similar to the one of a book
+LEAST_SIMILAR = 0.72
 # A sentence which is not longer is heard again when there is a number in it
 MAX_SHORT_SENTENCE = 6
+# How certain a name is which was written in another way, and how certain it is when a chapter and a verse come after it
+SOUND = 0.55
+SOUND_WITH_VERSE = 0.68
 # How certain a reference has to be when one of two texts is chosen
 SURE = 0.75
 ORDINALS_IT = ('primo', 'prima', 'secondo', 'seconda', 'terzo', 'terza')
@@ -166,10 +204,24 @@ def get_words(text):
     return re.findall(r'\d+|[^\W\d_]+', text)
 
 
+def _move_ordinals(words):
+    """
+    Write "the third chapter" as "chapter three"
+    """
+    result = list(words)
+    for index in range(len(words) - 1):
+        following = words[index + 2] if index + 2 < len(words) else ''
+        if words[index] in CHAPTER_ORDINALS and CODES.get(words[index + 1]) in ('C', 'V') and \
+                not following.isdigit() and following not in NUMBERS:
+            result[index:index + 2] = words[index + 1], str(CHAPTER_ORDINALS[words[index]])
+    return result
+
+
 def _join_numbers(words):
     """
     Replace the words of numbers by digits
     """
+    words = _move_ordinals(words)
     result = []
     index = 0
     while index < len(words):
@@ -219,6 +271,9 @@ class Vocabulary(object):
         self.numbered_names = {name: ids for ids, names in numbered_books.items() for name in names.split()}
         self.long_names = [name for name in [*self.book_names, *self.numbered_names]
                            if len(name) > 5 and '_' not in name]
+        # Shorter names are similar to too many words
+        self.guessed_names = [name for name in [*self.book_names, *self.numbered_names]
+                              if len(name) > 3 and '_' not in name]
         if words:
             self.sounds_like = {}
             self.need_number = words['need_number']
@@ -279,9 +334,31 @@ class Vocabulary(object):
                 return match[0], 1, 0.7
         for length in (1, 2, 3, 4):
             name = '_'.join(words[index:index + length])
-            if name in self.sounds_like and \
-                    self.codes.get(''.join(words[index + length:index + length + 1])) == 'C':
-                return name, length, 0.55
+            following = self.codes.get(''.join(words[index + length:index + length + 1]))
+            if name in self.sounds_like and (following == 'C' or following == 'V' and
+                                             self.sounds_like[name] in SINGLE_CHAPTER_BOOKS):
+                return name, length, SOUND
+        return self.guess_book(words, index)
+
+    def guess_book(self, words, index):
+        """
+        Find the name of a book which is most similar to the one or two words right before "chapter". Nobody can list
+        all the ways in which a name is misunderstood.
+
+        :param words: All the words
+        :param index: Where the name should start
+        :return: The same as :meth:`find_book`
+        """
+        for length in (1, 2):
+            following = words[index + length:index + length + 1]
+            part = words[index:index + length]
+            if not following or self.codes.get(following[0]) != 'C' or any(
+                    word.isdigit() or word in self.codes or word in self.ordinals or word in LEAD_INS or
+                    word in COMMON_WORDS for word in part):
+                continue
+            match = difflib.get_close_matches(''.join(part), self.guessed_names, 1, LEAST_SIMILAR)
+            if match:
+                return match[0], length, SOUND
         return None, 0, 0
 
 
@@ -303,11 +380,17 @@ def get_reference_phrases():
     """
     # The first name is the Italian one
     phrases = [names.split()[0].replace('_', ' ') for names in BOOKS.values()]
+    phrases += [f'{phrase} capitolo' for phrase in phrases]
+    phrases += [*STAND_INS, *(f'{words} capitolo' for words in STAND_INS), 'la bibbia', 'la bibbia in']
     phrases += ['salmi', 'qoelet', 'cantico', 'atti', 'atti degli apostoli', 'cantico dei cantici']
     phrases += [*'il lo la i gli le del della dei degli delle di nel nella in ai agli alla alle al dal dai da a e fino '
                 'lettera libro paolo san santo apostolo profeta vangelo secondo capitoli versi versetti'.split(),
                 *COMMON_WORDS, *ORDINALS_IT]
-    numbers = [name for name, value in NUMBERS.items() if value <= 176 and name not in ENGLISH_NUMBERS]
+    # The recogniser knows some numbers only with their accent, and some only in two words
+    numbers = [re.sub('(?<=.)tre$', 'tr\u00e9', re.sub('^cento(?=.)', 'cento ', name))
+               for name, value in NUMBERS.items()
+               if value <= 176 and name not in ENGLISH_NUMBERS and not re.match('cent[^o]', name)]
+    phrases += [f'{name} capitolo' for name, value in CHAPTER_ORDINALS.items() if name[-1] == 'o' and value <= 50]
     # A short number is lost less often as a part of a phrase
     phrases += [f'{word}{number}' for word in ('', 'capitolo ', 'versetto ') for number in numbers]
     for names in NUMBERED_BOOKS.values():
@@ -343,11 +426,14 @@ def choose_text(text, second_text):
     :param second_text: What was understood with only the words of references
     :return: The second one if it has a reference which the first one has lost
     """
+    second_text = _replace_stand_ins(second_text)
+    first_text, text = text, _correct_names(text, second_text)
     words = _join_numbers(get_words(text))
     numbers = {int(word) for word in words if word.isdigit()} | {MISHEARD_NUMBERS.get(word) for word in words}
     # In a long sentence the numbers can belong to anything: "il primo riguarda la cena di sabato alle otto"
     sure = SURE if len(words) <= MAX_SHORT_SENTENCE else 0.81
     certain = [reference for reference in find_references(text, 'it') if reference.confidence >= sure]
+    has_verse = any(CODES.get(word) == 'V' or word in MISHEARD_VERSE for word in words)
     # The first time the rest of the sentence was understood too: "Giovanni ha cinque anni". So nothing was lost.
     names = get_vocabulary().book_names
     known = {names[word] for word in words if names.get(word, 0) not in {0, *ONLY_BOOKS}}
@@ -357,8 +443,48 @@ def choose_text(text, second_text):
     second = [reference for reference in find_references(second_text, 'it')
               # The numbers are recognised well the first time too, so they show that nothing was made up
               if reference.confidence >= sure and (reference.verses or reference.book_id not in known) and
-              {reference.chapter, *reference.verses} <= numbers]
-    return second_text if len(second) > len(certain) else text
+              ({reference.chapter, *reference.verses} - ({1} if reference.book_id in SINGLE_CHAPTER_BOOKS else set()) <=
+               numbers or
+               # Only the number of the verse was lost: "versi toto"
+               has_verse and any(reference.is_more_precise(old) for old in certain))]
+    if len(second) > len(certain) or any(new.is_more_precise(old) for new in second for old in certain):
+        return second_text
+    if [(new.chapter, new.verses) for new in second] == [(old.chapter, old.verses) for old in certain] and any(
+            new.book_id in STAND_IN_BOOKS and new.book_id != old.book_id for new, old in zip(second, certain)):
+        # The first time it can only be another book: "Gioele" instead of "Aggeo"
+        return second_text
+    if text != first_text and find_references(text, 'it') == find_references(second_text, 'it'):
+        return second_text
+    return text
+
+
+def _replace_stand_ins(text):
+    """
+    Write the names of the books which the recogniser does not have
+
+    :param text: What was understood with only the words of references
+    """
+    text = re.sub(rf"\b(?:{'|'.join(STAND_INS)})\b", lambda match: STAND_INS[match.group()], text)
+    return re.sub(rf"\b(?:{'|'.join(STAND_IN_PARTS)})\b(?= (?:a |al |ai )?capitolo\b)",
+                  lambda match: STAND_IN_PARTS[match.group()], text)
+
+
+def _correct_names(text, second_text):
+    """
+    Write the name of a book as it was understood the second time, if the first time it was only something similar. The
+    numbers of the first time are better.
+
+    :param text: What was understood with all the words of the language
+    :param second_text: What was understood with only the words of references
+    """
+    vocabulary = get_vocabulary()
+    names = {vocabulary.book_names[word]: word for word in get_words(second_text) if word in vocabulary.book_names}
+    words = text.split()
+    for index, word in enumerate(words):
+        book_id = vocabulary.sounds_like.get(word)
+        if book_id in names and word not in ONLY_WITH_VERSE:
+            words[index] = names[book_id]
+    return ' '.join(words)
 
 
 @lru_cache(maxsize=None)
@@ -403,6 +529,8 @@ def find_references(text, language=None):
                          all_words[index - 1] in ('vangelo', 'gospel', 'evangelho'))]
     words = [word for word in all_words if word not in vocabulary.fillers]
     codes = [vocabulary.codes.get(word, word) for word in words]
+    codes = ['V' if word in MISHEARD_VERSE and codes[index - 2:index - 1] == ['C'] and words[index - 1].isdigit() and
+             ''.join(words[index + 1:index + 2]).isdigit() else word for index, word in enumerate(codes)]
     references = []
     # Where the words which were not used yet start
     start = 0
@@ -485,6 +613,10 @@ def find_references(text, language=None):
             certainty *= 0.9
         else:
             continue
+        if name in ONLY_WITH_VERSE and not verses:
+            continue
+        if verses and after and after.groupdict().get('c') and after.group('v') and certainty < SOUND:
+            certainty = SOUND_WITH_VERSE * 0.95
         if ids[0] in SINGLE_CHAPTER_BOOKS and not verses and after and not after.groupdict().get('c') and chapter > 1:
             chapter, verses = 1, (chapter,)
         # What was used cannot be part of the next reference

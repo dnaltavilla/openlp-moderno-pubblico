@@ -622,3 +622,61 @@ def test_swap_primary_screen(mocked_screens, settings):
     assert screen_list.screens[1].geometry == QtCore.QRect(1024, 0, 1024, 768)
     assert screen_list.screens[1].is_primary is True
     assert screen_list.screens[1].is_display is False
+
+
+class RawScreen(QtCore.QObject):
+    """
+    A screen of Qt which can be changed
+    """
+    geometryChanged = QtCore.Signal(QtCore.QRect)
+
+    def __init__(self, x):
+        super().__init__()
+        self.area = QtCore.QRect(x, 0, 1024, 768)
+        self.is_gone = False
+
+    def geometry(self):
+        return self.area
+
+    def devicePixelRatio(self):
+        if self.is_gone:
+            raise RuntimeError('Internal C++ object (PySide6.QtGui.QScreen) already deleted.')
+        return 1.5
+
+
+def _make_screen_list(raw_screens):
+    """
+    Make the list of some screens
+    """
+    screen_list = ScreenList()
+    screen_list.application = MagicMock(**{'screens.return_value': raw_screens,
+                                           'primaryScreen.return_value': raw_screens[0]})
+    screen_list.screens = []
+    screen_list.update_screens()
+    return screen_list
+
+
+def test_the_right_screen_is_changed(settings):
+    """
+    Test that only the screen which has another size is changed, also when there are more of them
+    """
+    first, second = RawScreen(0), RawScreen(1024)
+    screen_list = _make_screen_list([first, second])
+
+    first.geometryChanged.emit(QtCore.QRect(0, 0, 1920, 1080))
+
+    assert [screen.geometry.width() for screen in screen_list.screens] == [1920, 1024]
+    assert screen_list.screens[0].device_pixel_ratio == 1.5
+
+
+def test_a_screen_which_is_gone_has_changed(settings):
+    """
+    Test that there is no error when Qt tells about a screen which it has already deleted
+    """
+    first, second = RawScreen(0), RawScreen(1024)
+    screen_list = _make_screen_list([first, second])
+    second.is_gone = True
+
+    screen_list.on_geometry_changed(second, QtCore.QRect(0, 0, 800, 600))
+
+    assert [screen.geometry.width() for screen in screen_list.screens] == [1024, 1024]

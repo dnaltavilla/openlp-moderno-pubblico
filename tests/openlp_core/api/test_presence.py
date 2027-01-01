@@ -123,14 +123,14 @@ def test_tab(settings, registry):
     presence = Presence()
     presence._enter(token, '10.0.0.2', PHONE)
     guest = presence._enter('', '10.0.0.3', PHONE)
-    with patch('openlp.core.api.tab.presence', presence):
+    with patch('openlp.core.api.devicelist.presence', presence):
         tab = ApiTab(None)
-        tab.load_devices()
-        texts = {tab.devices_list.topLevelItem(row).text(0): tab.devices_list.topLevelItem(row).text(2)
+        tab.device_list.load()
+        texts = {tab.device_list.tree.topLevelItem(row).text(0): tab.device_list.tree.topLevelItem(row).text(2)
                  for row in range(2)}
         assert texts['Tablet'] == '' and 'Connected' in texts['Telefono di Anna']
-        assert tab.online_label.text() == 'Connected now: 2\nNot in the list: Android - OpenLP'
+        assert tab.device_list.online_label.text() == 'Connected now: 2\nNot in the list: Android - OpenLP'
         presence._leave(guest)
         with patch.object(presence_module, 'GRACE_TIME', -1):
-            tab.show_online()
-        assert tab.online_label.text() == 'Connected now: 1'
+            tab.device_list.show_online()
+        assert tab.device_list.online_label.text() == 'Connected now: 1'

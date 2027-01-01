@@ -87,10 +87,13 @@ def test_run_thread(MockRegistry, MockQThread):
     mocked_thread.started.connect.assert_called_once_with(mocked_worker.start)
     # The worker is deleted when it is removed from the list, and not in its own thread at the same time
     mocked_worker.quit.connect.assert_called_once_with(mocked_thread.quit)
-    assert mocked_thread.finished.connect.call_args_list[0] == call(
-        mocked_thread.deleteLater, QtCore.Qt.ConnectionType.QueuedConnection
-    ), 'The threads finished signal should be connected to its deleteLater slot'
-    assert mocked_thread.finished.connect.call_count == 2, 'The signal should have been connected twice'
+    # Qt must not delete the thread by itself: the call which removes it from the list could be lost with it
+    mocked_thread.finished.connect.assert_called_once()
+    remove_thread, connection_type = mocked_thread.finished.connect.call_args.args
+    assert connection_type == QtCore.Qt.ConnectionType.QueuedConnection
+    remove_thread()
+    assert mocked_application.worker_threads == {}
+    assert mocked_thread.method_calls[-2:] == [call.wait(), call.deleteLater()]
     mocked_thread.start.assert_called_once_with()
 
 

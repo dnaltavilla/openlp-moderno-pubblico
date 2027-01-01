@@ -55,6 +55,7 @@ def form(settings: Settings):
             lambda is_shown: window.configure_mock(is_shown=is_shown, is_heard=True)
         live = MagicMock(service_item=None)
         live.get_hide_mode.return_value = None
+        Registry().register('main_window', MagicMock())
 
         def add_service_item(item):
             """The live panel starts the new item, and stops the old one"""
@@ -658,6 +659,44 @@ def test_pause(form: ScreenShareForm):
     assert not form.is_paused
 
 
+def test_silent_device(form: ScreenShareForm):
+    """Test that the last picture of a device which does not answer is hidden, and shown again when it is back"""
+    live = Registry().get('live_controller')
+    live.get_hide_mode.return_value = None
+    connect(form)
+    form.show_button.click()
+    form.receiver.set_live.reset_mock()
+
+    # WHEN: The device answers, and then it does not
+    with patch.object(form, 'on_live_blank') as mocked_blank, patch.object(form, 'on_live_unblank') as mocked_unblank:
+        form.server.is_silent.return_value = False
+        form.on_watch()
+        mocked_blank.assert_not_called()
+        form.server.is_silent.return_value = True
+        form.on_watch()
+        form.on_watch()
+
+        # THEN: It is hidden once, and the operator reads why
+        mocked_blank.assert_called_once()
+        assert 'does not answer' in form.status_label.text()
+
+        # WHEN: It is back
+        form.server.is_silent.return_value = False
+        form.on_watch()
+
+        # THEN: It is shown again
+        mocked_unblank.assert_called_once()
+        assert 'is connected' in form.status_label.text()
+
+        # WHEN: It is paused, so that the last picture is wanted
+        form.is_paused = True
+        form.server.is_silent.return_value = True
+        form.on_watch()
+
+        # THEN: Nothing changes
+        mocked_blank.assert_called_once()
+
+
 def test_video_pause(settings: Settings):
     """Test that no new picture and no sound comes out of a video which is paused, while it is still played"""
     # GIVEN: A video with a picture
@@ -691,3 +730,20 @@ def test_video_pause(settings: Settings):
     assert window.frame is new and not window.audio_output.isMuted()
     window.player = window.stream = None
     window.close()
+
+
+@pytest.mark.parametrize('address, is_ended', [('10.0.0.5', True), ('10.0.0.9', False)])
+def test_suspended_device(form, address: str, is_ended: bool):
+    """What a suspended device shares ends at once. What another one shares goes on."""
+    # GIVEN: A tablet which shares, and the codes on the screen
+    connect(form)
+    form.device_addresses['abc'] = '10.0.0.5'
+    form.server.get_address.return_value = address
+    code = pairing.create_code(is_short=True)
+    with patch.object(form, 'close_connection') as mocked_close:
+        # WHEN: The access is taken away
+        Registry().execute('device_suspended', 'abc')
+    # THEN: It can not come back with what it still has
+    assert mocked_close.called is is_ended
+    form.server.forget_tickets.assert_called_once_with()
+    assert pairing.use_code(code) is False

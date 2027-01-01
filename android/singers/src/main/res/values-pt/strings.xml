@@ -69,7 +69,10 @@
     <string name="guide_turn_title">Rolar e virar a página</string>
     <string name="guide_turn_text">Amplie com dois dedos e role com um. Um pedal Bluetooth vira a página. Este guia está sempre no menu no alto à direita.</string>
     <string name="open_first">Abrir primeiro</string>
-    <string name="open_first_help">Se um cântico não o tiver, abre-se o outro. Sem nenhum dos dois, mostra-se a letra.</string>
+    <string name="open_first_help">Se um cântico não o tiver, abre-se o outro. Sem nenhum dos dois, mostra-se a letra. Com “Sempre a letra do OpenLP” nada mais se abre sozinho.</string>
+    <string name="always_text">Sempre a letra do OpenLP</string>
+    <string name="light_mode">Modo claro</string>
+    <string name="dark_mode">Modo escuro</string>
     <string name="innari_missing">“%s” não está ligado a Innari.it. É possível procurá-lo aqui.</string>
     <string name="innari_offline">Não é possível aceder a Innari.it. Verificar a ligação à Internet e tocar aqui para tentar de novo.</string>
     <string name="innari_google">O Google não permite o seu acesso dentro de uma app. Em Innari.it, usar o acesso com nome de utilizador e palavra-passe.</string>

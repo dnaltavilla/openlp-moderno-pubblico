@@ -419,8 +419,32 @@ class ScreenList(metaclass=Singleton):
             self.screens.append(
                 Screen(number, screen.geometry(), is_primary=self.application.primaryScreen() == screen,
                        device_pixel_ratio=device_pixel_ratio, raw_screen=screen))
-            screen.geometryChanged.connect(lambda geometry: self.screens[-1]
-                                           .on_geometry_changed(geometry, screen.devicePixelRatio()))
+            self._watch_geometry(screen)
+
+    def _watch_geometry(self, raw_screen):
+        """
+        Follow the changes of a screen
+
+        :param raw_screen: The screen of Qt
+        """
+        raw_screen.geometryChanged.connect(lambda geometry: self.on_geometry_changed(raw_screen, geometry))
+
+    def on_geometry_changed(self, raw_screen, geometry):
+        """
+        Called when a screen has another size or another place
+
+        :param raw_screen: The screen of Qt
+        :param geometry: Its new geometry
+        """
+        try:
+            device_pixel_ratio = raw_screen.devicePixelRatio()
+        except RuntimeError:
+            # While screens are plugged in, Qt replaces some of them, and this one is already gone
+            log.debug('A screen which is gone has changed')
+            return
+        screen = next((screen for screen in self.screens if screen.raw_screen == raw_screen), None)
+        if screen:
+            screen.on_geometry_changed(geometry, device_pixel_ratio)
 
     def on_screen_added(self, changed_screen):
         """
@@ -440,8 +464,7 @@ class ScreenList(metaclass=Singleton):
                                    is_primary=self.application.primaryScreen() == changed_screen,
                                    device_pixel_ratio=device_pixel_ratio, raw_screen=changed_screen))
         self.find_new_display_screen()
-        changed_screen.geometryChanged.connect(lambda geometry: self.screens[-1]
-                                               .on_geometry_changed(geometry, changed_screen.devicePixelRatio()))
+        self._watch_geometry(changed_screen)
         ConfigScreenChangedEmitter().emit()
 
     def on_screen_removed(self, removed_screen):

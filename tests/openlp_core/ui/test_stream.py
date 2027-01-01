@@ -843,3 +843,26 @@ def test_output_chooses_style(settings: Settings):
     config['has_bible_style'] = False
     output.choose_style(bible)
     assert output.style is config['style'] and output.get_languages() == set()
+
+
+@pytest.mark.parametrize('name', ['outline', 'shadow'])
+def test_tab_switches(tab: StreamTab, name: str):
+    """An effect is switched off without losing its size, and then nothing of it is drawn"""
+    output = tab.output_widgets[0]
+    switch, widget = output.switches[name], output.widgets[name]
+    output.set_style({'outline': 0, 'shadow': 0, name: 9, f'{name}_color': '#ff0000', 'color': '#ffffff'})
+    assert switch.isChecked() and widget.isEnabled()
+
+    def has_red():
+        image = draw([(False, 'Testo')], [], output.get_style(), QtCore.QSize(480, 270))
+        return any(color.red() > 150 and color.green() < 60 and color.alpha() > 60 for color in (
+            image.pixelColor(x, y) for x in range(0, 480, 2) for y in range(0, 270, 2)))
+
+    assert has_red()
+    switch.setChecked(False)
+    assert output.get_style()[name] == 0 and not widget.isEnabled() and not has_red()
+    switch.setChecked(True)
+    assert output.get_style()[name] == 9 and has_red()
+    # A style without it switches it off, too
+    output.set_style({name: 0})
+    assert not switch.isChecked()

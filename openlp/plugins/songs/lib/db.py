@@ -366,7 +366,8 @@ class Song(Base):
         key = f'{self.id}-{self.last_modified}'
         song_detail = song_detail_cache.get(key)
         if song_detail is None or force_song_detail_recalculation:
-            author_list = [author.display_name for author in self.authors]
+            # Old libraries have authors whose name is only a space
+            author_list = [author.display_name for author in self.authors if author.display_name.strip()]
             song_detail = f'{self.full_title} (A)' if len(self.media_files) > 0 else str(self.full_title)
             # The number in the song book is what a song is asked for
             books = [f'{entry.entry or ""} {entry.songbook.name}'.strip() for entry in self.songbook_entries

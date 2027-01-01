@@ -129,3 +129,33 @@ def test_is_really_found(text, is_found, manager):
     song.comments = 'Tonalità: SOL\nhttps://innari.it/innari/?iddoc=8443'
     song.songbook_entries[0].entry, song.songbook_entries[0].songbook.name = '443', 'Innario'
     assert quicksearch.is_really_found(song, text) is is_found
+    # Otherwise closing the database waits for the changes
+    manager.session.rollback()
+
+
+@pytest.mark.parametrize('text, found', [
+    # A letter too much, one too few, a wrong one, two which are exchanged
+    ('grazzia infinita', [1]), ('graza infinita', [1]), ('grasia infinita', [1]), ('garzia infinita', [1]),
+    # The last word is not finished yet, and the order does not matter
+    ('grazia infin', [1]), ('infinita grazia', [1]), ('misereb', [1]),
+    # In the words of the song, near to each other
+    ('dolcce suono', [1]), ('grazia fiume', []), ('montagne sciolgno', [2]),
+    # The number has to be right
+    ('montagna 131', [2]), ('montagna 132', []), ('131', []),
+    ('elefante', []), ('di', []), ('', [])])
+def test_typing_errors(text, found):
+    """A typing error does not hide a song"""
+    words = 'quanto dolce il suono che un miserabile come me ha salvato ' + 'altre parole ' * 10 + 'il fiume scorre'
+    texts = {1: ('grazia infinita', words), 2: ('montagne 131', 'le montagne si sciolgono come cera')}
+    assert quicksearch.find_similar_ids(texts, text) == found
+
+
+def test_library_search_with_typing_errors(manager):
+    """The library finds the songs, where the user has searched and among the ones which are wanted"""
+    def find(*arguments):
+        """Get the titles"""
+        return [song.title for song in quicksearch.find_similar_songs(manager, *arguments)]
+    assert find('cantto del matino') == ['Canto del mattino']
+    assert find('cantto del matino', False, True) == []
+    assert find('cantto del matino', True, False, Song.title == 'Pace') == []
+    assert [song['title'] for song in find_songs(manager, 'sorgge il solle', 10)] == ['Canto del mattino']

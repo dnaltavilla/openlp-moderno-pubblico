@@ -393,7 +393,8 @@ def _get_part_rows(lines, translation, style, numbers):
         result = [row for pair in zip(originals, translations) for row in pair]
     else:
         result = originals + translations
-    return [row for row in result if row[1]]
+    # A translation can have more lines than the text
+    return [(is_translation, line) for is_translation, text in result for line in text.split('\n') if line]
 
 
 def _make_font(style, size, is_italic):

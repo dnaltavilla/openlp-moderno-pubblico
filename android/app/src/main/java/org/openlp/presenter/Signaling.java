@@ -200,9 +200,17 @@ final class Signaling {
         return post("offer", "token", token, "sdp", sdp);
     }
 
+    /** Tell it more than once if it does not arrive, or the audience would go on seeing the last picture */
     void stop() throws IOException {
-        if (!token.isEmpty()) {
-            post("stop", "token", token);
+        for (int left = 2; !token.isEmpty(); left--) {
+            try {
+                post("stop", "token", token);
+                return;
+            } catch (IOException error) {
+                if (left == 0) {
+                    throw error;
+                }
+            }
         }
     }
 

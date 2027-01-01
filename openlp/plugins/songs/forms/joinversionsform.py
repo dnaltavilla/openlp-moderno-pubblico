@@ -23,11 +23,14 @@ The :mod:`~openlp.plugins.songs.forms.joinversionsform` module asks how songs be
 the default version, and which one is shown on Innari.it.
 """
 from PySide6 import QtCore, QtWidgets
+from sqlalchemy.orm import object_session
 
 from openlp.core.common.i18n import translate
 from openlp.core.common.registry import Registry
 from openlp.core.ui.icons import UiIcons
-from openlp.plugins.songs.lib.duplicates import INNARI_MASTER_KEY, MASTER_KEY, choose_songs, get_innari_songs
+from openlp.plugins.songs.lib.duplicates import get_book_names, get_innari_songs
+from openlp.plugins.songs.lib.mergerules import MergeRules, get_source_books
+from openlp.plugins.songs.lib.versions import get_book_texts, get_repeated_numbers, get_version_labels
 
 
 class JoinVersionsForm(QtWidgets.QDialog):
@@ -43,10 +46,14 @@ class JoinVersionsForm(QtWidgets.QDialog):
                          QtCore.Qt.WindowType.WindowTitleHint | QtCore.Qt.WindowType.WindowCloseButtonHint)
         self.songs = songs
         self.numbers = get_innari_songs(songs)
-        settings = Registry().get('settings')
-        default, source = choose_songs(songs, settings.value(MASTER_KEY), settings.value(INNARI_MASTER_KEY))
-        if not settings.value(MASTER_KEY) or default is None:
-            default = songs[0]
+        self.labels = get_version_labels(songs)
+        session = object_session(songs[0])
+        self.repeated = get_repeated_numbers(session) if session else {}
+        # The collection which the user prefers, if it has one of them
+        rules, default = MergeRules.load(Registry().get('settings')), songs[0]
+        book = rules.sources.get(rules.get_key(get_source_books(songs)))
+        source = next((self.numbers[song.id] for song in songs
+                       if book and song.id in self.numbers and book in get_book_names(song)), None)
         self.setObjectName('join_versions_form')
         self.setWindowTitle(translate('SongsPlugin.JoinVersionsForm', 'Merge as Versions'))
         self.setWindowIcon(UiIcons().clone)
@@ -100,9 +107,9 @@ class JoinVersionsForm(QtWidgets.QDialog):
         """
         Get a text which tells the songs with the same title apart
         """
-        details = [str(entry) for entry in song.songbook_entries]
+        details = get_book_texts(song, self.repeated)
         if song.version_name:
-            details.insert(0, song.version_name)
+            details.insert(0, self.labels[song.id])
         if song.id in self.numbers:
             details.append(f'Innari.it {self.numbers[song.id]}')
         return f'{song.title} \u2013 {", ".join(details)}' if details else song.title

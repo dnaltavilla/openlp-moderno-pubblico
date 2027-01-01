@@ -152,6 +152,7 @@ section.text-slides {
 
 .translation {
   display: block;
+  margin-top: var(--translation-gap, 0);
   font-family: var(--translation-font, inherit);
   font-size: var(--translation-size, 0.7em);
   font-style: var(--translation-style, italic);
@@ -163,6 +164,11 @@ section.text-slides {
   -webkit-text-fill-color: currentcolor;
   /* Every line starts from the right in Arabic and Hebrew */
   unicode-bidi: plaintext;
+}
+
+/* The space is only between the text and its translation */
+.translation + .translation {
+  margin-top: 0;
 }
 
 /* The translation already ends the line */

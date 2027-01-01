@@ -30,9 +30,12 @@ from openlp.core.db.manager import DBManager
 from openlp.core.db.upgrades import upgrade_db
 from openlp.plugins.songs.lib import clean_song, upgrade
 from openlp.plugins.songs.lib.db import Author, MediaFile, Song, SongBook, Topic, init_schema
+from openlp.plugins.songs.lib.mediaitem import SongMediaItem
+from openlp.plugins.songs.lib.mergerules import INNARI, OPENLP, MergedSongs, MergeRules, has_innari_title
 from openlp.plugins.songs.lib.openlyricsxml import OpenLyrics, SongXML
-from openlp.plugins.songs.lib.versions import VersionGroups, create_version, find_version, get_versions, is_name_used, \
-    join_versions, link_imported_version, separate_version, set_default_version, suggest_name
+from openlp.plugins.songs.lib.versions import VersionGroups, create_version, find_version, get_book_texts, \
+    get_repeated_numbers, get_version_label, get_version_labels, get_versions, is_name_used, join_versions, \
+    link_imported_version, separate_version, set_default_version, set_source_id, suggest_name
 
 
 @pytest.fixture
@@ -118,8 +121,10 @@ def test_default_version(manager):
     version = create_version(manager, song, 'Short')
     third = create_version(manager, song, 'Long')
     # Without a choice it is the original one
-    assert VersionGroups(manager).collapse([version, other, song]) == \
-        [(song, [(song.id, None, False), (third.id, 'Long', False), (version.id, 'Short', False)]), (other, [])]
+    rows = VersionGroups(manager).collapse([version, other, song])
+    assert [(row[0], [one[:4] for one in row[1]]) for row in rows] == \
+        [(song, [(song.id, None, False, 'Original'), (third.id, 'Long', False, 'Long'),
+                 (version.id, 'Short', False, 'Short')]), (other, [])]
     set_default_version(manager, version)
     set_default_version(manager, third)
     assert [one.is_default_version for one in (song, version, third)] == [False, False, True]
@@ -131,6 +136,65 @@ def test_default_version(manager):
     separate_version(manager, third)
     assert not third.is_default_version and VersionGroups(manager).get(third) == []
     assert get_versions(manager, other)[0].version_name is None
+
+
+def test_books_of_versions(manager, settings):
+    """Test that an own version is known for the song books of the others, and of the chosen one with more of them"""
+    own, first, second = (make_song(manager, 'Same') for _ in range(3))
+    for song, book, number in ((first, 'Hymns', '12'), (second, 'Songs', '7')):
+        song.comments = f'https://innari.it/innari/?iddoc={number}00'
+        song.add_songbook_entry(SongBook(name=book, publisher=''), number)
+        manager.save_object(song)
+    assert VersionGroups(manager).get_books(first) == [('Hymns', '12')]
+    assert VersionGroups(manager).get_books(own) == []
+    join_versions(manager, [own, first])
+    set_default_version(manager, own)
+    assert VersionGroups(manager).get_books(own) == [('Hymns', '12')]
+    join_versions(manager, [own, second])
+    assert sorted(VersionGroups(manager).get_books(own)) == [('Hymns', '12'), ('Songs', '7')]
+    set_source_id(own, 700)
+    assert VersionGroups(manager).get_books(own) == [('Songs', '7')]
+
+
+def test_repeated_numbers(manager):
+    """Test that the number of a song book which gives the same one to nearly all its songs is not shown"""
+    book, other = SongBook(name='Songs', publisher=''), SongBook(name='Hymns', publisher='')
+    for index in range(10):
+        song = make_song(manager, f'Song {index}')
+        song.add_songbook_entry(book, '1' if index else '110')
+        song.add_songbook_entry(other, str(index))
+        manager.save_object(song)
+        if index == 8:
+            # Too few songs to know it
+            assert get_repeated_numbers(manager.session) == {}
+    groups = VersionGroups(manager)
+    assert get_repeated_numbers(manager.session) == groups.repeated == {'Songs': '1'}
+    assert groups.describe_books([('Songs', '1'), ('Hymns', '1')]) == 'Songs, 1 Hymns'
+    assert groups.describe_books([('Songs', '110'), ('Other', '')]) == '110 Songs, Other'
+    assert sorted(get_book_texts(song, groups.repeated)) == ['Hymns #9', 'Songs']
+
+
+@pytest.mark.parametrize('own, imported, rule, is_given, expected', [
+    # Another title: what is shown tells it
+    ('101 - Mine', 'Theirs', OPENLP, False, False), ('101 - Mine', 'Theirs', INNARI, True, True),
+    # The same title: the rule tells it
+    ('Same', 'Same', OPENLP, False, False), ('Same', 'Same', INNARI, False, True)])
+def test_has_innari_title(manager, settings, own, imported, rule, is_given, expected):
+    """Test that a song with an own title does not seem to have the one of Innari.it"""
+    song, other = make_song(manager, own), make_song(manager, imported)
+    other.comments = 'https://innari.it/innari/?iddoc=12'
+    other.add_songbook_entry(SongBook(name='Hymns', publisher=''), '5')
+    manager.save_object(other)
+    join_versions(manager, [song, other])
+    set_default_version(manager, song)
+    state = MergedSongs(manager)
+    if is_given:
+        state.set_title(song, imported)
+    groups, rules = VersionGroups(manager), MergeRules(titles={'Hymns': rule})
+    assert has_innari_title(groups.get(song), ['Hymns'], rules, state) is expected
+    song.init_on_load(True)
+    text = SongMediaItem._get_song_text(song, groups.get(song), groups, rules, state)
+    assert text == (f'{song.title} (5 Hymns)' if expected else f'{song.title} (Ann)')
 
 
 def test_deleted_versions(manager):
@@ -229,3 +293,36 @@ def test_change_version_in_service(registry, settings):
     assert (new_item.notes, new_item.verse_order, new_item.from_service) == ('Slowly', None, True)
     assert new_item.unique_identifier != old_id and old_id in new_item.previous_identifiers
     assert old_item.verse_order == ['V2']
+
+
+def test_labels_say_where_a_version_comes_from(manager):
+    """Test the names of the versions which the user has not named"""
+    def add(number=None, book=None, name=None):
+        """Add a song, perhaps from Innari.it"""
+        song = make_song(manager)
+        song.comments = f'https://innari.it/innari/?iddoc={number}' if number else ''
+        song.version_name = name
+        if book:
+            song.add_songbook_entry(manager.get_object_filtered(SongBook, SongBook.name == book) or
+                                    SongBook(name=book, publisher=''), '7')
+        manager.save_object(song)
+        return song
+
+    def get_labels(*songs):
+        """Merge them and get the names"""
+        join_versions(manager, songs)
+        labels = get_version_labels(songs)
+        assert {version.id: version.label for version in VersionGroups(manager).get(songs[0])} == labels
+        assert [get_version_label(song) for song in songs] == list(map(labels.get, [song.id for song in songs]))
+        return [labels[song.id] for song in songs]
+
+    assert get_labels(add(1, 'Blu'), add()) == ['Imported from Blu \u2013 innari.it', 'OpenLP']
+    assert get_labels(add(name='Innari.it 9'), add(2), add()) == ['OpenLP 1', 'Imported from innari.it', 'OpenLP 2']
+    # What the user has written stays, also for a copy of a song from there
+    assert get_labels(add(3, 'Blu', 'Corta'), add(name='Lunga')) == ['Corta', 'Lunga']
+    assert get_labels(add(4, 'Blu'), add(4, 'Blu', 'Versione 2')) == \
+        ['Imported from Blu \u2013 innari.it', 'Versione 2']
+    # Two songs of the same collection
+    assert get_labels(add(5, 'Blu'), add(6, 'Blu')) == \
+        ['Imported from Blu \u2013 innari.it (5)', 'Imported from Blu \u2013 innari.it (6)']
+    assert get_labels(add(), add()) == ['Original', 'Version 2']

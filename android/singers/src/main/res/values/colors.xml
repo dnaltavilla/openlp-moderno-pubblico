@@ -3,6 +3,9 @@
     <color name="background">#11161B</color>
     <color name="bar">#23513A</color>
     <color name="text">#FFFFFF</color>
+    <color name="tab_selected_text">#FFFFFF</color>
+    <color name="ripple">#40FFFFFF</color>
+    <color name="accent">#8FD6AE</color>
     <color name="warning">#FFD27A</color>
     <color name="tabs">#1A2129</color>
     <color name="tab_text">#B8C4D0</color>

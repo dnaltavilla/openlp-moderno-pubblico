@@ -29,7 +29,7 @@ from openlp.core.common.mixins import LogMixin, RegistryProperties
 from openlp.core.common.registry import Registry, RegistryBase
 from openlp.core.display.window import DisplayWindow
 from openlp.core.lib.serviceitem import ItemCapabilities
-from openlp.core.lib.ui import critical_error_message_box, warning_message_box
+from openlp.core.lib.ui import critical_error_message_box
 from openlp.core.state import State
 from openlp.core.ui import DisplayControllerType, HideMode
 from openlp.core.ui.media import MediaPlayItem, MediaState, MediaType, \
@@ -291,6 +291,10 @@ class MediaController(QtWidgets.QWidget, RegistryBase, LogMixin, RegistryPropert
         controller.media_play_item.start_time = service_item.start_time
         controller.media_play_item.timer = service_item.start_time
         controller.media_play_item.end_time = service_item.end_time
+        if controller.media_play_item.media_type == MediaType.DeviceStream and not self._get_device(controller):
+            return False
+        # A stream can be ready at once, so this has to be known before it is loaded
+        self.decide_autostart(service_item, controller)
         is_loaded = self._check_file_type_and_load(controller)
         if not is_loaded:
             # Media could not be loaded correctly
@@ -301,29 +305,28 @@ class MediaController(QtWidgets.QWidget, RegistryBase, LogMixin, RegistryPropert
             )
             return False
         self.log_debug(f"video media type: {controller.media_play_item.media_type!s}")
-        # If both the preview and live view have a device stream, make sure only the live view continues streaming
-        if controller.media_play_item.media_type == MediaType.DeviceStream:
-            if controller.is_live:
-                if self.preview_controller.media_play_item.media_type == MediaType.DeviceStream:
-                    self.log_warning("stream can only be displayed in one instance, killing preview stream")
-                    warning_message_box(
-                        translate("MediaPlugin.MediaItem", "Unable to Preview Stream"),
-                        translate("MediaPlugin.MediaItem", "Closing Preview to allow Live Stream"),
-                    )
-                    self.preview_controller.on_media_close()
-            else:
-                if self.live_controller.media_play_item.media_type == MediaType.DeviceStream:
-                    self.log_warning("stream cannot be previewed while also streaming live")
-                    warning_message_box(
-                        translate("MediaPlugin.MediaItem", "Unable to Preview Stream "),
-                        translate("MediaPlugin.MediaItem", "Unable to preview when live is currently streaming"),
-                    )
-
-                    return False
-        self.decide_autostart(service_item, controller)
         self._media_bar(controller, "load")
         self._media_set_visibility(controller, True)
         self.set_controls_visible(controller, True)
+        return True
+
+    def _get_device(self, controller) -> bool:
+        """
+        A device can only be shown once, and the audience comes first. There is never a message box: it would stop what
+        is going live until the user closes it.
+
+        :param controller: The controller which wants to show a device
+        :return: Can it be used?
+        """
+        if controller.is_live:
+            if self.preview_controller.media_play_item.media_type == MediaType.DeviceStream:
+                self.log_debug('The device is live now, so its preview is closed')
+                self.preview_controller.on_media_close()
+            return True
+        if self.live_controller.media_play_item.media_type == MediaType.DeviceStream:
+            self.main_window.show_status_message(translate(
+                'MediaPlugin.MediaItem', 'There is no preview of a device while a device is live.'))
+            return False
         return True
 
     def decide_autostart(self, service_item, controller) -> None:

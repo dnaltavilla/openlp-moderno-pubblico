@@ -1,3 +1,13 @@
+// Go back to the page from which the user came, with everything as it was there. Without one it is the address.
+window.openlpBack = address => {
+  'use strict';
+  let from = null;
+  try { from = new URL(document.referrer); } catch (error) { /* It was opened directly */ }
+  // The link leads to the remote. What was opened from another page, like the chords from the stage, does not go back there.
+  const others = ['/stage', '/chords', '/singers', '/presenter', '/song-editor', '/main', location.pathname];
+  if (from && from.origin === location.origin && !others.includes(from.pathname) && history.length > 1) { history.back(); }
+  else { location.href = address; }
+};
 // Tells at once when OpenLP is closed or cannot be reached, and tells OpenLP that this page is open. The attribute
 // "data-quiet" is for the pages which the audience can see, or which say it in their own way.
 window.openlpConnection = (() => {
@@ -5,9 +15,11 @@ window.openlpConnection = (() => {
   const isQuiet = document.currentScript.hasAttribute('data-quiet');
   const TEXTS = {
     en: {closed: 'OpenLP was closed on the computer. This page goes on by itself when it is open again.',
-      lost: 'No connection to OpenLP. Check the Wi-Fi: this page tries again by itself.', back: 'Connected to OpenLP again.'},
+      lost: 'No connection to OpenLP. Check the Wi-Fi: this page tries again by itself.', back: 'Connected to OpenLP again.',
+      allowed: 'This device is allowed again.'},
     it: {closed: 'OpenLP è stato chiuso sul computer. Alla riapertura il collegamento riprende da solo.',
-      lost: 'Collegamento con OpenLP perso. Verificare il Wi-Fi: la pagina riprova da sola.', back: 'Collegamento con OpenLP ripristinato.'}
+      lost: 'Collegamento con OpenLP perso. Verificare il Wi-Fi: la pagina riprova da sola.', back: 'Collegamento con OpenLP ripristinato.',
+      allowed: 'Accesso del dispositivo ripristinato.'}
   };
   // The page speaks every five seconds, and OpenLP has to answer. Without this, a lost Wi-Fi would not be noticed.
   const BEAT = 5000, PATIENCE = 4000, RETRY = 1500;
@@ -16,6 +28,7 @@ window.openlpConnection = (() => {
   // What was wrong the last time: OpenLP which was closed stays closed until it answers
   let port = 0, isOn = true, last = 'lost', bar = null, timer = 0, hasWorked = false, failures = 0, retry = 0, answers = 0;
   const waiting = new Set(), tries = new Set(), realFetch = window.fetch.bind(window);
+  const GOOD = ['back', 'allowed'];
   function show(kind) {
     if (isQuiet || document.hidden || kind === 'back' && !bar) { return; }
     const T = window.openlpTexts.get(TEXTS, window.openlpTexts.find(TEXTS));
@@ -30,8 +43,8 @@ window.openlpConnection = (() => {
     clearTimeout(timer);
     bar.hidden = false;
     bar.textContent = T[kind];
-    bar.style.background = kind === 'back' ? '#23713f' : '#a32020';
-    if (kind === 'back') { timer = setTimeout(() => { bar.hidden = true; }, 2500); }
+    bar.style.background = GOOD.includes(kind) ? '#23713f' : '#a32020';
+    if (GOOD.includes(kind)) { timer = setTimeout(() => { bar.hidden = true; }, 2500); }
   }
   function setOn(value, kind) {
     if (!value) {
@@ -45,10 +58,31 @@ window.openlpConnection = (() => {
       window.dispatchEvent(new Event('openlp-back'));
     }
   }
+  // The user of the computer can take the access from this device, and give it back
+  let isSuspended = false, isRefused = false;
+  function setSuspended(value) {
+    if (value === isSuspended) { return; }
+    isSuspended = value;
+    if (value) { return; }
+    // Who has not noticed anything does not have to know it now
+    if (isRefused) { show('allowed'); }
+    isRefused = false;
+    if (window.openlpLogin) { window.openlpLogin.hideSuspended(); }
+    window.dispatchEvent(new Event('openlp-back'));
+  }
+  const ask = async values => {
+    const response = await realFetch(...values);
+    if (response.status === 403 && response.headers.get('X-OpenLP-Access') === 'suspended') {
+      setSuspended(true);
+      isRefused = true;
+      if (window.openlpLogin) { window.openlpLogin.showSuspended(); }
+    }
+    return response;
+  };
   // While OpenLP is closed, the firewall of the computer lets requests wait without an answer. The browser tries them
   // again more and more seldom, and new ones have to wait behind them, so OpenLP would be back long before the page
   // notices it. For this reason nothing is asked until the connection below, which is always a new one, works again.
-  window.fetch = (...values) => isOn || !hasWorked ? realFetch(...values) : Promise.reject(new TypeError('OpenLP is closed'));
+  window.fetch = (...values) => isOn || !hasWorked ? ask(values) : Promise.reject(new TypeError('OpenLP is closed'));
   // Wait for some time, or less when OpenLP is back
   function wait(time) {
     return new Promise(resolve => {
@@ -107,8 +141,9 @@ window.openlpConnection = (() => {
       hasWorked = true;
       failures = answers = 0;
       setOn(true);
+      setSuspended(event.data === 'suspended');
       clearTimeout(beat);
-      beat = setTimeout(() => speak('1'), BEAT);
+      beat = setTimeout(() => speak('1'), isSuspended ? BEAT / 2 : BEAT);
     };
     own.onclose = () => end();
   }
@@ -130,5 +165,5 @@ window.openlpConnection = (() => {
     if (!document.hidden) { setTimeout(() => { if (!isOn) { show(last); } }, 2 * RETRY); }
   });
   document.addEventListener('DOMContentLoaded', start);
-  return {isOn: () => isOn, wait};
+  return {isOn: () => isOn, isSuspended: () => isSuspended, wait};
 })();

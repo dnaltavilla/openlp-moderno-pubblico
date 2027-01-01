@@ -63,6 +63,9 @@ class CustomMediaItem(MediaManagerItem):
         self.single_service_item = False
         self.quick_preview_allowed = True
         self.has_search = True
+        # It waits for a pause in the typing. Return and the button do not wait.
+        self.search_timer = QtCore.QTimer(self, singleShot=True, interval=200)
+        self.search_timer.timeout.connect(self.on_search_text_button_clicked)
         # Holds information about whether the edit is remotely triggered and
         # which Custom is required.
         self.remote_custom = -1
@@ -322,6 +325,7 @@ class CustomMediaItem(MediaManagerItem):
         """
         Search the plugin database
         """
+        self.search_timer.stop()
         # Reload the list considering the new search type.
         search_type = self.search_text_edit.current_search_type()
         search_keywords = '%{search}%'.format(search=self.whitespace.sub(' ', self.search_text_edit.displayText()))
@@ -347,8 +351,9 @@ class CustomMediaItem(MediaManagerItem):
         """
         if self.is_search_as_you_type_enabled:
             search_length = 2
+            self.search_timer.stop()
             if len(text) > search_length:
-                self.on_search_text_button_clicked()
+                self.search_timer.start()
             elif not text:
                 self.on_clear_text_button_click()
 

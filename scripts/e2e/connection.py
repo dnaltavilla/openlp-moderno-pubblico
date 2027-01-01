@@ -7,11 +7,11 @@ if sys.argv[2:3] == ['serve']:
     def scenario(check, spin, root):
         from openlp.core.common.registry import Registry
         from openlp.core.api.tab import ApiTab
-        main = Registry().get('main_window'); form = Registry().get('settings_form'); tab = next(t for t in form.findChildren(ApiTab)); tab.load_devices(); tab.show(); Registry().get('settings').setValue('advanced/enable exit confirmation', False)
+        main = Registry().get('main_window'); form = Registry().get('settings_form'); tab = next(t for t in form.findChildren(ApiTab)); tab.device_list.load(); tab.show(); Registry().get('settings').setValue('advanced/enable exit confirmation', False)
         (SHARED / 'ready').write_text('1'); last = None
         while not (SHARED / 'close').exists():
-            spin(50); tab.show_online(); rows = [[tab.devices_list.topLevelItem(n).text(c) for c in (0, 2)] for n in range(tab.devices_list.topLevelItemCount())]; now = json.dumps([rows, tab.online_label.text()], ensure_ascii=False)
-            if (SHARED / 'load').exists(): (SHARED / 'load').unlink(); tab.load_devices()
+            spin(50); tab.device_list.show_online(); rows = [[tab.device_list.tree.topLevelItem(n).text(c) for c in (0, 2)] for n in range(tab.device_list.tree.topLevelItemCount())]; now = json.dumps([rows, tab.device_list.online_label.text()], ensure_ascii=False)
+            if (SHARED / 'load').exists(): (SHARED / 'load').unlink(); tab.device_list.load()
             if now != last: last = now; (SHARED / 'new').write_text(now, encoding='utf-8'); os.replace(SHARED / 'new', SHARED / 'online')
         (SHARED / 'closing').write_text(str(time.time())); main.close(); (SHARED / 'closed').write_text(str(time.time()))
     boot.run(REPO, scenario, web=True, timeout=100, settings={'api/password': 'prova-e2e', 'core/language': 'it'}); sys.exit()

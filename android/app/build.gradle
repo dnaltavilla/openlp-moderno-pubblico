@@ -18,8 +18,8 @@ android {
         applicationId = 'org.openlp.presenter'
         minSdk = 24
         targetSdk = 34
-        versionCode = 18
-        versionName = '1.3'
+        versionCode = 19
+        versionName = '1.4'
         ndk {
             // Phones and tablets, and the emulator and Chromebooks
             abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'

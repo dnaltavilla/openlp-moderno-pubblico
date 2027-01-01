@@ -102,6 +102,7 @@ const steps = new Map();
 
 document.documentElement.lang = language;
 document.title = (hasChords ? T.chords : T.stage) + ' - OpenLP';
+get('remote').onclick = event => { event.preventDefault(); window.openlpBack('/'); };
 for (const id of ['remote', 'stage', 'chords', 'full']) { get(id).textContent = T[id]; }
 for (const id of ['smaller', 'bigger', 'down', 'up', 'key']) { get(id).title = T[id]; get(id).setAttribute('aria-label', T[id]); }
 get('transpose').setAttribute('aria-label', T.transpose);

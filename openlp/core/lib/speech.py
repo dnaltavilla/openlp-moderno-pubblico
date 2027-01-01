@@ -41,6 +41,7 @@ from openlp.core.common.applocation import AppLocation
 from openlp.core.common.httputils import download_file
 from openlp.core.common.i18n import translate
 from openlp.core.common.path import create_paths
+from openlp.core.lib.audioinput import AudioReader
 from openlp.core.threading import ThreadWorker
 
 try:
@@ -239,7 +240,9 @@ class RecognitionWorker(ThreadWorker):
                 # With an unknown word a phrase would never be recognised
                 known = [phrase for phrase in self.phrases
                          if all(model.vosk_model_find_word(word) >= 0 for word in phrase.split())]
-                self.second = vosk.KaldiRecognizer(model, self.sample_rate, json.dumps([*known, '[unk]']))
+                # Vosk does not understand letters with an accent in any other way
+                grammar = json.dumps([*known, '[unk]'], ensure_ascii=False)
+                self.second = vosk.KaldiRecognizer(model, self.sample_rate, grammar)
             if not self.is_stopped:
                 self.ready.emit()
             last_partial = ''
@@ -323,6 +326,9 @@ class Microphone(QtCore.QObject):
     sound = QtCore.Signal(bytes)
     level = QtCore.Signal(float)
     failed = QtCore.Signal(str)
+    # What the thread of a reader tells, with its number: one which was stopped can still be on its way
+    heard = QtCore.Signal(int, bytes)
+    lost = QtCore.Signal(int)
 
     def __init__(self, device, parent=None):
         """
@@ -330,7 +336,11 @@ class Microphone(QtCore.QObject):
         """
         super().__init__(parent)
         self.device_id = device.id()
+        # What reads the device now, and its number
         self.input = None
+        self.number = 0
+        self.heard.connect(self.on_heard, QtCore.Qt.ConnectionType.QueuedConnection)
+        self.lost.connect(self.on_lost, QtCore.Qt.ConnectionType.QueuedConnection)
         self.audio_format = QtMultimedia.QAudioFormat()
         self.audio_format.setSampleRate(SAMPLE_RATE)
         self.audio_format.setChannelCount(1)
@@ -338,12 +348,6 @@ class Microphone(QtCore.QObject):
         if not device.isFormatSupported(self.audio_format):
             self.audio_format.setSampleRate(device.preferredFormat().sampleRate())
             self.audio_format.setChannelCount(device.preferredFormat().channelCount())
-        self.source = QtMultimedia.QAudioSource(device, self.audio_format, self)
-        self.timer = QtCore.QTimer(self)
-        self.timer.setInterval(100)
-        self.timer.timeout.connect(self.read)
-        self.media_devices = QtMultimedia.QMediaDevices(self)
-        self.media_devices.audioInputsChanged.connect(self.on_devices_changed)
 
     @property
     def sample_rate(self):
@@ -354,19 +358,31 @@ class Microphone(QtCore.QObject):
         """
         Start to listen
         """
-        self.input = self.source.start()
-        if self.input is None or self.source.error() != QtMultimedia.QtAudio.Error.NoError:
-            self.fail()
-        else:
-            self.timer.start()
+        self.stop()
+        self.number += 1
+        number = self.number
+        self.input = AudioReader(self.device_id.data(), self.sample_rate, self.audio_format.channelCount(),
+                                 lambda data: self.tell(self.heard, number, data),
+                                 lambda: self.tell(self.lost, number))
+        self.input.start()
+
+    @staticmethod
+    def tell(signal, *values):
+        """
+        Send a signal from the thread of the reader
+        """
+        try:
+            signal.emit(*values)
+        except RuntimeError:
+            log.debug('Nobody listens any more')
 
     def stop(self):
         """
-        Release the device
+        Release the device. Nothing waits for it: when it was pulled out it may never answer.
         """
-        self.timer.stop()
-        self.input = None
-        self.source.stop()
+        reader, self.input = self.input, None
+        if reader:
+            reader.close()
         self.level.emit(0.0)
 
     def fail(self):
@@ -377,25 +393,20 @@ class Microphone(QtCore.QObject):
         self.failed.emit(translate('OpenLP.Speech', 'The audio device is not available. Check that it is connected and '
                                                     'that the system allows OpenLP to use the microphone.'))
 
-    def read(self):
+    @QtCore.Slot(int, bytes)
+    def on_heard(self, number, data):
         """
-        Pass on what was heard
+        Something was heard
         """
-        if self.input is None:
-            return
-        if self.source.error() != QtMultimedia.QtAudio.Error.NoError:
-            self.fail()
-            return
-        data = self.input.readAll().data()
-        if data:
+        if self.input and number == self.number:
             data, level = mix_to_mono(data, self.audio_format.channelCount())
             self.level.emit(level)
             self.sound.emit(data)
 
-    def on_devices_changed(self):
+    @QtCore.Slot(int)
+    def on_lost(self, number):
         """
-        A device was connected or removed
+        The device does not work
         """
-        if self.input is not None and \
-                self.device_id not in [device.id() for device in QtMultimedia.QMediaDevices.audioInputs()]:
+        if self.input and number == self.number:
             self.fail()

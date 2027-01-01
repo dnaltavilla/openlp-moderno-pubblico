@@ -25,6 +25,7 @@ OpenLyrics format.
 import logging
 
 from PySide6 import QtCore, QtWidgets, QtGui
+from sqlalchemy.orm import joinedload, selectinload
 
 from openlp.core.common.i18n import UiStrings, translate
 from openlp.core.common.registry import Registry
@@ -34,7 +35,7 @@ from openlp.core.common.i18n import get_natural_key
 from openlp.core.widgets.edits import PathEdit
 from openlp.core.widgets.enums import PathEditType
 from openlp.core.widgets.wizard import OpenLPWizard, WizardStrings
-from openlp.plugins.songs.lib.db import Song
+from openlp.plugins.songs.lib.db import AuthorSong, Song
 from openlp.plugins.songs.lib.openlyricsexport import OpenLyricsExport
 
 
@@ -215,14 +216,16 @@ class SongExportForm(OpenLPWizard):
         self.search_line_edit.clear()
         # Load the list of songs.
         self.application.set_busy_cursor()
-        songs = self.plugin.manager.get_all_objects(Song)
+        # With their authors: asking for those of each song takes much longer
+        songs = self.plugin.manager.session.query(Song).options(
+            selectinload(Song.authors_songs).options(joinedload(AuthorSong.author))).all()
         songs.sort(key=get_song_key)
         for song in songs:
             # No need to export temporary songs.
             if song.temporary:
                 continue
 
-            authors = [author.display_name for author in song.authors]
+            authors = [author.display_name for author in song.authors if author.display_name.strip()]
             authors.sort(key=get_natural_key)
             title = song.title
             if authors:

@@ -28,14 +28,21 @@ import multiprocessing
 import sys
 import weakref
 
+from openlp.core.lib.audioinput import OPTION, run_reader
+
+if __name__ in ('__main__', 'openlp.__main__') and OPTION in sys.argv[1:2]:
+    # This process only reads an audio device. What comes below would take a second, and write to the files of OpenLP.
+    sys.exit(run_reader(sys.argv[2:]))
+
 # from OpenGL import GL  # noqa
 
-from openlp.core.app import main
-from openlp.core.common.applocation import AppLocation
-from openlp.core.common.path import create_paths
-from openlp.core.common.platform import is_win
-from openlp.core.common.registry import Registry
-from openlp.core.lib.ndi import end_process
+from openlp.core.app import main  # noqa: E402
+from openlp.core.common.applocation import AppLocation  # noqa: E402
+from openlp.core.common.freezes import keep_previous  # noqa: E402
+from openlp.core.common.path import create_paths  # noqa: E402
+from openlp.core.common.platform import is_win  # noqa: E402
+from openlp.core.common.registry import Registry  # noqa: E402
+from openlp.core.lib.ndi import end_process  # noqa: E402
 
 log = logging.getLogger(__name__)
 error_log_file = None
@@ -57,7 +64,9 @@ def set_up_fault_handling():
     # Create the cache directory if it doesn't exist, and enable the fault handler to log to an error log file
     try:
         create_paths(AppLocation.get_directory(AppLocation.CacheDir))
-        error_log_file = (AppLocation.get_directory(AppLocation.CacheDir) / 'error.log').open('wb')
+        error_log_path = AppLocation.get_directory(AppLocation.CacheDir) / 'error.log'
+        keep_previous(error_log_path)
+        error_log_file = error_log_path.open('wb')
         atexit.register(tear_down_fault_handling)
         faulthandler.enable(error_log_file)
     except OSError:

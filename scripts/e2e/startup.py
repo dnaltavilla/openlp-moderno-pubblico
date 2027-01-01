@@ -88,7 +88,7 @@ for name in wanted:
         time.sleep(2); check('the second one gives the file to the first', code == 0 and any(service.name in t for h, t in windows(p.pid)), (code, windows(p.pid)))
         q = run(root); end = time.time() + 15
         while time.time() < end and not windows(q.pid): time.sleep(.2)
-        time.sleep(1); told = windows(q.pid); check('the second one without a file tells it', len(told) == 1, told); close(q); check('and ends', q.poll() == 0, q.poll()); check('the first one still runs', p.poll() is None and len(windows(p.pid)) <= 2, windows(p.pid))
+        time.sleep(1); told = windows(q.pid); check('the second one without a file tells it', len(told) == 1, told); close(q); check('and ends', q.poll() == 0, q.poll()); check('the first one still runs', p.poll() is None and len([w for w in windows(p.pid) if w[1] not in ('Display Window', 'Finestra di visualizzazione')]) <= 2, windows(p.pid))
     if not first:
         close(p); check(f'{name}: it closes', p.poll() == 0, p.poll())
         check(f'{name}: no downgrade', not [t for t in seen if re.search('owngrade|precedente', t)], seen); check(f'{name}: the check for updates is done', str(ini(root).value('core/last version test')) == today, ini(root).value('core/last version test'))

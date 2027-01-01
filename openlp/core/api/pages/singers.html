@@ -55,17 +55,18 @@ button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); 
   <button id="translation" hidden></button>
   <button id="smaller">A−</button>
   <button id="bigger">A+</button>
+  <button id="light"></button>
 </nav>
 <script>
 'use strict';
 const TEXTS = {
-  en: {follow: 'Follow the slides', now: 'Go to the current verse', translation: 'Translation', smaller: 'Smaller',
+  en: {follow: 'Follow the slides', now: 'Go to the current verse', translation: 'Translation', light: 'Light mode', smaller: 'Smaller',
     bigger: 'Bigger', waiting: 'The words will appear here', lost: 'Connecting…', noWords: 'There are no words to show', app: 'With the app you can also open your own PDF of each song.',
     update: 'There is a new version of this app.', how: 'Open this address in the browser:', updateNow: 'Update', copy: 'Copy the address',
     copied: 'Copied. Paste it into the browser.',
     install: 'Install the app', notNow: 'Not now',
     v: 'Verse', c: 'Chorus', b: 'Bridge', p: 'Pre-Chorus', i: 'Intro', e: 'Ending', o: 'Other'},
-  it: {follow: 'Segui le slide', now: 'Vai alla strofa in diretta', translation: 'Traduzione',
+  it: {follow: 'Segui le slide', now: 'Vai alla strofa in diretta', translation: 'Traduzione', light: 'Modalità chiara',
     smaller: 'Più piccolo', bigger: 'Più grande', waiting: 'Il testo apparirà qui', lost: 'Connessione in corso…',
     noWords: 'Non c’è testo da mostrare', app: 'Con l’app si può aprire anche il proprio PDF di ogni brano.',
     update: 'È disponibile una nuova versione dell’app.', how: 'Aprire questo indirizzo nel browser:', updateNow: 'Aggiorna', copy: 'Copia l’indirizzo',
@@ -87,7 +88,7 @@ let size = Math.min(2.5, Math.max(.6, Number(memory.get('size')) || 1));
 let song = null, shown = '', row = -1, isLost = true, isLoading = false, isStale = false, live = {};
 
 document.documentElement.lang = language;
-for (const id of ['follow', 'now', 'translation']) { get(id).textContent = T[id]; }
+for (const id of ['follow', 'now', 'translation', 'light']) { get(id).textContent = T[id]; }
 for (const id of ['smaller', 'bigger']) { get(id).setAttribute('aria-label', T[id]); }
 
 function getName(slide, index) {
@@ -102,6 +103,7 @@ function showSettings() {
   get('follow').setAttribute('aria-pressed', follows);
   get('translation').setAttribute('aria-pressed', hasTranslation);
   get('translation').hidden = !song || !song.slides.some(slide => slide.translation.length);
+  get('light').setAttribute('aria-pressed', document.documentElement.dataset.look === 'light');
   get('now').hidden = follows || !song || !song.slides.length;
   document.querySelectorAll('.translation').forEach(line => { line.hidden = !hasTranslation; });
 }
@@ -223,6 +225,13 @@ get('translation').onclick = () => {
   showSettings();
   if (follows) { showRow(row, true); }
 };
+window.addEventListener('openlp-look', showSettings);
+get('light').onclick = () => {
+  const isLight = document.documentElement.dataset.look !== 'light', app = window.OpenLPSingers;
+  // This page is dark without a choice. All the pages on this device get the same look.
+  openlpTexts.setChoice('look', isLight ? 'light' : 'dark');
+  if (app && app.setLight) { app.setLight(isLight); }
+};
 const resize = step => {
   size = Math.min(2.5, Math.max(.6, size + step));
   memory.set('size', size);
@@ -233,7 +242,7 @@ get('smaller').onclick = () => resize(-.15);
 get('bigger').onclick = () => resize(.15);
 // The app is only for Android, and a copy of OpenLP can be without it
 // The same number as versionCode in android/singers/build.gradle
-const APP_VERSION = 6;
+const APP_VERSION = 7;
 async function invite() {
   const app = window.OpenLPSingers, version = app && app.getVersion ? app.getVersion() : 1, later = app ? `no-app-${APP_VERSION}` : 'no-app';
   if (app ? version >= APP_VERSION : !/Android/i.test(navigator.userAgent)) { return; }

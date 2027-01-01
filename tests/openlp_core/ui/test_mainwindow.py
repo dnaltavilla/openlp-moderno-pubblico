@@ -79,6 +79,7 @@ def main_window(state, settings, mocked_qapp):
     mainwindow = MainWindow()
     mainwindow.activateWindow = MagicMock()
     yield mainwindow
+    mainwindow.layout_timer.stop()
     del mainwindow
     renderer_patcher.stop()
     add_toolbar_action_patcher.stop()
@@ -111,7 +112,9 @@ def main_window_reduced(settings, state):
             patch('openlp.core.ui.mainwindow.PluginForm'), \
             patch('openlp.core.ui.mainwindow.create_action'), \
             patch('openlp.core.ui.mainwindow.add_actions'):
-        return MainWindow()
+        window = MainWindow()
+        yield window
+        window.layout_timer.stop()
 
 
 def test_cmd_line_file(main_window):

@@ -24,13 +24,14 @@ order of the words do not matter, and what fits best comes first.
 import difflib
 import re
 import unicodedata
+from functools import lru_cache
 
 from sqlalchemy.sql import or_
 
 from openlp.plugins.songs.lib import clean_string
 from openlp.plugins.songs.lib.db import Author, AuthorSong, Song, SongBook, SongBookEntry
 from openlp.plugins.songs.lib.openlyricsxml import SongXML
-from openlp.plugins.songs.lib.versions import VersionGroups, get_version_label
+from openlp.plugins.songs.lib.versions import VersionGroups, get_book_texts, get_version_label
 
 ADDRESS = re.compile(r'https?://\S+')
 TAG = re.compile(r'{/?\w+}|\[[^\]]*\]|<[^>]*>')
@@ -187,6 +188,10 @@ def find_songs(manager, text, max_results):
     # A number which nearly fits is the one of another song
     if not found and not any(word.isdigit() for word in words):
         found = _find_similar(titles, words)
+        if not found:
+            ids = find_similar_ids({song_id: ('', _folded[song_id][1][2]) for song_id, _, _ in titles}, text)
+            found = [(21, not is_favourite, title, song_id)
+                     for song_id, title, is_favourite in titles if song_id in ids]
     results, used = [], set()
     for rank, _, _, song_id in sorted(found):
         if len(results) == max_results:
@@ -202,9 +207,138 @@ def find_songs(manager, text, max_results):
                         'versions': [{'id': version.id, 'name': get_version_label(version)} for version in versions],
                         'is_favourite': bool(song.is_favourite),
                         'authors': [author.display_name for author in song.authors],
-                        'numbers': [str(entry) for entry in song.songbook_entries],
+                        'numbers': get_book_texts(song, groups.repeated),
                         'line': _get_line(song, words, rank >= 8)})
     return results
+
+
+@lru_cache(maxsize=4)
+def _get_vocabulary(texts):
+    """
+    Get all the words of the songs. They are the same ones for every letter which the user types.
+
+    :param texts: A tuple with the texts of the songs
+    """
+    vocabulary = set()
+    for text in texts:
+        vocabulary.update(text.split())
+    return vocabulary
+
+
+@lru_cache(maxsize=12)
+def _get_beginnings(texts, size):
+    """
+    Get the beginnings of the words of the songs, with which a word with a typing error is compared
+
+    :param texts: A tuple with the texts of the songs
+    :param size: The length of the word
+    :return: A dictionary with the words for each beginning
+    """
+    # Only the beginning is compared, and a letter can be missing or too much
+    beginnings = {}
+    for one in _get_vocabulary(texts):
+        if len(one) >= size - 2:
+            for length in range(size - 1, size + 2):
+                beginnings.setdefault(one[:length], set()).add(one)
+    return beginnings
+
+
+@lru_cache(maxsize=256)
+def _get_words_like(texts, word):
+    """
+    Get the words of the songs which could be meant with a word
+
+    :param texts: A tuple with the texts of the songs
+    :param word: What is searched
+    """
+    vocabulary = _get_vocabulary(texts)
+    # A number which nearly fits is the one of another song
+    if word.isdigit():
+        return {word} & vocabulary
+    similar = {one for one in vocabulary if one.startswith(word)}
+    if not similar and len(word) > 3:
+        beginnings = _get_beginnings(texts, len(word))
+        close = difflib.get_close_matches(word, beginnings, n=8, cutoff=SIMILAR)
+        similar = set().union(*(beginnings[one] for one in close))
+    return similar
+
+
+def _get_similar_words(words, texts):
+    """
+    Get the words of the songs which could be meant. The last letters can be missing, as the user could still be typing.
+
+    :param words: What is searched
+    :param texts: The texts of the songs
+    :return: For every word a set with the words of the songs, or None if there is nothing like it
+    """
+    texts, result = tuple(texts), []
+    for word in words:
+        similar = _get_words_like(texts, word)
+        if not similar:
+            return None
+        result.append(similar)
+    return result
+
+
+def _has_near_words(text, wanted):
+    """
+    Check if a text has all the words near to each other, in any order
+
+    :param text: The text
+    :param wanted: The words which are possible for each one, from _get_similar_words
+    """
+    words = text.split()
+    everything = set().union(*wanted)
+    places = [index for index, word in enumerate(words) if word in everything]
+    size = 2 * len(wanted) + 2
+    for start in places:
+        part = words[start:start + size]
+        if all(any(word in similar for word in part) for similar in wanted):
+            return True
+    return False
+
+
+def find_similar_ids(texts, text):
+    """
+    Find the songs which have nearly these words: in another order, with other accents or with typing errors. It is for
+    what is not found as it was written.
+
+    :param texts: A dictionary with the titles and the words of every song, folded, by its id
+    :param text: What is searched
+    :return: The ids
+    """
+    words = fold(text).split()
+    result = []
+    if not any(len(word) > 2 and not word.isdigit() for word in words):
+        return result
+    for part in (0, 1):
+        wanted = _get_similar_words(words, [song_texts[part] for song_texts in texts.values()])
+        if wanted:
+            result.extend(song_id for song_id, song_texts in texts.items()
+                          if _has_near_words(song_texts[part], wanted))
+    return list(dict.fromkeys(result))
+
+
+def find_similar_songs(manager, text, has_titles=True, has_lyrics=True, *filter_clauses):
+    """
+    Find the songs for the library when nothing has exactly the text, see find_similar_ids
+
+    :param manager: The manager of the songs database
+    :param text: What is searched
+    :param has_titles: Search in the titles
+    :param has_lyrics: Search in the words of the songs
+    :param filter_clauses: What the songs also have to be
+    """
+    query = manager.session.query(Song.id, Song.title, Song.alternate_title, Song.search_lyrics).filter(
+        or_(Song.temporary.is_(False), Song.temporary.is_(None)), *filter_clauses)
+    texts = {}
+    for song_id, title, other_title, lyrics in query.all():
+        title, other_title, lyrics = _fold_song(('library', song_id), title, other_title, lyrics)
+        texts[song_id] = (f'{title} {other_title}' if has_titles else '', lyrics if has_lyrics else '')
+    ids = find_similar_ids(texts, text)
+    # One by one it takes much longer
+    songs = {song.id: song for song in manager.session.query(Song).filter(Song.id.in_(ids))} if ids else {}
+    return [songs[song_id] for song_id in ids if song_id in songs]
 
 
 def _find_similar(titles, words):

@@ -60,7 +60,7 @@ import java.util.List;
 /** Shows the pages of OpenLP for the presenter and for the remote, and sends the screen when the page asks for it */
 public final class MainActivity extends Activity implements ShareService.Observer {
     /** The same number as versionCode in build.gradle and APP_VERSION in app-update.js */
-    private static final int VERSION = 18;
+    private static final int VERSION = 19;
     private static final int REQUEST_SCREEN = 1;
     private static final int REQUEST_FILES = 2;
     private static final int REQUEST_NOTIFICATIONS = 3;
@@ -90,6 +90,9 @@ public final class MainActivity extends Activity implements ShareService.Observe
     private View pages;
     private View tabs;
     private WebView presentView;
+    /** The page from which the user came, and where the history of the other one was then */
+    private WebView pageBefore;
+    private int stepsBefore;
     private WebView remoteView;
     /** The one of the two which is visible */
     private WebView webView;
@@ -366,6 +369,7 @@ public final class MainActivity extends Activity implements ShareService.Observe
         messageText.setText("");
         presentView.loadUrl("http://" + value + "/presenter" + (pair == null ? "" : "#pair=" + pair));
         isRemoteLoaded = false;
+        pageBefore = null;
         select(pair == null ? webView : presentView);
     }
 
@@ -447,6 +451,11 @@ public final class MainActivity extends Activity implements ShareService.Observe
     private void select(WebView view) {
         if (address == null) {
             return;
+        }
+        if (webView != view && pages.getVisibility() == View.VISIBLE) {
+            // The button for going back leads to the page from which the user came
+            pageBefore = webView;
+            stepsBefore = view.copyBackForwardList().getCurrentIndex();
         }
         webView = view;
         boolean isRemote = view == remoteView;
@@ -858,6 +867,10 @@ public final class MainActivity extends Activity implements ShareService.Observe
             } else {
                 super.onBackPressed();
             }
+        } else if (pageBefore != null && webView.copyBackForwardList().getCurrentIndex() <= Math.max(0, stepsBefore)) {
+            WebView before = pageBefore;
+            select(before);
+            pageBefore = null;
         } else if (webView.canGoBack()) {
             webView.goBack();
         } else {
