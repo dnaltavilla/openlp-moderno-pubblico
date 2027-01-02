@@ -1,5 +1,5 @@
 name: unpack
-# Used once: the changes of 4.0 RC4
+# Used once: the changes of 4.0 RC5
 on: workflow_dispatch
 permissions:
   contents: write
@@ -11,14 +11,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Change the files
         run: |
-          echo "003c31a2d5b13bdb4c48072a0d01c6ab0efd52a1396f558f07975c2e1b33decd  update.tar.xz" | sha256sum --check
+          echo "560eea7632e74a765820ca33950bfd9f3b0469156f622ea5f4c4e1aa36a13800  update.tar.xz" | sha256sum --check
           mv update.tar.xz "$RUNNER_TEMP/"
           tar xf "$RUNNER_TEMP/update.tar.xz"
           git rm -q --cached update.tar.xz
           git add -A .
           git diff --cached --stat
-          test "$(git ls-files | grep -vc '^\.github/')" = "1405"
+          test "$(git ls-files | grep -vc '^\.github/')" = "1406"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -q -m "OpenLP 4.0 RC4: corrections for macOS, and a song search without accents"
+          git commit -q -m "OpenLP 4.0 RC5: channels of the audio input, the library is on from the start, and corrections for macOS"
           git push
