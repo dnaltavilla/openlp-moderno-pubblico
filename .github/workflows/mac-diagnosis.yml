@@ -9,15 +9,15 @@ jobs:
       fail-fast: false
       matrix: {what: [main, separate, desktop]}
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: python -m pip install -q PySide6==6.10.3 websockets
+      - run: python -m pip install -q PySide6==6.10.3 websockets pyobjc-framework-Cocoa
       - name: Write the scripts
         run: |
-          cat > diag2.py <<'EOF_diag2'
+          cat > diag3.py <<'EOF_diag3'
           import base64, plistlib, subprocess, sys, time, secrets, shutil
           from pathlib import Path
           sys.path.insert(0, 'scripts')
@@ -41,14 +41,18 @@ jobs:
               log.unlink(missing_ok=True)
               p = subprocess.Popen([str(app / 'Contents/MacOS/OpenLP'), '-l', 'info'], stdout=open(tag + '.txt', 'wb'), stderr=subprocess.STDOUT)
               cp.URL = f'http://127.0.0.1:{port}'; r = cp.Remote(); begin = time.time(); ok = False
-              while time.time() - begin < 110 and p.poll() is None:
+              proc = f'(first process whose unix id is {p.pid})'
+              while time.time() - begin < 230 and p.poll() is None:
                   try: r.ask('GET', 'core/system'); ok = True; break
                   except Exception: pass
-                  time.sleep(5)
-                  w = osa(f'tell application "System Events" to return name of every window of (first process whose unix id is {p.pid})')
-                  if w: say(tag, 'windows', w, osa(f'tell application "System Events" to set frontmost of (first process whose unix id is {p.pid}) to true'), osa('tell application "System Events" to keystroke return'))
-              time.sleep(6)
-              say(tag, 'started', ok, 'poll', p.poll())
+                  time.sleep(4)
+                  w = osa(f'tell application "System Events" to return name of every window of {proc}')
+                  if w and not (SUP / 'OpenLP Separato/Data-copy').exists():
+                      x = osa(f'tell application "System Events" to return value of every static text of window 1 of {proc}')
+                      osa(f'tell application "System Events" to set frontmost of {proc} to true'); time.sleep(1)
+                      say(tag, int(time.time() - begin), 'windows', w, '|', x[:300], '|', osa('tell application "System Events" to keystroke return'))
+              time.sleep(8)
+              say(tag, 'started', ok, int(time.time() - begin), 'poll', p.poll())
               t = log.read_text(errors='replace') if log.exists() else 'NO LOG'
               for l in t.splitlines():
                   if 'initialising plugins' in l or 'nable to init' in l: say(tag, l.split('INFO')[-1].strip())
@@ -58,7 +62,7 @@ jobs:
               p.terminate()
               try: p.wait(15)
               except Exception: p.kill(); p.wait()
-              d = raw(name); say('raw', name, d.get('songs.status'), d.get('core.application version'), d.get('settings.version'))
+              d = raw(name); say('raw', name, str(d.get('songs.status'))[:60], d.get('core.application version'), d.get('settings.version'))
           plist = Path('tests/resources/settings/org.openlp.OpenLP-3-1-3.plist')
           main, sep = Path(sys.argv[1]), Path(sys.argv[2])
           v = plistlib.loads(plist.read_bytes()); v['core.show splash'] = 'false'; v['core.tour version'] = '99'; v.pop('advanced.data path', None)
@@ -67,28 +71,14 @@ jobs:
           (SUP / 'openlp/Data/songs').mkdir(parents=True, exist_ok=True)
           if sys.argv[3] == 'main':
               l = SUP / 'openlp/openlp.log'
-              for n in ('first', 'second', 'third'):
+              for n in ('first', 'second'):
                   p = run(main, raw('OpenLP').get('api.port') or 4316, n, l); shot(n); stop(p, 'OpenLP')
           else:
               l = SUP / 'OpenLP Separato/openlp.log'
               for n in ('sep-first', 'sep-second'):
                   p = run(sep, 4326, n, l); shot(n); stop(p, 'OpenLP Separato')
-          EOF_diag2
-          cat > desk.py <<'EOF_desk'
-          import sys, time, secrets, subprocess
-          sys.argv += ['x', 'x', 'none']
-          src = open('diag2.py').read().split("plist = Path(")[0]; exec(src)
-          app = Path(sys.argv[1]); d = Path('desk').resolve(); (d / 'Data').mkdir(parents=True)
-          pw = secrets.token_hex(8); ver = next((app / 'Contents').rglob('.version')).read_text().strip()
-          cp.write_settings(d / 'Data/OpenLP.ini', ver, pw, True); cp.write_pdf(d / 'c.pdf')
-          p = subprocess.Popen([str(app / 'Contents/MacOS/OpenLP'), '-p', '-P', str(d)], stdout=open('d.txt', 'wb'), stderr=subprocess.STDOUT)
-          r = cp.Remote(); say(cp.wait_until(lambda: r.ask('GET', 'core/system'), 100)); time.sleep(5); shot('d0')
-          r.token = r.ask('POST', 'core/login', {'username': 'openlp', 'password': pw})['token']
-          i = r.ask('POST', 'presenter/', file=d / 'c.pdf'); r.ask('POST', f'presenter/{i["id"]}/live'); time.sleep(7); shot('d1live')
-          r.ask('POST', 'core/display', {'display': 'desktop'}); time.sleep(5); shot('d2desktop')
-          p.kill()
-          EOF_desk
-          cat > win.py <<'EOF_win'
+          EOF_diag3
+          cat > win2.py <<'EOF_win2'
           import subprocess, sys
           from PySide6 import QtCore, QtGui, QtWidgets
           a = QtWidgets.QApplication([])
@@ -105,14 +95,17 @@ jobs:
               w.setAttribute(QtCore.Qt.WidgetAttribute.WA_MacAlwaysShowToolWindow); w.setAttribute(QtCore.Qt.WidgetAttribute.WA_TranslucentBackground)
               l = QtWidgets.QVBoxLayout(w); l.setContentsMargins(0, 0, 0, 0); x = QtWidgets.QLabel(); x.setStyleSheet('background:#ff0000'); l.addWidget(x)
               w.setGeometry(a.primaryScreen().geometry()); return w
-          w = make(); w.showFullScreen(); wait(); shot('full'); w.setVisible(False); wait(); shot('full-hidden'); w.setVisible(True); wait(); shot('full-again'); w.showNormal(); w.hide(); wait(); shot('normal-hidden'); w.deleteLater(); wait(1)
-          w = make(); w.show(); wait(); shot('geometry'); w.hide(); wait(); shot('geometry-hidden'); w.show(); wait(); shot('geometry-again'); w.hide()
-          EOF_win
+          import objc
+          def up(w):
+              n = objc.objc_object(c_void_p=int(w.winId())).window(); print('WIN level', n.level(), n.collectionBehavior(), type(n)); n.setLevel_(26); n.setCollectionBehavior_(1 | 16 | 256)
+          w = make(); w.show(); up(w); wait(); shot('raised'); w.hide(); wait(); shot('raised-hidden'); w.show(); wait(); shot('again-without'); up(w); wait(1); shot('again-raised'); w.hide(); wait(); shot('hidden')
+          m.showFullScreen(); wait(); shot('main-full'); w.show(); up(w); wait(); shot('over-main-full'); w.hide(); wait(); shot('main-full-again')
+          EOF_win2
       - name: The published program
         run: |
           url="https://github.com/$GITHUB_REPOSITORY/releases/download/4.0rc3/OpenLP-4.0rc3-Darwin-arm64"
           curl -sSfL -o o.dmg "$url.dmg"; curl -sSfL -o s.dmg "$url-Separato.dmg"
           hdiutil attach -quiet -nobrowse -mountpoint "$RUNNER_TEMP/image" o.dmg
           hdiutil attach -quiet -nobrowse -mountpoint "$RUNNER_TEMP/separate" s.dmg
-          if [ "${{ matrix.what }}" = desktop ]; then python win.py; python desk.py "$RUNNER_TEMP/image/OpenLP.app"; else
-          python diag2.py "$RUNNER_TEMP/image/OpenLP.app" "$RUNNER_TEMP/separate/OpenLP Separato.app" "${{ matrix.what }}"; fi
+          if [ "${{ matrix.what }}" = desktop ]; then python win2.py; else
+          python diag3.py "$RUNNER_TEMP/image/OpenLP.app" "$RUNNER_TEMP/separate/OpenLP Separato.app" "${{ matrix.what }}"; fi
