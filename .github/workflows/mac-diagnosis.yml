@@ -1,96 +1,223 @@
 name: mac-diagnosis
 on:
   push:
-    branches: [mac-diagnosis, mac-diagnosis-2]
+    branches: [mac-diagnosis]
 permissions: {contents: read}
 jobs:
   look:
-    strategy:
-      fail-fast: false
-      matrix: {what: [main]}
-    runs-on: macos-15
-    timeout-minutes: 20
+    strategy: {fail-fast: false, matrix: {system: [macos-15, macos-15-intel]}}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 8
+    steps:
+      - name: The scripts
+        run: |
+          cat > a.applescript <<'EOF_A'
+          -- helper function to write text to files
+          on write_file(fileName, theData)
+              set fileDescriptor to open for access the fileName with write permission
+              write theData to fileDescriptor as «class utf8»
+              close access fileDescriptor
+          end write_file
+
+          -- helper function to create empty file
+          on create_empty_file(f)
+              write_file(f, "")
+              return (POSIX path of f) as POSIX file
+          end create_empty_file
+
+          on create_thumbs(documentName, outputPath)
+              -- With a file instead of a name the system lets PowerPoint read it, without asking the user
+              set documentFile to POSIX file documentName
+              tell application "TextEdit"
+                  -- Open document
+                  try
+                      open documentFile
+                  on error
+                      open documentName
+                  end try
+                  -- wait for document to load, but not for ever, as PowerPoint may ask something
+                  set waitCount to 0
+                  repeat until window 1 exists
+                      set waitCount to waitCount + 1
+                      if waitCount > 200 then error "PowerPoint did not open the file"
+                      delay 0.2
+                  end repeat
+                  -- Export slides to jpg
+                  --save active presentation in outputPath as save as PNG
+                  -- Export slides to pdf
+                  my create_empty_file(outputPath & "/tmp.pdf")
+                  -- Get the Presentation Notes and slide title
+                  set the slideTitles to ""
+                  -- The slides are there already, so that a problem with the notes does not matter
+                  try
+                  set slideTitles to slideTitles & (name of front document) & return
+                  -- Save the titles to file
+                  set titlesFilename to outputPath & "/titles.txt"
+                  my write_file(titlesFilename, slideTitles)
+                  end try
+                  close front document
+              end tell
+          end create_thumbs
+
+
+          on run argv
+              create_thumbs(item 1 of argv, item 2 of argv)
+          end run
+          EOF_A
+          cat > u.applescript <<'EOF_U'
+          on unblank()
+              tell application "TextEdit"
+                  tell application "System Events" to keystroke "b"
+              end tell
+          end unblank
+          EOF_U
+          osacompile -o u.scpt u.applescript && echo WIN keynote compiles
+          osacompile -o a.scpt a.applescript && echo WIN powerpoint compiles
+          mkdir out; echo ciao > "$PWD/Prova è.txt"
+          perl -e 'alarm 90; exec           -- helper function to write text to files
+          on write_file(fileName, theData)
+              set fileDescriptor to open for access the fileName with write permission
+              write theData to fileDescriptor as «class utf8»
+              close access fileDescriptor
+          end write_file
+
+          -- helper function to create empty file
+          on create_empty_file(f)
+              write_file(f, "")
+              return (POSIX path of f) as POSIX file
+          end create_empty_file
+
+          on create_thumbs(documentName, outputPath)
+              -- With a file instead of a name the system lets PowerPoint read it, without asking the user
+              set documentFile to POSIX file documentName
+              tell application "TextEdit"
+                  -- Open document
+                  try
+                      open documentFile
+                  on error
+                      open documentName
+                  end try
+                  -- wait for document to load, but not for ever, as PowerPoint may ask something
+                  set waitCount to 0
+                  repeat until window 1 exists
+                      set waitCount to waitCount + 1
+                      if waitCount > 200 then error "PowerPoint did not open the file"
+                      delay 0.2
+                  end repeat
+                  -- Export slides to jpg
+                  --save active presentation in outputPath as save as PNG
+                  -- Export slides to pdf
+                  my create_empty_file(outputPath & "/tmp.pdf")
+                  -- Get the Presentation Notes and slide title
+                  set the slideTitles to ""
+                  -- The slides are there already, so that a problem with the notes does not matter
+                  try
+                  set slideTitles to slideTitles & (name of front document) & return
+                  -- Save the titles to file
+                  set titlesFilename to outputPath & "/titles.txt"
+                  my write_file(titlesFilename, slideTitles)
+                  end try
+                  close front document
+              end tell
+          end create_thumbs
+
+
+          on run argv
+              create_thumbs(item 1 of argv, item 2 of argv)
+          end runRGV' osascript a.scpt "$PWD/Prova è.txt" "$PWD/out" && echo WIN opened; ls -l out; echo "WIN titles $(cat out/titles.txt)"
+          perl -e 'alarm 90; exec           -- helper function to write text to files
+          on write_file(fileName, theData)
+              set fileDescriptor to open for access the fileName with write permission
+              write theData to fileDescriptor as «class utf8»
+              close access fileDescriptor
+          end write_file
+
+          -- helper function to create empty file
+          on create_empty_file(f)
+              write_file(f, "")
+              return (POSIX path of f) as POSIX file
+          end create_empty_file
+
+          on create_thumbs(documentName, outputPath)
+              -- With a file instead of a name the system lets PowerPoint read it, without asking the user
+              set documentFile to POSIX file documentName
+              tell application "TextEdit"
+                  -- Open document
+                  try
+                      open documentFile
+                  on error
+                      open documentName
+                  end try
+                  -- wait for document to load, but not for ever, as PowerPoint may ask something
+                  set waitCount to 0
+                  repeat until window 1 exists
+                      set waitCount to waitCount + 1
+                      if waitCount > 200 then error "PowerPoint did not open the file"
+                      delay 0.2
+                  end repeat
+                  -- Export slides to jpg
+                  --save active presentation in outputPath as save as PNG
+                  -- Export slides to pdf
+                  my create_empty_file(outputPath & "/tmp.pdf")
+                  -- Get the Presentation Notes and slide title
+                  set the slideTitles to ""
+                  -- The slides are there already, so that a problem with the notes does not matter
+                  try
+                  set slideTitles to slideTitles & (name of front document) & return
+                  -- Save the titles to file
+                  set titlesFilename to outputPath & "/titles.txt"
+                  my write_file(titlesFilename, slideTitles)
+                  end try
+                  close front document
+              end tell
+          end create_thumbs
+
+
+          on run argv
+              create_thumbs(item 1 of argv, item 2 of argv)
+          end runRGV' osascript a.scpt "$PWD/missing.txt" "$PWD/out" 2>&1 | sed 's/^/WIN missing /'
+  sound:
+    strategy: {fail-fast: false, matrix: {system: [macos-15, macos-15-intel]}}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: python -m pip install -q PySide6==6.10.3 websockets pyobjc-framework-Cocoa pyobjc-framework-Quartz
-      - name: Write the scripts
+      - name: Channels
         run: |
-          cat > diag3.py <<'EOF_d'
-          import base64, plistlib, subprocess, sys, time, secrets, shutil
-          from pathlib import Path
-          sys.path.insert(0, 'scripts')
-          import check_projection as cp
-          say = lambda *a: print('DIAG', *a, flush=True)
-          SUP = Path.home() / 'Library/Application Support'
-          def raw(n):
-              r = subprocess.run(['defaults', 'export', 'org.openlp.' + n, '-'], capture_output=True)
-              return plistlib.loads(r.stdout) if r.stdout else {}
-          def osa(*l):
-              try:
-                  r = subprocess.run(['osascript', '-e', '\n'.join(l)], capture_output=True, text=True, timeout=20)
-                  return (r.stdout + r.stderr).strip()
-              except Exception as e: return repr(e)
-          def shot(n, width='500'):
-              f = Path(n + '.png'); subprocess.run(['screencapture', '-x', str(f)])
-              subprocess.run(['sips', '-Z', width, '-s', 'format', 'jpeg', '-s', 'formatOptions', '35', str(f), '--out', n + '.jpg'], capture_output=True)
-              b = base64.b64encode(Path(n + '.jpg').read_bytes()).decode()
-              for i in range(0, len(b), 3000): print('PIC', n, b[i:i + 3000], flush=True)
-          def run(app, port, tag, log):
-              log.unlink(missing_ok=True)
-              p = subprocess.Popen([str(app / 'Contents/MacOS/OpenLP'), '-l', 'info'], stdout=open(tag + '.txt', 'wb'), stderr=subprocess.STDOUT)
-              cp.URL = f'http://127.0.0.1:{port}'; r = cp.Remote(); begin = time.time(); ok = False
-              proc = f'(first process whose unix id is {p.pid})'
-              while time.time() - begin < 100 and p.poll() is None:
-                  try: r.ask('GET', 'core/system'); ok = True; break
-                  except Exception: pass
-                  time.sleep(4)
-                  w = osa(f'tell application "System Events" to return name of every window of {proc}')
-                  if w and not (SUP / 'OpenLP Separato/Data-copy').exists():
-                      x = osa(f'tell application "System Events" to return value of every static text of window 1 of {proc}')
-                      osa(f'tell application "System Events" to set frontmost of {proc} to true'); time.sleep(1)
-                      say(tag, int(time.time() - begin), 'windows', w, '|', x[:300], '|', osa('tell application "System Events" to keystroke return'))
-              time.sleep(8)
-              say(tag, 'started', ok, int(time.time() - begin), 'poll', p.poll())
-              t = log.read_text(errors='replace') if log.exists() else 'NO LOG'
-              for l in t.splitlines():
-                  if 'initialising plugins' in l or 'nable to init' in l: say(tag, l.split('INFO')[-1].strip())
-              say(tag, 'log tail', t[-1500:])
-              if not ok:
-                  subprocess.run(['sample', str(p.pid), '1', '-file', 's.txt'], capture_output=True)
-                  s = Path('s.txt').read_text(errors='replace') if Path('s.txt').exists() else ''
-                  i = s.find('Call graph'); say('\n'.join('DIAG ' + l[:170] for l in s[i:].splitlines()[:110]))
-                  import Quartz
-                  for x in Quartz.CGWindowListCopyWindowInfo(Quartz.kCGWindowListOptionOnScreenOnly, 0): say('W', x.get('kCGWindowOwnerName'), x.get('kCGWindowName'), dict(x.get('kCGWindowBounds')), x.get('kCGWindowLayer'))
-                  say(Path(tag + '.txt').read_text(errors='replace')[-800:])
-              if 'Traceback' in t: say(t[max(0, t.index('Traceback') - 300):][:3000])
-              return p
-          def stop(p, name):
-              p.terminate()
-              try: p.wait(15)
-              except Exception: p.kill(); p.wait()
-              d = raw(name); say('raw', name, str(d.get('songs.status'))[:60], d.get('core.application version'), d.get('settings.version'))
-          plist = Path('tests/resources/settings/org.openlp.OpenLP-3-1-3.plist')
-          main, sep = Path(sys.argv[1]), Path(sys.argv[2])
-          v = plistlib.loads(plist.read_bytes()); v['core.show splash'] = 'false'; v['core.tour version'] = '99'; v.pop('advanced.data path', None)
-          v['core.display on monitor'] = 'true'
-          subprocess.run(['defaults', 'import', 'org.openlp.OpenLP', '-'], input=plistlib.dumps(v), check=True)
-          (SUP / 'openlp/Data/songs').mkdir(parents=True, exist_ok=True)
-          if sys.argv[3] == 'main':
-              l = SUP / 'openlp/openlp.log'
-              for n in ('first',):
-                  p = run(main, raw('OpenLP').get('api.port') or 4316, n, l); shot(n); stop(p, 'OpenLP')
-          else:
-              l = SUP / 'OpenLP Separato/openlp.log'
-              for n in ('sep-first', 'sep-second'):
-                  p = run(sep, 4326, n, l); shot(n); stop(p, 'OpenLP Separato')
-          EOF_d
-      - name: The published program
-        run: |
-          url="https://github.com/$GITHUB_REPOSITORY/releases/download/4.0rc3/OpenLP-4.0rc3-Darwin-arm64"
-          curl -sSfL -o o.dmg "$url.dmg"; curl -sSfL -o s.dmg "$url-Separato.dmg"
-          hdiutil attach -quiet -nobrowse -mountpoint "$RUNNER_TEMP/image" o.dmg
-          hdiutil attach -quiet -nobrowse -mountpoint "$RUNNER_TEMP/separate" s.dmg
-          if [ "${{ matrix.what }}" = desktop ]; then python win2.py; else
-          python diag3.py "$RUNNER_TEMP/image/OpenLP.app" "$RUNNER_TEMP/separate/OpenLP Separato.app" "${{ matrix.what }}"; fi
+          brew install --cask blackhole-16ch blackhole-64ch > /dev/null 2>&1 || echo WIN no driver
+          sudo killall coreaudiod; sleep 5
+          pip install -q PySide6==6.10.3 numpy sounddevice
+          mkdir t; cp openlp/core/lib/audioinput.py t/; cat > t/look.py <<'EOF_P'
+          import array, sys, threading, time
+          from PySide6 import QtCore, QtMultimedia
+          import audioinput
+          if audioinput.OPTION in sys.argv:
+              sys.exit(audioinput.run_reader(sys.argv[sys.argv.index(audioinput.OPTION) + 1:]))
+          import numpy, sounddevice
+          app = QtCore.QCoreApplication([])
+          audioinput.get_command = lambda: [sys.executable, __file__]
+          for device in QtMultimedia.QMediaDevices.audioInputs():
+              name, liked = device.description(), device.preferredFormat()
+              print('WIN', name, 'preferred', liked.channelCount(), 'most', device.maximumChannelCount(), liked.sampleRate())
+              if 'BlackHole' not in name:
+                  continue
+              count, rate = max(liked.channelCount(), device.maximumChannelCount()), liked.sampleRate()
+              output = next(i for i, d in enumerate(sounddevice.query_devices()) if d['name'] == name and d['max_output_channels'])
+              times = numpy.arange(rate * 6) / rate
+              sound = numpy.zeros((len(times), count), 'float32')
+              for channel, volume in ((4, 0.5), (count - 1, 0.25)):
+                  sound[:, channel] = volume * numpy.sin(2 * numpy.pi * 440 * times)
+              for channels, wanted in ((count, rate), (1, 16000)):
+                  heard, failed = [], []
+                  sounddevice.play(sound, rate, device=output)
+                  reader = audioinput.AudioReader(device.id().data(), wanted, channels, heard.append, lambda: failed.append(1))
+                  reader.start(); time.sleep(5); reader.close(); sounddevice.stop()
+                  data = b''.join(heard)
+                  samples = array.array('h', data[:len(data) // (2 * channels) * 2 * channels])
+                  peaks = {c + 1: max(samples[c::channels], default=0) for c in range(channels)}
+                  print('WIN', name, 'asked', channels, 'failed', failed, 'seconds', round(len(data) / 2 / channels / wanted, 1),
+                        'heard on', {c: p for c, p in peaks.items() if p > 50})
+          EOF_P
+          perl -e 'alarm 120; exec @ARGV' python t/look.py
