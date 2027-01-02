@@ -29,6 +29,7 @@ The folder must not exist. The log and the pictures stay there. With --screen, o
 monitor as well, and looked for in a picture of it.
 """
 import argparse
+import base64
 import json
 import re
 import secrets
@@ -40,7 +41,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from PySide6 import QtGui
+from PySide6 import QtCore, QtGui
 from websockets.exceptions import WebSocketException
 from websockets.sync.client import connect
 
@@ -185,6 +186,26 @@ def get_alike(image, other):
     return sum(rows) / 40, rows[0]
 
 
+def get_black(image):
+    """
+    :return: How much of a picture of the monitor is black, from 0 to 1. A window of a dark theme is only dark.
+    """
+    colours = [image.pixelColor(int(image.width() * (x + .5) / 64), int(image.height() * (y + .5) / 40)).getRgb()[:3]
+               for x in range(64) for y in range(40)]
+    return sum(max(colour) < 12 for colour in colours) / len(colours)
+
+
+def print_picture(name, image):
+    """
+    Write a small picture in the output, which can be read without an account
+    """
+    data = QtCore.QByteArray()
+    buffer = QtCore.QBuffer(data)
+    buffer.open(QtCore.QIODevice.OpenModeFlag.WriteOnly)
+    image.scaledToWidth(200, QtCore.Qt.TransformationMode.SmoothTransformation).save(buffer, 'JPG', 50)
+    print('     PICTURE', name, base64.b64encode(data.data()).decode(), flush=True)
+
+
 def wait_until(test, seconds=WAIT_TIME):
     """
     :param test: What has to become true
@@ -232,6 +253,15 @@ def main():
         if not is_right:
             failed.append(name)
 
+    def take(name):
+        path = folder / f'{name}.png'
+        subprocess.run(['screencapture', '-x', str(path)], check=False)
+        return QtGui.QImage(str(path))
+
+    if args.screen:
+        # With one monitor the program covers it as soon as it starts
+        before = take('before')
+        print_picture('before', before)
     with open(folder / 'output.txt', 'wb') as output:
         program = subprocess.Popen([str(program_path), '-p', '-P', str(folder), '-l', 'info'], stdout=output,
                                    stderr=output)
@@ -240,13 +270,6 @@ def main():
         check('it starts', took is not None, f'{took or 0:.0f} s')
         remote.token = remote.ask('POST', 'core/login', {'username': 'openlp', 'password': password})['token']
 
-        def take(name):
-            path = folder / f'{name}.png'
-            subprocess.run(['screencapture', '-x', str(path)], check=False)
-            return QtGui.QImage(str(path))
-        if args.screen:
-            time.sleep(5)
-            before = take('before')
         item = remote.ask('POST', 'presenter/', file=folder / 'corners.pdf')
         remote.ask('POST', f'presenter/{item["id"]}/live')
         threading.Thread(target=remote.watch, daemon=True).start()
@@ -266,8 +289,12 @@ def main():
                 for number in range(2):
                     remote.ask('POST', 'core/display', {'display': 'desktop'})
                     time.sleep(4)
-                    alike = get_alike(before, take(f'desktop-{number}'))
-                    check('the desktop is shown again', alike[0] > .5 and alike[1] > .7, alike)
+                    desktop = take(f'desktop-{number}')
+                    print_picture('desktop', desktop)
+                    # The window of the program can cover the desktop, but not the menu bar
+                    menu_bar, black, corners = get_alike(before, desktop)[1], get_black(desktop), get_corners(desktop)
+                    check('the desktop is shown again', menu_bar > .7 and black < .5 and corners != whole,
+                          (menu_bar, black, corners))
                     remote.ask('POST', 'core/display', {'display': 'show'})
                     check('the slide comes back', wait_until(lambda: look() == whole, 20) is not None, look())
         remote.ask('POST', 'presenter/zoom', {'factor': 2.2, 'x': .25, 'y': .25})
