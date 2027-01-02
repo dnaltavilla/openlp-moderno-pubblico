@@ -4,101 +4,50 @@ on:
     branches: [mac-diagnosis]
 permissions: {contents: read}
 jobs:
-  look:
-    strategy: {fail-fast: false, matrix: {system: [macos-15-intel]}}
+  sound:
+    strategy: {fail-fast: false, matrix: {system: [macos-15, macos-15-intel]}}
     runs-on: ${{ matrix.system }}
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
-      - name: The scripts
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Channels
         run: |
-          cat > a.applescript <<'EOF_A'
-          -- helper function to write text to files
-          on write_file(fileName, theData)
-              set fileDescriptor to open for access the fileName with write permission
-              write theData to fileDescriptor as «class utf8»
-              close access fileDescriptor
-          end write_file
-
-          -- helper function to create empty file
-          on create_empty_file(f)
-              write_file(f, "")
-              return (POSIX path of f) as POSIX file
-          end create_empty_file
-
-          on create_thumbs(documentName, outputPath)
-              -- With a file instead of a name the system lets PowerPoint read it, without asking the user
-              set documentFile to POSIX file documentName
-              tell application "TextEdit"
-                  -- Open document
-                  try
-                      open documentFile
-                  on error
-                      open documentName
-                  end try
-                  -- wait for document to load, but not for ever, as PowerPoint may ask something
-                  set waitCount to 0
-                  repeat until window 1 exists
-                      set waitCount to waitCount + 1
-                      if waitCount > 200 then error "PowerPoint did not open the file"
-                      delay 0.2
-                  end repeat
-                  -- Export slides to jpg
-                  --save active presentation in outputPath as save as PNG
-                  -- Export slides to pdf
-                  my create_empty_file(outputPath & "/tmp.pdf")
-                  -- Get the Presentation Notes and slide title
-                  set the slideTitles to ""
-                  -- The slides are there already, so that a problem with the notes does not matter
-                  try
-                  set slideTitles to slideTitles & (name of front document) & return
-                  -- Save the titles to file
-                  set titlesFilename to outputPath & "/titles.txt"
-                  my write_file(titlesFilename, slideTitles)
-                  end try
-                  close front document
-              end tell
-          end create_thumbs
-
-
-          on run argv
-              create_thumbs(item 1 of argv, item 2 of argv)
-          end run
-          EOF_A
-          cat > u.applescript <<'EOF_U'
-          on unblank()
-              tell application "TextEdit"
-                  tell application "System Events" to keystroke "b"
-              end tell
-          end unblank
-          EOF_U
-          osacompile -o u.scpt u.applescript && echo WIN keynote compiles
-          osacompile -o a.scpt a.applescript && echo WIN powerpoint compiles
-          mkdir out; echo ciao > "$PWD/Prova è.txt"
-          cat > s.py <<'EOF_R'
-          import os, subprocess, time
-          here = os.getcwd()
-          def run(label, script, *args):
-              begin = time.time()
-              try:
-                  done = subprocess.run(['osascript', '-e', script, *args], capture_output=True, text=True, timeout=45)
-                  print('WIN', label, done.returncode, repr(done.stdout.strip() + done.stderr.strip()), round(time.time() - begin, 1), flush=True)
-              except subprocess.TimeoutExpired as error:
-                  print('WIN', label, 'timeout', error.stderr, flush=True)
-          def tell(text): return 'on run argv\ntell application "TextEdit"\n' + text + '\nend tell\nend run'
-          file = f'{here}/Prova è.txt'
-          run('launch', tell('launch'))
-          run('names', tell('return name of every window'))
-          run('open file', 'on run argv\nset f to POSIX file (item 1 of argv)\ntell application "TextEdit"\nopen f\nend tell\nend run', file)
-          run('names', tell('return name of every window'))
-          run('window', tell('return window 1 exists'))
-          run('front', tell('return name of front document'))
-          run('close', tell('close front document'))
-          run('open text', tell('open (item 1 of argv)'), file)
-          run('names', tell('return name of every window'))
-          run('close', tell('close front document'))
-          run('missing', 'on run argv\nset f to POSIX file (item 1 of argv)\ntell application "TextEdit"\nopen f\nend tell\nend run', here + '/missing.txt')
-          run('events', 'tell application "System Events" to return {name of every window, name of every button of window 1} of every process whose name is "TextEdit"')
-          run('whole', open('a.applescript', encoding='utf-8').read(), file, here + '/out')
-          print('WIN files', {f: open(f'out/{f}', encoding='utf-8').read() for f in os.listdir('out')})
-          EOF_R
-          python3 s.py
+          brew install --cask blackhole-64ch > /dev/null 2>&1 || echo WIN no driver
+          sudo killall coreaudiod; sleep 5
+          pip install -q PySide6==6.10.3 numpy sounddevice
+          cat > look.py <<'EOF_P'
+          import sys, time
+          from PySide6 import QtCore, QtMultimedia, QtWidgets
+          from openlp.core.lib import audioinput, speech
+          if audioinput.OPTION in sys.argv:
+              sys.exit(audioinput.run_reader(sys.argv[sys.argv.index(audioinput.OPTION) + 1:]))
+          import numpy, sounddevice
+          app = QtWidgets.QApplication([])
+          audioinput.get_command = lambda: [sys.executable, __file__]
+          device = next(d for d in QtMultimedia.QMediaDevices.audioInputs() if '64ch' in d.description())
+          count, rate = speech.get_channel_count(device), device.preferredFormat().sampleRate()
+          output = next(i for i, d in enumerate(sounddevice.query_devices()) if d['name'] == device.description())
+          times = numpy.arange(rate * 6) / rate
+          sound = numpy.zeros((len(times), count), 'float32')
+          for channel, volume in ((16, 0.5), (17, 0.25)):
+              sound[:, channel] = volume * numpy.sin(2 * numpy.pi * 440 * times)
+          for channels, low, high in (((16,), .45, .55), ((17,), .2, .3), ((16, 17), .33, .42), ((15,), 0, .01), ((), 0, .01)):
+              levels, failed = [], []
+              microphone = speech.Microphone(device, None, channels)
+              microphone.level.connect(levels.append); microphone.failed.connect(failed.append)
+              sounddevice.play(sound, rate, device=output); microphone.start()
+              QtCore.QTimer.singleShot(4500, app.quit); app.exec(); microphone.stop(); sounddevice.stop()
+              most = max(levels, default=-1)
+              print('WIN', 'PASS' if low <= most <= high and not failed else 'FAIL', 'of', count, 'channels', [c + 1 for c in channels], 'level', round(most, 2), failed)
+          EOF_P
+          SETUPTOOLS_SCM_PRETEND_VERSION=4.0rc5 pip install -q . > /dev/null 2>&1 || echo not all
+          # Whatever else the program needs to be imported
+          for i in $(seq 15); do
+            missing=$(python -c "import openlp.core.lib.speech" 2>&1 | sed -n "s/^ModuleNotFoundError: No module named '\\([^'.]*\\).*/\\1/p")
+            [ -z "$missing" ] && break
+            pip install -q "$missing" || break
+          done
+          PYTHONPATH=. perl -e 'alarm 150; exec @ARGV' python look.py
