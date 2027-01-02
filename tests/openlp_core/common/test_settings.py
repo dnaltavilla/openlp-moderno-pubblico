@@ -488,3 +488,34 @@ def test_contains_from_another_thread(tmp_path: Path):
         os._exit(0)
     """
     assert subprocess.run([sys.executable, '-c', code, str(tmp_path / 'a.ini')], timeout=30).returncode == 0
+
+
+def test_library_is_on_by_default(settings):
+    """The library is there without a saved status, and with one which can not be read. One which is off stays off."""
+    for plugin in ('songs', 'bibles', 'presentations', 'images', 'media', 'custom'):
+        assert settings.value(f'{plugin}/status') == PluginStatus.Active, plugin
+        for unknown in (None, '@Variant(x)', b'\x80\x02c'):
+            assert settings._convert_value(unknown, PluginStatus.Active) == PluginStatus.Active
+    settings.setValue('songs/status', PluginStatus.Inactive)
+    assert settings.value('songs/status') == PluginStatus.Inactive
+
+
+def test_restore_library(settings):
+    """An empty library is filled once, and after that what the user switches off stays off"""
+    names = ('songs', 'bibles', 'images', 'media', 'custom')
+    for name in names:
+        settings.setValue(f'{name}/status', PluginStatus.Inactive)
+    settings.restore_library()
+    assert all(settings.value(f'{name}/status') == PluginStatus.Active for name in names)
+    for name in names:
+        settings.setValue(f'{name}/status', PluginStatus.Inactive)
+    settings.restore_library()
+    assert not any(settings.value(f'{name}/status') == PluginStatus.Active for name in names)
+
+
+def test_restore_library_keeps_a_choice(settings):
+    """A plugin which is off while others are on was switched off on purpose"""
+    settings.setValue('images/status', PluginStatus.Inactive)
+    settings.restore_library()
+    assert settings.value('images/status') == PluginStatus.Inactive
+    assert settings.value('songs/status') == PluginStatus.Active

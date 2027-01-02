@@ -1,5 +1,20 @@
 <?xml version="1.0" ?><!DOCTYPE TS><TS version="2.1" language="it">
 <context>
+    <name>OpenLP.Plugin</name>
+    <message>
+        <source>Plugin switched off</source>
+        <translation>Plugin disattivato</translation>
+    </message>
+    <message>
+        <source>The plugin "{name}" is switched off, and this needs it.
+
+Switch it on now? It can be changed in Settings, Manage Plugins.</source>
+        <translation>Il plugin "{name}" è disattivato, ma è necessario per questa operazione.
+
+Attivarlo ora? Si può cambiare in Impostazioni, Gestione plugin.</translation>
+    </message>
+</context>
+<context>
     <name>PresentationPlugin</name>
     <message>
         <location filename="../../openlp/plugins/presentations/presentationplugin.py" line="154"/>
@@ -13801,6 +13816,26 @@ has been successfully created.</source>
         <translation>Il riconoscimento del canto va scaricato una sola volta. Capisce i brani anche con la musica. Dopo funziona tutto senza internet, e il suono non esce mai da questo computer.</translation>
     </message>
     <message>
+        <source>Channel &amp;1:</source>
+        <translation>Canale &amp;1:</translation>
+    </message>
+    <message>
+        <source>Channel &amp;2:</source>
+        <translation>Canale &amp;2:</translation>
+    </message>
+    <message>
+        <source>Device channel {number}</source>
+        <translation>Canale del dispositivo {number}</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatico</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Nessuno</translation>
+    </message>
+    <message>
         <source>&amp;Audio input:</source>
         <translation>Ingresso &amp;audio:</translation>
     </message>
@@ -17140,6 +17175,22 @@ OpenLP si avvia senza.</translation>
     <message>
         <source>A PowerPoint file can not be shown, as neither PowerPoint nor LibreOffice was found on this computer. LibreOffice is free. Start OpenLP again after you have installed it.</source>
         <translation>Impossibile mostrare un file PowerPoint: su questo computer non sono presenti né PowerPoint né LibreOffice. LibreOffice è gratuito. Dopo l&apos;installazione, riavviare OpenLP.</translation>
+    </message>
+    <message>
+        <source>A PowerPoint file could not be opened, as macOS does not allow OpenLP to control PowerPoint. Open the system settings, Privacy &amp; Security, Automation, and switch on PowerPoint below OpenLP. Then choose the file again.</source>
+        <translation>Impossibile aprire un file PowerPoint: macOS non permette a OpenLP di controllare PowerPoint. Aprire Impostazioni di Sistema, Privacy e sicurezza, Automazione, e attivare PowerPoint sotto OpenLP. Poi scegliere di nuovo il file.</translation>
+    </message>
+    <message>
+        <source>Open the system settings</source>
+        <translation>Apri le impostazioni di sistema</translation>
+    </message>
+    <message>
+        <source>A PowerPoint file could not be opened on this computer. Look whether PowerPoint or the system asks for a permission, allow it and choose the file again.
+
+{reason}</source>
+        <translation>Impossibile aprire un file PowerPoint su questo computer. Controllare se PowerPoint o il sistema chiede un&apos;autorizzazione, concederla e scegliere di nuovo il file.
+
+{reason}</translation>
     </message>
     <message>
         <source>Open the page of LibreOffice</source>

@@ -411,7 +411,7 @@ class Settings(QtCore.QSettings):
         'bibles/is verse number visible': True,
         'bibles/display new chapter': False,
         'bibles/second bibles': True,
-        'bibles/status': PluginStatus.Inactive,
+        'bibles/status': PluginStatus.Active,
         # Whether the recognition of what is said or sung is offered
         'bibles/listening offered': True,
         'bibles/primary bible': '',
@@ -433,7 +433,7 @@ class Settings(QtCore.QSettings):
         'custom/last used search type': CustomSearch.Titles,
         'custom/display footer': True,
         'custom/add custom from service': True,
-        'custom/status': PluginStatus.Inactive,
+        'custom/status': PluginStatus.Active,
         'formattingTags/html_tags': '',
         'core/auto open': False,
         'core/auto preview': False,
@@ -444,7 +444,11 @@ class Settings(QtCore.QSettings):
         'core/has run wizard': False,
         'core/language': '[en]',
         'core/last version test': '',
+        # Whether a library which an earlier version had switched off was switched on again
+        'core/is library checked': False,
         'core/listening device': '',
+        # The channels of every device which has more than the usual ones: a mixer has many of them
+        'core/listening channels': {},
         'core/listening language': '',
         'core/listening whole chapter': True,
         'core/listening add to service': True,
@@ -518,8 +522,8 @@ class Settings(QtCore.QSettings):
         'images/db hostname': '',
         'images/db database': '',
         'images/last directory': None,
-        'images/status': PluginStatus.Inactive,
-        'media/status': PluginStatus.Inactive,
+        'images/status': PluginStatus.Active,
+        'media/status': PluginStatus.Active,
         'media/media files': [],
         'media/last directory': None,
         'media/media auto start': QtCore.Qt.CheckState.Unchecked,
@@ -544,7 +548,7 @@ class Settings(QtCore.QSettings):
         'planningcenter/secret': '',
         'planningcenter/default_service_type_name': '-- none --',
         'planningcenter/default_service_type_id': '',
-        'presentations/status': PluginStatus.Inactive,
+        'presentations/status': PluginStatus.Active,
         'presentations/override app': QtCore.Qt.CheckState.Unchecked,
         'presentations/maclo': QtCore.Qt.CheckState.Checked,
         'presentations/Impress': QtCore.Qt.CheckState.Checked,
@@ -569,7 +573,7 @@ class Settings(QtCore.QSettings):
         'SettingsImport/Make_Changes': 'At_Own_RISK',
         'SettingsImport/type': 'OpenLP_settings_export',
         'SettingsImport/version': '',
-        'songs/status': PluginStatus.Inactive,
+        'songs/status': PluginStatus.Active,
         'songs/listening offered': True,
         'songs/db type': 'sqlite',
         'songs/db username': '',
@@ -1022,6 +1026,21 @@ class Settings(QtCore.QSettings):
                 [self.remove(old_key) for old_key in old_keys if old_key != new_key]
             self.setValue('settings/version', version)
 
+    def restore_library(self):
+        """
+        Switch the library on again, once. The first versions of 4.0 could lose the status of the plugins, and saved
+        that all of them are off. Nobody wants an empty library, and a part which is off on purpose stays off.
+        """
+        if self.value('core/is library checked'):
+            return
+        self.setValue('core/is library checked', True)
+        names = ('songs', 'bibles', 'images', 'media', 'custom')
+        if any(self.value(f'{name}/status') == PluginStatus.Active for name in names):
+            return
+        log.warning('All the plugins of the library were off')
+        for name in (*names, 'presentations'):
+            self.setValue(f'{name}/status', PluginStatus.Active)
+
     def value(self, key):
         """
         Returns the value for the given ``key``. The returned ``value`` is of the same type as the default value in the
@@ -1078,6 +1097,12 @@ class Settings(QtCore.QSettings):
 
         **Note**, this method only converts a few types and might need to be extended if a certain type is missing!
         """
+        if isinstance(default_value, IntEnum):
+            # What another version has saved may not be known, and a plugin must not be off because of that
+            try:
+                return int(type(default_value)(int(setting)))
+            except (TypeError, ValueError):
+                return default_value
         # Handle 'None' type (empty value) properly.
         if setting is None:
             # An empty string saved to the settings results in a None type being returned.

@@ -69,8 +69,8 @@ for name in wanted:
         for h, title in windows(p.pid):
             if title not in seen: seen.append(title); print(f'     {time.time() - begin:4.0f} s  {title}', flush=True)
             if shown is None and is_main(title): shown = time.time()
-            # "Do you want a backup?" and the like: Escape is No, or closes what is only read
-            if h not in answered and title == 'Backup': answered.add(h); u.PostMessageW(h, 0x100, 0x1B, 0)
+            # "Do you want a backup?", or a projector which is not connected now: Escape is No, or closes what is only read
+            if h not in answered and (title == 'Backup' or 'configurazione degli schermi' in title): answered.add(h); u.PostMessageW(h, 0x100, 0x1B, 0)
         time.sleep(.3)
     if values is not None and name == 'my data': check('my data: all the songs are there', songs_in(root / 'Data') == wanted_songs)
     check(f'{name}: it runs', p.poll() is None, p.poll()); check(f'{name}: something is shown', bool(seen))

@@ -23,8 +23,10 @@ Provide the generic plugin functionality for OpenLP plugins.
 """
 import logging
 
+from PySide6 import QtWidgets
+
 from openlp.core.common.enum import PluginStatus
-from openlp.core.common.i18n import UiStrings
+from openlp.core.common.i18n import UiStrings, translate
 from openlp.core.common.mixins import RegistryProperties
 from openlp.core.common.registry import Registry, RegistryBase
 from openlp.core.version import get_version
@@ -172,6 +174,30 @@ class Plugin(RegistryBase, RegistryProperties):
             self.initialise()
         elif new_status == PluginStatus.Inactive:
             self.finalise()
+
+    def offer_to_switch_on(self):
+        """
+        When the plugin is off, say so and offer to switch it on. What needs the plugin calls this first.
+
+        :return: Whether the plugin is on now
+        """
+        if self.is_active():
+            return True
+        buttons = QtWidgets.QMessageBox.StandardButton
+        answer = QtWidgets.QMessageBox.question(
+            self.main_window, translate('OpenLP.Plugin', 'Plugin switched off'),
+            translate('OpenLP.Plugin', 'The plugin "{name}" is switched off, and this needs it.\n\nSwitch it on now? '
+                      'It can be changed in Settings, Manage Plugins.').format(name=self.name_strings['plural']),
+            buttons.Yes | buttons.No, buttons.Yes)
+        if answer != buttons.Yes:
+            return False
+        self.application.set_busy_cursor()
+        try:
+            self.toggle_status(PluginStatus.Active)
+        finally:
+            self.application.set_normal_cursor()
+        self.app_startup()
+        return True
 
     def is_active(self):
         """

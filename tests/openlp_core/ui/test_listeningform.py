@@ -183,7 +183,8 @@ def test_removed_microphone(form: ListeningForm):
 
 def test_states(settings: Settings):
     """Test what can be done without the recognition, the language or an audio input"""
-    device = MagicMock(**{'description.return_value': 'Mic'})
+    device = MagicMock(**{'description.return_value': 'Mic', 'maximumChannelCount.return_value': 1,
+                          'preferredFormat.return_value.channelCount.return_value': 1})
     with patch.object(listeningform.QtMultimedia, 'QMediaDevices') as mocked_devices, \
             patch.object(speech, 'find_model', return_value=None) as mocked_find_model, \
             patch.object(speech, 'is_available', return_value=False) as mocked_is_available:
@@ -346,3 +347,43 @@ def test_echo_of_the_devices(form: ListeningForm):
         loop.exec()
 
     assert 1 <= len(looks) <= 2
+
+
+def test_channels_of_a_mixer(form: ListeningForm, settings: Settings):
+    """Test that every device keeps its channels, and that a microphone with a single one does not show them"""
+    form.worker = None
+    devices = []
+    for name, count in (('Mixer', 32), ('Microphone', 1)):
+        device = MagicMock()
+        device.description.return_value = name
+        device.preferredFormat.return_value.channelCount.return_value = count
+        device.maximumChannelCount.return_value = count
+        devices.append(device)
+    with patch.object(listeningform.QtMultimedia, 'QMediaDevices') as mocked_devices:
+        mocked_devices.audioInputs.return_value = devices
+        mocked_devices.defaultAudioInput.return_value = devices[0]
+        form.device_combo_box.clear()
+        form.load_devices()
+        first, second = form.channel_combo_boxes
+        assert form.device_combo_box.currentText() == 'Mixer' and first.count() == second.count() == 33
+        assert form.get_channels() == [] and not second.isEnabled() and not first.isHidden()
+
+        first.setCurrentIndex(17)
+        form.on_channel_activated()
+        assert form.get_channels() == [16] and second.isEnabled()
+        second.setCurrentIndex(18)
+        form.on_channel_activated()
+        assert form.get_channels() == [16, 17] and form.input_label.text().endswith('17 + 18')
+
+        form.device_combo_box.setCurrentIndex(1)
+        form.on_device_activated()
+        assert form.get_channels() == [] and first.isHidden() and form.channel_labels[1].isHidden()
+        form.device_combo_box.setCurrentIndex(0)
+        form.on_device_activated()
+        assert form.get_channels() == [16, 17]
+
+        # What can not be read, or is not there any more, is not used
+        for wrong in ({'Mixer': [40, '1']}, {'Mixer': 3}, 'text', {}):
+            settings.setValue('core/listening channels', wrong)
+            form.load_channels(devices[0])
+            assert form.get_channels() == []

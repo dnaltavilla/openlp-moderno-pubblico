@@ -49,9 +49,12 @@ class OptionsPanel(QtWidgets.QFrame):
 
         :param text: What is above it, or None
         :param widget: The widget
+        :return: The label with the text, or None
         """
+        label = None
         if text:
             label = QtWidgets.QLabel(text, self)
             label.setBuddy(widget)
             self.layout_.addWidget(label)
         self.layout_.addWidget(widget)
+        return label

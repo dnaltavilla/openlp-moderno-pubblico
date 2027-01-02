@@ -58,7 +58,6 @@ class BiblePlugin(Plugin):
         """
         log.info('bibles Initialising')
         super(BiblePlugin, self).initialise()
-        self.import_bible_item.setVisible(True)
         action_list = ActionList.get_instance()
         action_list.add_action(self.import_bible_item, UiStrings().Import)
         # Set to invisible until we can export bibles
@@ -73,7 +72,6 @@ class BiblePlugin(Plugin):
         Plugin.finalise(self)
         action_list = ActionList.get_instance()
         action_list.remove_action(self.import_bible_item, UiStrings().Import)
-        self.import_bible_item.setVisible(False)
         self.export_bible_item.setVisible(False)
 
     def add_import_menu_item(self, import_menu):
@@ -83,7 +81,7 @@ class BiblePlugin(Plugin):
         :param import_menu: The menu to insert the menu item into.
         """
         self.import_bible_item = create_action(import_menu, 'importBibleItem',
-                                               text=translate('BiblesPlugin', '&Bible'), visible=False,
+                                               text=translate('BiblesPlugin', '&Bible'),
                                                triggers=self.on_bible_import_click)
         import_menu.addAction(self.import_bible_item)
 
@@ -101,7 +99,7 @@ class BiblePlugin(Plugin):
         """
         Show the Bible Import wizard
         """
-        if self.media_item:
+        if self.offer_to_switch_on():
             self.media_item.on_import_click()
 
     def get_features(self):

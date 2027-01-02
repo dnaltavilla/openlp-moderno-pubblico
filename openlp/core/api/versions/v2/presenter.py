@@ -128,6 +128,8 @@ def add_presentation():
         except presenter.PresentationError as error:
             if str(error) in ('plugin-off', 'no-office'):
                 tell(str(error), plugin='presentations')
+            elif str(error) == 'office-failed':
+                tell(str(error), reason=error.reason)
             return jsonify({'error': str(error)}), 422
 
 

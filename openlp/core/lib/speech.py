@@ -36,7 +36,7 @@ from pathlib import Path
 
 from PySide6 import QtCore, QtMultimedia
 
-from openlp.core.common.platform import is_win
+from openlp.core.common.platform import is_macosx, is_win
 from openlp.core.common.applocation import AppLocation
 from openlp.core.common.httputils import download_file
 from openlp.core.common.i18n import translate
@@ -306,16 +306,33 @@ class RecognitionWorker(ThreadWorker):
         self.is_stopped = True
 
 
-def mix_to_mono(data, channels):
+def get_channel_count(device):
+    """
+    Get how many channels an audio input has
+
+    :param device: The QAudioDevice
+    """
+    count = device.preferredFormat().channelCount()
+    # Only there it is what the device has. Other systems tell what they could convert.
+    return max(count, device.maximumChannelCount()) if is_macosx() else count
+
+
+def mix_to_mono(data, channels, chosen=()):
     """
     Mix the channels of a sound with 16 bits per sample
 
+    :param data: The sound
+    :param channels: How many channels it has
+    :param chosen: The channels which are mixed, from 0, or nothing for all
     :return: The new sound and its loudest sample, from 0 to 1
     """
     samples = array.array('h', data[:len(data) // (2 * channels) * 2 * channels])
-    if channels > 1:
-        samples = array.array('h', [sum(frame) // channels for frame in
-                                    zip(*[samples[channel::channels] for channel in range(channels)])])
+    chosen = chosen or range(channels)
+    if channels > 1 and len(chosen) == 1:
+        samples = samples[chosen[0]::channels]
+    elif channels > 1:
+        samples = array.array('h', [sum(frame) // len(chosen) for frame in
+                                    zip(*[samples[channel::channels] for channel in chosen])])
     return samples.tobytes(), max(max(samples), -min(samples)) / 32768 if samples else 0.0
 
 
@@ -330,12 +347,16 @@ class Microphone(QtCore.QObject):
     heard = QtCore.Signal(int, bytes)
     lost = QtCore.Signal(int)
 
-    def __init__(self, device, parent=None):
+    def __init__(self, device, parent=None, channels=()):
         """
         :param device: The QAudioDevice
+        :param channels: The channels which are heard, from 0, or nothing to leave it to the system
         """
         super().__init__(parent)
         self.device_id = device.id()
+        self.channels = tuple(channels)
+        # The beginning of a frame whose end has not come yet
+        self.rest = b''
         # What reads the device now, and its number
         self.input = None
         self.number = 0
@@ -345,7 +366,11 @@ class Microphone(QtCore.QObject):
         self.audio_format.setSampleRate(SAMPLE_RATE)
         self.audio_format.setChannelCount(1)
         self.audio_format.setSampleFormat(QtMultimedia.QAudioFormat.SampleFormat.Int16)
-        if not device.isFormatSupported(self.audio_format):
+        if self.channels:
+            # The system would mix them, or only take the first one
+            self.audio_format.setSampleRate(device.preferredFormat().sampleRate())
+            self.audio_format.setChannelCount(get_channel_count(device))
+        elif not device.isFormatSupported(self.audio_format):
             self.audio_format.setSampleRate(device.preferredFormat().sampleRate())
             self.audio_format.setChannelCount(device.preferredFormat().channelCount())
 
@@ -361,6 +386,7 @@ class Microphone(QtCore.QObject):
         self.stop()
         self.number += 1
         number = self.number
+        self.rest = b''
         self.input = AudioReader(self.device_id.data(), self.sample_rate, self.audio_format.channelCount(),
                                  lambda data: self.tell(self.heard, number, data),
                                  lambda: self.tell(self.lost, number))
@@ -399,7 +425,11 @@ class Microphone(QtCore.QObject):
         Something was heard
         """
         if self.input and number == self.number:
-            data, level = mix_to_mono(data, self.audio_format.channelCount())
+            data = self.rest + data
+            size = 2 * self.audio_format.channelCount()
+            # Otherwise all the channels would be exchanged from there on
+            self.rest = data[len(data) // size * size:]
+            data, level = mix_to_mono(data, self.audio_format.channelCount(), self.channels)
             self.level.emit(level)
             self.sound.emit(data)
 

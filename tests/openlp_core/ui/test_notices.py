@@ -25,11 +25,11 @@ def manager(settings, registry):
     window.deleteLater()
 
 
-@pytest.mark.parametrize('code', ['plugin-off', 'no-office', 'default-password', 'no-language', 'translation-failed',
-                                  'not-live', 'screen-share'])
+@pytest.mark.parametrize('code', ['plugin-off', 'no-office', 'office-failed', 'default-password', 'no-language',
+                                  'translation-failed', 'not-live', 'screen-share'])
 def test_every_code_has_a_text(manager, code):
     """Every notice says something, and a button always does something"""
-    text, button, action = manager.get_notice(code, {'plugin': 'alerts', 'error': 'x'})
+    text, button, action = manager.get_notice(code, {'plugin': 'alerts', 'error': 'x', 'reason': 'x'})
     assert text and bool(button) == bool(action)
 
 
@@ -180,3 +180,13 @@ def test_question_which_opens_a_window(registry):
     assert QtWidgets.QApplication.activeModalWidget() is child
     child.close()
     box.close()
+
+
+def test_missing_permission(manager):
+    """What macOS has not allowed is told with the place where it is allowed, and every other reason as it is"""
+    text, button, action = manager.get_notice('office-failed', {'reason': 'Not authorised to send events. (-1743)'})
+    assert 'Automation' in text and button
+    with patch.object(notices.QtGui.QDesktopServices, 'openUrl') as mocked_open:
+        action()
+    assert mocked_open.call_args.args[0].toString().endswith('Privacy_Automation')
+    assert 'no window' in manager.get_notice('office-failed', {'reason': 'no window'})[0]

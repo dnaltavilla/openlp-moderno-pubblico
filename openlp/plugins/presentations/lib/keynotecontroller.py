@@ -205,7 +205,7 @@ on unblank()
     tell application "Keynote"
         tell application "System Events" to keystroke "b"
     end tell
-end blank
+end unblank
 """
 
 

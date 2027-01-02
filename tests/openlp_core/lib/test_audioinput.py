@@ -129,3 +129,22 @@ def test_microphone_ignores_an_old_reader(qapp):
         microphone.on_lost(2)
         assert len(failures) == 1 and microphone.input is None
         assert reader.return_value.close.call_count == 2
+
+
+def test_microphone_with_chosen_channels(qapp):
+    """Test that all the channels of a mixer are read, and only the chosen one is heard"""
+    device = MagicMock()
+    device.preferredFormat.return_value.channelCount.return_value = 2
+    device.preferredFormat.return_value.sampleRate.return_value = 48000
+    device.maximumChannelCount.return_value = 32
+    with patch.object(speech, 'AudioReader') as reader, patch.object(speech, 'is_macosx', return_value=True):
+        microphone = speech.Microphone(device, channels=[4])
+        sounds = []
+        microphone.sound.connect(sounds.append)
+        microphone.start()
+        assert reader.call_args.args[1:3] == (48000, 32)
+        frame = b''.join(bytes([channel, 0]) for channel in range(32))
+        # A frame which comes in two parts does not exchange the channels
+        microphone.on_heard(1, frame + frame[:7])
+        microphone.on_heard(1, frame[7:] + frame)
+    assert sounds == [b'\x04\x00', b'\x04\x00' * 2]

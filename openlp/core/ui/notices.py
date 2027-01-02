@@ -37,6 +37,9 @@ from openlp.core.display.screens import ScreenList
 
 log = logging.getLogger(__name__)
 
+# What macOS answers when the user has not allowed to control another program, and where that is changed
+NOT_ALLOWED = '-1743'
+AUTOMATION_URL = 'x-apple.systempreferences:com.apple.preference.security?Privacy_Automation'
 LIBRE_OFFICE_URL = 'https://www.libreoffice.org/download/'
 # How often it is looked if a window can be shown, in milliseconds
 WAIT_TIME = 1000
@@ -341,6 +344,17 @@ class Notices(QtCore.QObject, RegistryProperties):
                              'you have installed it.'), \
                 translate('OpenLP.Notices', 'Open the page of LibreOffice'), \
                 lambda: QtGui.QDesktopServices.openUrl(QtCore.QUrl(LIBRE_OFFICE_URL))
+        if code == 'office-failed' and NOT_ALLOWED in values['reason']:
+            return translate('OpenLP.Notices', 'A PowerPoint file could not be opened, as macOS does not allow OpenLP '
+                             'to control PowerPoint. Open the system '
+                             'settings, Privacy & Security, Automation, and switch on PowerPoint below OpenLP. '
+                             'Then choose the file again.'), \
+                translate('OpenLP.Notices', 'Open the system settings'), \
+                lambda: QtGui.QDesktopServices.openUrl(QtCore.QUrl(AUTOMATION_URL))
+        if code == 'office-failed':
+            return translate('OpenLP.Notices', 'A PowerPoint file could not be opened on this computer. Look whether '
+                             'PowerPoint or the system asks for a permission, allow it and choose the file again.\n\n'
+                             '{reason}').format(reason=values['reason']), None, None
         if code == 'default-password':
             return translate('OpenLP.Notices', 'A connected device wants to change songs or to present files. This is '
                              'only possible with a password of your own: choose it in the settings of the remote '

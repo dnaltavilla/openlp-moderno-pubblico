@@ -1,9 +1,12 @@
 Modified and **unofficial** version of OpenLP. It is a test version, without any warranty.
 
-**Changed in 4.0 RC4**
+**Changed in 4.0 RC5** (it takes the place of RC4)
+- **Listening:** the channels of the audio input can be chosen, one or two of them, for example for a mixer which is connected by USB. Every device keeps its own.
+- **Library:** songs, Bibles, images, media, custom slides and presentations are on from the start.
+- **Import menu:** songs, Bibles and Innari.it (in the Italian program) are always there. When the plugin which they need is off, OpenLP says so and offers to switch it on.
+- **macOS:** PowerPoint files sent from a phone or a tablet are handed to PowerPoint in a way which needs fewer permissions. When it does not open one, Keynote or LibreOffice is tried, and the computer tells the reason, for example the permission which is missing.
 - **macOS:** "Show Desktop" shows the desktop again instead of a black screen.
-- **macOS:** PowerPoint and Keynote files sent from a phone or a tablet are opened, with sharper pictures.
-- **macOS:** the plugins which were on in an earlier OpenLP stay on, so that the library is not empty.
+- **macOS:** the plugins which were on in an earlier OpenLP stay on.
 - **Song search:** accents make no difference, in titles, words, authors, topics and song books.
 
 **New in 4.0 RC3**

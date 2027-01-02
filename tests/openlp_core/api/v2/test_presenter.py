@@ -456,3 +456,39 @@ def test_temporary_folder(settings: Settings, tmp_path: Path):
         assert first.is_relative_to(tmp_path / 'cache')
         settings.setValue('advanced/is portable', True)
         assert presenter.get_temporary_folder().parent == tmp_path / 'two'
+
+
+def test_another_program_opens_the_file(flask_client: FlaskClient, live: MagicMock, registry: Registry, tmp_path: Path):
+    """When PowerPoint does not open the file another program does it, and if there is none the reason is told"""
+    picture = tmp_path / 'page.png'
+    image = QtGui.QImage(160, 90, QtGui.QImage.Format.Format_RGB32)
+    image.fill(0xff0000)
+    image.save(str(picture))
+
+    def make(works):
+        document = MagicMock(spec=['load_presentation', 'get_slide_count', 'get_titles_and_notes', 'close_presentation',
+                                   'get_thumbnail_path', 'problem'], problem='Not allowed (-1743)')
+        document.load_presentation.return_value = works
+        document.get_slide_count.return_value = 1
+        document.get_titles_and_notes.return_value = (['One'], ['A note'])
+        document.get_thumbnail_path.return_value = picture
+        controller = MagicMock(spec=['add_document', 'enabled', 'supports', 'also_supports'], supports=['pptx'],
+                               also_supports=[])
+        controller.add_document.return_value = document
+        controller.enabled.return_value = True
+        return controller
+    controllers = {'PowerPointMac': make(False), 'Keynote': make(True)}
+    plugin = MagicMock(**{'is_active.return_value': True,
+                          'media_item.find_controller_by_type.return_value': 'PowerPointMac'})
+    plugin.media_item.controllers = controllers
+    registry.register('plugin_manager', MagicMock(get_plugin_by_name=MagicMock(return_value=plugin)))
+    response = send(flask_client, (b'the file', 'a.pptx'))
+    assert response.status_code == 201 and response.json['count'] == 1
+    for controller in controllers.values():
+        controller.add_document.return_value.close_presentation.assert_called_once_with()
+
+    del controllers['Keynote']
+    with patch('openlp.core.api.versions.v2.presenter.tell') as mocked_tell:
+        response = send(flask_client, (b'the file', 'a.pptx'))
+    assert (response.status_code, response.json) == (422, {'error': 'office-failed'})
+    mocked_tell.assert_called_once_with('office-failed', reason='Not allowed (-1743)')

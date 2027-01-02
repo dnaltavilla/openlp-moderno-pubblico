@@ -136,6 +136,8 @@ class AppleScriptBaseDocument(PresentationDocument):
         self.is_blanked = False
         # Whether it was opened to be shown. It is closed again after the export.
         self.is_open = False
+        # Why it could not be opened, in the words of the system
+        self.problem = ''
 
     def load_presentation(self):
         """
@@ -152,8 +154,9 @@ class AppleScriptBaseDocument(PresentationDocument):
         try:
             self.controller.applescript.call('create_thumbs', str(self.file_path), str(self.get_thumbnail_folder()))
             self.presentation_loaded = True
-        except Exception:
+        except Exception as error:
             log.exception('script execution failed')
+            self.problem = str(error)
             self.presentation_loaded = False
         return self.presentation_loaded
 

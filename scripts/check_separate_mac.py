@@ -223,6 +223,9 @@ def main():
         old = plistlib.loads(OLD_SETTINGS.read_bytes())
         plugins = ('songs', 'bibles', 'presentations', 'images', 'media', 'custom')
         values.update({f'{plugin}.status': old[f'{plugin}.status'] for plugin in plugins})
+        # One which nobody can read, and one which was never saved
+        values['bibles.status'] = b'@Variant(\x00\x00\x00\x7f?)'
+        del values['images.status']
         subprocess.run(['defaults', 'import', DOMAIN + 'OpenLP', '-'], input=plistlib.dumps(values), check=True)
         other, took = start(args.other, OTHER_PORT)
         check('the usual one starts', took is not None, f'{took or 0:.0f} s')
@@ -280,8 +283,15 @@ def main():
         own = get_settings(NAME)
         check('it has its own settings', own and 'advanced.data path' not in own and str(own.get('api.port')) == '4326',
               own.get('api.port'))
+        # As the third release candidate has left it
+        for plugin in ('songs', 'bibles', 'images', 'media', 'custom'):
+            subprocess.run(['defaults', 'write', DOMAIN + NAME, f'{plugin}.status', '-int', '0'], check=True)
+        subprocess.run(['defaults', 'delete', DOMAIN + NAME, 'core.is library checked'], check=True)
         separate, took = start(args.app, PORT)
         check('the second time it asks nothing', took is not None, f'{took or 0:.0f} s')
+        token = ask(PORT, 'POST', 'core/login', login)['token']
+        found = {plugin['key'] for plugin in ask(PORT, 'GET', 'core/plugins', token=token)}
+        check('an empty library is filled again', found >= set(plugins) - {'presentations'}, sorted(found))
         check('both still run', separate.poll() is None and other.poll() is None and answers(OTHER_PORT))
         after, after_settings = get_files(), get_settings('OpenLP')
         check('the data of the usual one is as before', files == after,

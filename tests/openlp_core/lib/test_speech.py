@@ -105,6 +105,10 @@ def test_mix_to_mono():
     data = array.array('h', [100, 300, -16384, -16384, 5]).tobytes()
     assert speech.mix_to_mono(data, 2) == (array.array('h', [200, -16384]).tobytes(), 0.5)
     assert speech.mix_to_mono(b'', 1) == (b'', 0.0)
+    # Only what was chosen is heard, and the silent channels do not make it softer
+    data = array.array('h', [1, 2, 3000, 4, 5, 6, 1000, 8]).tobytes()
+    assert speech.mix_to_mono(data, 4, (2,))[0] == array.array('h', [3000, 1000]).tobytes()
+    assert speech.mix_to_mono(data, 4, (2, 3))[0] == array.array('h', [1502, 504]).tobytes()
 
 
 def test_recognition_worker():

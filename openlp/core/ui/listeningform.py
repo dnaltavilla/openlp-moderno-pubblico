@@ -238,6 +238,9 @@ class ListeningForm(QtWidgets.QWidget, RegistryProperties):
         self.device_combo_box.setSizeAdjustPolicy(
             QtWidgets.QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.device_combo_box.setMinimumContentsLength(8)
+        # A mixer has many channels, and the voice is only on one or two of them
+        self.channel_combo_boxes = [QtWidgets.QComboBox(self), QtWidgets.QComboBox(self)]
+        self.channel_count = 0
         self.language_combo_box = QtWidgets.QComboBox(self)
         for code, name in speech.LANGUAGES.items():
             if self.finder.languages is None or code in self.finder.languages:
@@ -247,7 +250,7 @@ class ListeningForm(QtWidgets.QWidget, RegistryProperties):
         self.language_combo_box.setCurrentIndex(index if index >= 0 else self.language_combo_box.findData('en'))
         self.finder.language = self.language
         # The names of the devices are long, and they can be read in the open list
-        for combo_box in (self.device_combo_box, self.language_combo_box):
+        for combo_box in (self.device_combo_box, self.language_combo_box, *self.channel_combo_boxes):
             combo_box.setMinimumWidth(80)
         button_layout = FittingLayout()
         self.start_button = FittingButton(UiIcons().play, translate('OpenLP.ListeningForm', '&Start'), self)
@@ -318,6 +321,9 @@ class ListeningForm(QtWidgets.QWidget, RegistryProperties):
         self.options_panel = OptionsPanel(self.options_button, content)
         layout.insertWidget(1, self.options_panel)
         self.options_panel.add_row(translate('OpenLP.ListeningForm', '&Audio input:'), self.device_combo_box)
+        self.channel_labels = [
+            self.options_panel.add_row(translate('OpenLP.ListeningForm', 'Channel &1:'), self.channel_combo_boxes[0]),
+            self.options_panel.add_row(translate('OpenLP.ListeningForm', 'Channel &2:'), self.channel_combo_boxes[1])]
         self.options_panel.add_row(translate('OpenLP.ListeningForm', '&Language:'), self.language_combo_box)
         for check_box in (self.prepare_check_box, self.add_check_box):
             self.options_panel.add_row(None, check_box)
@@ -347,6 +353,8 @@ class ListeningForm(QtWidgets.QWidget, RegistryProperties):
         self.options_button.toggled.connect(self.on_options_toggled)
         self.language_combo_box.currentIndexChanged.connect(self.on_language_changed)
         self.device_combo_box.activated.connect(self.on_device_activated)
+        for combo_box in self.channel_combo_boxes:
+            combo_box.activated.connect(self.on_channel_activated)
         self.prepare_check_box.toggled.connect(
             lambda is_checked: self.settings.setValue('core/listening prepare', is_checked))
         self.prepare_check_box.toggled.connect(self.add_check_box.setEnabled)
@@ -409,11 +417,14 @@ class ListeningForm(QtWidgets.QWidget, RegistryProperties):
         """
         name = self.device_combo_box.currentText() or self.settings.value('core/listening device')
         self.device_combo_box.clear()
-        self.device_combo_box.addItems([device.description() for device in QtMultimedia.QMediaDevices.audioInputs()])
+        # They are read once, as the system may tell after every look that they have changed
+        devices = {device.description(): device for device in reversed(QtMultimedia.QMediaDevices.audioInputs())}
+        self.device_combo_box.addItems(list(reversed(devices)))
         index = self.device_combo_box.findText(name)
         if index < 0:
             index = self.device_combo_box.findText(QtMultimedia.QMediaDevices.defaultAudioInput().description())
         self.device_combo_box.setCurrentIndex(max(index, 0))
+        self.load_channels(devices.get(self.device_combo_box.currentText()))
         self.devices_time = time.monotonic()
         if not self.is_running:
             self.update_state()
@@ -423,6 +434,71 @@ class ListeningForm(QtWidgets.QWidget, RegistryProperties):
         The user chose another device
         """
         self.settings.setValue('core/listening device', self.device_combo_box.currentText())
+        self.load_channels(self.find_device())
+        self.update_state()
+
+    def find_device(self):
+        """
+        Get the selected audio input, or None if it is not there
+        """
+        return next((device for device in QtMultimedia.QMediaDevices.audioInputs()
+                     if device.description() == self.device_combo_box.currentText()), None)
+
+    def get_saved_channels(self):
+        """
+        Get the channels which were chosen for every device: a dictionary with the name and a list, from 0
+        """
+        saved = self.settings.value('core/listening channels')
+        return saved if isinstance(saved, dict) else {}
+
+    def load_channels(self, device):
+        """
+        Show the channels of the selected audio input, with the ones which were chosen for it
+
+        :param device: The QAudioDevice, or None
+        """
+        self.channel_count = speech.get_channel_count(device) if device else 0
+        saved = self.get_saved_channels().get(self.device_combo_box.currentText())
+        saved = [channel for channel in saved if isinstance(channel, int) and 0 <= channel < self.channel_count] \
+            if isinstance(saved, list) else []
+        empty = (translate('OpenLP.ListeningForm', 'Automatic'), translate('OpenLP.ListeningForm', 'None'))
+        for number, combo_box in enumerate(self.channel_combo_boxes):
+            combo_box.clear()
+            combo_box.addItem(empty[number], -1)
+            for channel in range(self.channel_count):
+                combo_box.addItem(translate('OpenLP.ListeningForm', 'Device channel {number}').format(
+                    number=channel + 1), channel)
+            combo_box.setCurrentIndex(saved[number] + 1 if number < len(saved) else 0)
+            # There is nothing to choose when there is only one
+            combo_box.setVisible(self.channel_count > 1)
+            self.channel_labels[number].setVisible(self.channel_count > 1)
+        self.update_channels()
+
+    def get_channels(self):
+        """
+        Get the chosen channels, from 0, or an empty list to leave it to the system
+        """
+        first, second = (combo_box.currentData() for combo_box in self.channel_combo_boxes)
+        if self.channel_count < 2 or first is None or first < 0:
+            return []
+        return [first] if second in (-1, None, first) else [first, second]
+
+    def update_channels(self):
+        """
+        The second channel is only added to a first one
+        """
+        self.channel_combo_boxes[0].setEnabled(not self.is_running)
+        self.channel_combo_boxes[1].setEnabled(not self.is_running and self.channel_combo_boxes[0].currentIndex() > 0)
+
+    def on_channel_activated(self):
+        """
+        The user chose another channel. Every device keeps its own.
+        """
+        if self.channel_combo_boxes[0].currentIndex() <= 0:
+            self.channel_combo_boxes[1].setCurrentIndex(0)
+        saved = self.get_saved_channels()
+        saved[self.device_combo_box.currentText()] = self.get_channels()
+        self.settings.setValue('core/listening channels', saved)
         self.update_state()
 
     def on_language_changed(self):
@@ -478,10 +554,13 @@ class ListeningForm(QtWidgets.QWidget, RegistryProperties):
         self.pause_button.setVisible(self.is_running and not self.is_paused)
         self.stop_button.setVisible(self.is_running)
         self.level_bar.setVisible(self.is_running)
+        channels = ' + '.join(str(channel + 1) for channel in self.get_channels())
         self.input_label.setText(' \N{MIDDLE DOT} '.join(
-            text for text in (self.language_combo_box.currentText(), self.device_combo_box.currentText()) if text))
+            text for text in (self.language_combo_box.currentText(), self.device_combo_box.currentText(), channels)
+            if text))
         self.input_label.setToolTip(self.input_label.text())
         self.device_combo_box.setEnabled(not self.is_running)
+        self.update_channels()
         self.language_combo_box.setEnabled(not self.is_running and not is_downloading)
         self.download_button.setVisible(is_available and not self.is_running and (not is_complete or is_downloading))
         self.download_button.setText(
@@ -554,8 +633,7 @@ class ListeningForm(QtWidgets.QWidget, RegistryProperties):
             if self.microphone and self.microphone.input is not None:
                 self.update_state()
             return
-        device = next((device for device in QtMultimedia.QMediaDevices.audioInputs()
-                       if device.description() == self.device_combo_box.currentText()), None)
+        device = self.find_device()
         model_path = self.find_model()
         if device is None or model_path is None:
             self.update_state()
@@ -564,7 +642,7 @@ class ListeningForm(QtWidgets.QWidget, RegistryProperties):
             self.update_state(self.finder.unavailable_message)
             return
         self.previous_text = ''
-        self.microphone = speech.Microphone(device, self)
+        self.microphone = speech.Microphone(device, self, self.get_channels())
         self.microphone.sound.connect(self.on_sound)
         self.microphone.level.connect(self.on_level)
         self.microphone.failed.connect(self.on_microphone_failed)

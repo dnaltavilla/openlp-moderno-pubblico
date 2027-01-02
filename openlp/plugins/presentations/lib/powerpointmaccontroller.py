@@ -69,11 +69,20 @@ on create_empty_file(f)
 end create_empty_file
 
 on create_thumbs(documentName, outputPath)
+    -- With a file instead of a name the system lets PowerPoint read it, without asking the user
+    set documentFile to POSIX file documentName
     tell application "Microsoft PowerPoint"
         -- Open document
-        open documentName
-        -- wait for document to load
+        try
+            open documentFile
+        on error
+            open documentName
+        end try
+        -- wait for document to load, but not for ever, as PowerPoint may ask something
+        set waitCount to 0
         repeat until document window 1 exists
+            set waitCount to waitCount + 1
+            if waitCount > 200 then error "PowerPoint did not open the file"
             delay 0.2
         end repeat
         -- Export slides to jpg
@@ -82,6 +91,8 @@ on create_thumbs(documentName, outputPath)
         save active presentation in my create_empty_file(outputPath & "/tmp.pdf") as save as PDF
         -- Get the Presentation Notes and slide title
         set the slideTitles to ""
+        -- The slides are there already, so that a problem with the notes does not matter
+        try
         set titleTypes to {placeholder type title placeholder, placeholder type center title placeholder, ¬
             placeholder type vertical title placeholder}
         repeat with tSlide in (get slides of active presentation)
@@ -114,6 +125,7 @@ on create_thumbs(documentName, outputPath)
         -- Save the titles to file
         set titlesFilename to outputPath & "/titles.txt"
         my write_file(titlesFilename, slideTitles)
+        end try
         close active presentation
     end tell
 end create_thumbs
@@ -326,6 +338,7 @@ class PowerPointMacDocument(AppleScriptBaseDocument):
         error = pdf_doc.load(str(pdf_file))
         if error != QPdfDocument.Error.None_:
             log.error('The file of PowerPoint can not be read: %s', error)
+            self.problem = 'PowerPoint did not save the slides'
             return False
         for number in range(pdf_doc.pageCount()):
             size = pdf_doc.pagePointSize(number).scaled(1280, 1280, Qt.AspectRatioMode.KeepAspectRatio).toSize()

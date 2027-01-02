@@ -154,7 +154,7 @@ class SongsPlugin(Plugin):
         super(SongsPlugin, self).initialise()
         self.songselect_form = SongSelectForm(Registry().get('main_window'), self, self.manager)
         self.songselect_form.initialise()
-        self.show_import_items(True)
+        self.show_import_items()
         self.song_export_item.setVisible(True)
         self.song_tools_menu.menuAction().setVisible(True)
         action_list = ActionList.get_instance()
@@ -252,19 +252,14 @@ class SongsPlugin(Plugin):
             triggers=self.on_import_innari_collection_item_triggered
         )
         import_menu.addAction(self.import_innari_collection_item)
-        # They need the library of the songs, which is only there when the plugin is on
-        self.show_import_items(False)
+        self.show_import_items()
 
-    def show_import_items(self, is_visible):
+    def show_import_items(self):
         """
-        Show or hide what imports songs, as it can not work while the plugin is off
-
-        :param is_visible: Whether the plugin is on
+        Show what imports songs. It stays there while the plugin is off, and then offers to switch it on.
         """
-        for item in (self.song_import_item, self.import_songselect_item, self.import_song_text_item):
-            item.setVisible(is_visible)
         for item in (self.import_innari_item, self.import_innari_collection_item):
-            item.setVisible(is_visible and innari.is_offered())
+            item.setVisible(innari.is_offered())
 
     def add_export_menu_item(self, export_menu):
         """
@@ -354,21 +349,21 @@ class SongsPlugin(Plugin):
         """
         Create a song from a text or an image
         """
-        if self.media_item:
+        if self.offer_to_switch_on():
             self.media_item.import_text()
 
-    @staticmethod
-    def on_import_innari_item_triggered():
+    def on_import_innari_item_triggered(self):
         """
         Open innari.it in the web browser of OpenLP
         """
-        open_web_browser(INNARI_URL)
+        if self.offer_to_switch_on():
+            open_web_browser(INNARI_URL)
 
     def on_import_innari_collection_item_triggered(self):
         """
         Import a collection of innari.it
         """
-        if self.media_item:
+        if self.offer_to_switch_on():
             if self.innari_form is None:
                 self.innari_form = InnariForm(self.main_window, self.manager,
                                               self.media_item.edit_song_form.are_tags_valid)
@@ -398,14 +393,15 @@ class SongsPlugin(Plugin):
         """
         Run the SongSelect importer.
         """
-        self.songselect_form.exec()
-        self.media_item.on_search_text_button_clicked()
+        if self.offer_to_switch_on():
+            self.songselect_form.exec()
+            self.media_item.on_search_text_button_clicked()
 
     def on_song_import_item_clicked(self):
         """
         Run the song import wizard.
         """
-        if self.media_item:
+        if self.offer_to_switch_on():
             self.media_item.on_import_click()
 
     def on_song_export_item_clicked(self):
@@ -539,7 +535,6 @@ class SongsPlugin(Plugin):
             self.innari_sync.finalise()
         # Clean up files and connections
         self.manager.finalise()
-        self.show_import_items(False)
         self.song_export_item.setVisible(False)
         action_list = ActionList.get_instance()
         action_list.remove_action(self.song_import_item, UiStrings().Import)

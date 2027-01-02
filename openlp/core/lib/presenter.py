@@ -63,6 +63,13 @@ class PresentationError(Exception):
     """
     The files can not be shown. The text is a code for the page.
     """
+    def __init__(self, code, reason=''):
+        """
+        :param code: The code
+        :param reason: What the other program has said, for the user of the computer
+        """
+        super().__init__(code)
+        self.reason = reason
 
 
 def get_folder():
@@ -416,6 +423,33 @@ def prepare(presentation_id):
             controller.warm_up()
 
 
+def _load_in_gui_thread(controller, path, folder):
+    """
+    Let a program draw the pages which can only be used in the thread of the user interface
+
+    :param controller: The controller of the program
+    :param path: The file
+    :param folder: The folder of the presentation
+    :return: The pictures, the notes, and why there are none
+    """
+    from openlp.core.api.lib import run_in_gui_thread
+
+    def load():
+        document = controller.add_document(path)
+        try:
+            if not document.load_presentation():
+                return [], [], getattr(document, 'problem', '')
+            count = document.get_slide_count()
+            notes = document.get_titles_and_notes()[1]
+            if hasattr(document, 'export_pages'):
+                return document.export_pages(folder, 1280), notes, ''
+            return [document.get_thumbnail_path(number, True) for number in range(1, count + 1)], notes, ''
+        finally:
+            document.close_presentation()
+
+    return run_in_gui_thread(load, 120)
+
+
 def _get_office_pages(path, folder, data):
     """
     Let the other program draw the pages, and keep the file and the notes
@@ -424,33 +458,28 @@ def _get_office_pages(path, folder, data):
     :param folder: The folder of the presentation
     :param dict data: Where the notes are written
     """
-    from openlp.core.api.lib import run_in_gui_thread
-
     plugin = get_office_plugin()
     if not plugin:
         raise PresentationError(get_office_problem() or 'no-office')
     media_item = plugin.media_item
-    controller = media_item.controllers[media_item.find_controller_by_type(path)]
-    if hasattr(controller, 'load_in_background'):
-        paths, data['notes'] = controller.load_in_background(path, folder)
-    else:
-        def load():
-            """The other programs only work in this thread"""
-            document = controller.add_document(path)
-            try:
-                if not document.load_presentation():
-                    return [], []
-                count = document.get_slide_count()
-                if hasattr(document, 'export_pages'):
-                    return document.export_pages(folder, 1280), document.get_titles_and_notes()[1]
-                return [document.get_thumbnail_path(number, True) for number in range(1, count + 1)], \
-                    document.get_titles_and_notes()[1]
-            finally:
-                document.close_presentation()
-
-        paths, data['notes'] = run_in_gui_thread(load, 120)
+    first = media_item.find_controller_by_type(path)
+    suffix = path.suffix[1:].lower()
+    # When a program can not open the file, another one which is installed may do it
+    names = [first] + [name for name, other in media_item.controllers.items() if name != first and other.enabled() and
+                       suffix in [*other.supports, *other.also_supports]]
+    paths, problem = [], ''
+    for name in names:
+        controller = media_item.controllers[name]
+        if hasattr(controller, 'load_in_background'):
+            paths, data['notes'] = controller.load_in_background(path, folder)
+        else:
+            paths, data['notes'], reason = _load_in_gui_thread(controller, path, folder)
+            problem = problem or reason
+        if paths and all(paths):
+            break
+        log.warning('%s has not opened the presentation', name)
     if not paths or not all(paths):
-        raise PresentationError('damaged')
+        raise PresentationError('office-failed', problem) if problem else PresentationError('damaged')
     if len(paths) > MAX_PAGES:
         raise PresentationError('too-many-pages')
     for picture in paths:
