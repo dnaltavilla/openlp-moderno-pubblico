@@ -74,6 +74,8 @@ jobs:
           hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/image" "$(ls dist/*.dmg | grep -v Separato)"
           .venv-mac/bin/python scripts/check_projection.py "$RUNNER_TEMP/image/OpenLP.app/Contents/MacOS/OpenLP" "$RUNNER_TEMP/start/projection" --screen
       - name: Check the one which stays beside another OpenLP
+        # One run tells about both
+        if: '!cancelled()'
         run: |
           image=$(ls dist/*-Separato.dmg)
           hdiutil verify "$image"
