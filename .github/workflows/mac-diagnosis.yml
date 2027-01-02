@@ -5,7 +5,7 @@ on:
 permissions: {contents: read}
 jobs:
   look:
-    strategy: {fail-fast: false, matrix: {system: [macos-15, macos-15-intel]}}
+    strategy: {fail-fast: false, matrix: {system: [macos-15-intel]}}
     runs-on: ${{ matrix.system }}
     timeout-minutes: 8
     steps:
@@ -74,15 +74,31 @@ jobs:
           osacompile -o u.scpt u.applescript && echo WIN keynote compiles
           osacompile -o a.scpt a.applescript && echo WIN powerpoint compiles
           mkdir out; echo ciao > "$PWD/Prova è.txt"
-          cat > r.py <<'EOF_R'
-          import os, subprocess
+          cat > s.py <<'EOF_R'
+          import os, subprocess, time
           here = os.getcwd()
-          for name in ('Prova è.txt', 'missing.txt'):
+          def run(label, script, *args):
+              begin = time.time()
               try:
-                  done = subprocess.run(['osascript', 'a.scpt', f'{here}/{name}', f'{here}/out'], capture_output=True, text=True, timeout=100)
-                  print('WIN', name, done.returncode, done.stderr.strip())
-              except subprocess.TimeoutExpired:
-                  print('WIN', name, 'timeout')
-              print('WIN files', {f: open(f'out/{f}', encoding='utf-8').read() for f in os.listdir('out')})
+                  done = subprocess.run(['osascript', '-e', script, *args], capture_output=True, text=True, timeout=45)
+                  print('WIN', label, done.returncode, repr(done.stdout.strip() + done.stderr.strip()), round(time.time() - begin, 1), flush=True)
+              except subprocess.TimeoutExpired as error:
+                  print('WIN', label, 'timeout', error.stderr, flush=True)
+          def tell(text): return 'on run argv\ntell application "TextEdit"\n' + text + '\nend tell\nend run'
+          file = f'{here}/Prova è.txt'
+          run('launch', tell('launch'))
+          run('names', tell('return name of every window'))
+          run('open file', 'on run argv\nset f to POSIX file (item 1 of argv)\ntell application "TextEdit"\nopen f\nend tell\nend run', file)
+          run('names', tell('return name of every window'))
+          run('window', tell('return window 1 exists'))
+          run('front', tell('return name of front document'))
+          run('close', tell('close front document'))
+          run('open text', tell('open (item 1 of argv)'), file)
+          run('names', tell('return name of every window'))
+          run('close', tell('close front document'))
+          run('missing', 'on run argv\nset f to POSIX file (item 1 of argv)\ntell application "TextEdit"\nopen f\nend tell\nend run', here + '/missing.txt')
+          run('events', 'tell application "System Events" to return {name of every window, name of every button of window 1} of every process whose name is "TextEdit"')
+          run('whole', open('a.applescript', encoding='utf-8').read(), file, here + '/out')
+          print('WIN files', {f: open(f'out/{f}', encoding='utf-8').read() for f in os.listdir('out')})
           EOF_R
-          python3 r.py
+          python3 s.py
