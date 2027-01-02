@@ -319,6 +319,60 @@ def find_similar_ids(texts, text):
     return list(dict.fromkeys(result))
 
 
+def _get_library_texts(manager, has_titles, has_lyrics, *filter_clauses):
+    """
+    Get the titles and the words of the songs, folded, by their ids. The parameters are the ones of find_similar_songs.
+    """
+    query = manager.session.query(Song.id, Song.title, Song.alternate_title, Song.search_lyrics).filter(
+        or_(Song.temporary.is_(False), Song.temporary.is_(None)), *filter_clauses)
+    texts = {}
+    for song_id, title, other_title, lyrics in query.all():
+        title, other_title, lyrics = _fold_song(('library', song_id), title, other_title, lyrics)
+        # The mark between the titles keeps a search from finding the end of one and the beginning of the other
+        texts[song_id] = (f'{title} @ {other_title}' if has_titles else '', lyrics if has_lyrics else '')
+    return texts
+
+
+def _get_songs(manager, ids):
+    """
+    Get songs in the order of their ids. One by one it takes much longer.
+    """
+    songs = {song.id: song for song in manager.session.query(Song).filter(Song.id.in_(ids))} if ids else {}
+    return [songs[song_id] for song_id in ids if song_id in songs]
+
+
+def find_folded_songs(manager, text, has_titles=True, has_lyrics=True, *filter_clauses):
+    """
+    Find the songs which have a text when the accents do not matter: who writes "gesu e il" also means "Gesù è il". The
+    database distinguishes them. The parameters are the ones of find_similar_songs.
+    """
+    words = fold(text)
+    if not words:
+        return []
+    texts = _get_library_texts(manager, has_titles, has_lyrics, *filter_clauses)
+    return _get_songs(manager, [song_id for song_id, song_texts in texts.items()
+                                if any(has_number(one, words) for one in song_texts)])
+
+
+def find_songs_of_book(manager, text, *filter_clauses):
+    """
+    Find the songs by the name of a song book and the number in it, when the accents do not matter
+
+    :param manager: The manager of the songs database
+    :param text: What is searched: the name, the number, or both in any order
+    :param filter_clauses: What the songs also have to be
+    """
+    words = fold(text)
+    if not words:
+        return []
+    query = manager.session.query(SongBookEntry.song_id, SongBook.name, SongBookEntry.entry).join(SongBook).join(
+        Song, Song.id == SongBookEntry.song_id).filter(
+            or_(Song.temporary.is_(False), Song.temporary.is_(None)), *filter_clauses)
+    return _get_songs(manager, list(dict.fromkeys(
+        song_id for song_id, name, number in query.all()
+        if any(has_number(fold(one), words) for one in (f'{name} {number}', f'{number} {name}')))))
+
+
 def find_similar_songs(manager, text, has_titles=True, has_lyrics=True, *filter_clauses):
     """
     Find the songs for the library when nothing has exactly the text, see find_similar_ids
@@ -329,16 +383,8 @@ def find_similar_songs(manager, text, has_titles=True, has_lyrics=True, *filter_
     :param has_lyrics: Search in the words of the songs
     :param filter_clauses: What the songs also have to be
     """
-    query = manager.session.query(Song.id, Song.title, Song.alternate_title, Song.search_lyrics).filter(
-        or_(Song.temporary.is_(False), Song.temporary.is_(None)), *filter_clauses)
-    texts = {}
-    for song_id, title, other_title, lyrics in query.all():
-        title, other_title, lyrics = _fold_song(('library', song_id), title, other_title, lyrics)
-        texts[song_id] = (f'{title} {other_title}' if has_titles else '', lyrics if has_lyrics else '')
-    ids = find_similar_ids(texts, text)
-    # One by one it takes much longer
-    songs = {song.id: song for song in manager.session.query(Song).filter(Song.id.in_(ids))} if ids else {}
-    return [songs[song_id] for song_id in ids if song_id in songs]
+    texts = _get_library_texts(manager, has_titles, has_lyrics, *filter_clauses)
+    return _get_songs(manager, find_similar_ids(texts, text))
 
 
 def _find_similar(titles, words):

@@ -43,6 +43,7 @@ SUPPORT = Path.home() / 'Library' / 'Application Support'
 OTHER_PORT, PORT = 4316, 4326
 START_TIME = 240
 LIVE_TIME = 60
+OLD_SETTINGS = Path(__file__).parents[1] / 'tests' / 'resources' / 'settings' / 'org.openlp.OpenLP-3-1-3.plist'
 LAYOUT_TIME = 90
 IN_FRONT = 'return unix id of first process whose frontmost is true'
 
@@ -218,13 +219,17 @@ def main():
         values = {'core.has run wizard': 'true', 'core.application version': version, 'core.update check': 'false',
                   'core.show splash': 'false', 'core.tour version': '99', 'api.password': password,
                   'api.update check': 'false', 'settings.version': '4'}
-        values.update({f'{plugin}.status': '1' for plugin in ('songs', 'bibles', 'images', 'media', 'custom')})
-        for key, value in values.items():
-            subprocess.run(['defaults', 'write', DOMAIN + 'OpenLP', key, '-string', value], check=True)
+        # OpenLP 3 saved the plugins which are on in a way which PySide6 does not read
+        old = plistlib.loads(OLD_SETTINGS.read_bytes())
+        plugins = ('songs', 'bibles', 'presentations', 'images', 'media', 'custom')
+        values.update({f'{plugin}.status': old[f'{plugin}.status'] for plugin in plugins})
+        subprocess.run(['defaults', 'import', DOMAIN + 'OpenLP', '-'], input=plistlib.dumps(values), check=True)
         other, took = start(args.other, OTHER_PORT)
         check('the usual one starts', took is not None, f'{took or 0:.0f} s')
         login = {'username': 'openlp', 'password': password}
         other_token = ask(OTHER_PORT, 'POST', 'core/login', login)['token']
+        found = {plugin['key'] for plugin in ask(OTHER_PORT, 'GET', 'core/plugins', token=other_token)}
+        check('the plugins of OpenLP 3 are on', found >= set(plugins) - {'presentations'}, sorted(found))
         song = ask(OTHER_PORT, 'POST', 'songs/parse', {'text': 'Prova\n\n1) Uno due tre'}, other_token)
         ask(OTHER_PORT, 'POST', 'songs/', {**song, 'authors': []}, other_token)
         # It saves where its own panels are some seconds after the start, which must not look like a change by the other

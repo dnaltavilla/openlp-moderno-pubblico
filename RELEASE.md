@@ -1,5 +1,11 @@
 Modified and **unofficial** version of OpenLP. It is a test version, without any warranty.
 
+**Changed in 4.0 RC4**
+- **macOS:** "Show Desktop" shows the desktop again instead of a black screen.
+- **macOS:** PowerPoint and Keynote files sent from a phone or a tablet are opened, with sharper pictures.
+- **macOS:** the plugins which were on in an earlier OpenLP stay on, so that the library is not empty.
+- **Song search:** accents make no difference, in titles, words, authors, topics and song books.
+
 **New in 4.0 RC3**
 - **Duplicate songs:** three rules decide which words, title and song book are kept, and a list shows every song, where each choice can be changed. Merged songs can be divided again.
 - **Devices:** a device can be suspended and allowed again. A question about a device can also be answered while the settings are open.

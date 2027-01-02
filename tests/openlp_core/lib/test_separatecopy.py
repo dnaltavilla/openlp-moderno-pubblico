@@ -21,6 +21,7 @@
 """
 Package to test the openlp.core.lib.separatecopy package.
 """
+import pickle
 import plistlib
 import sqlite3
 from pathlib import Path
@@ -29,6 +30,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from openlp.core.common import Singleton, applocation
+from openlp.core.common.enum import PluginStatus
 from openlp.core.common.i18n import UiStrings
 from openlp.core.common.platform import is_win
 from openlp.core.lib import separatecopy
@@ -119,7 +121,9 @@ def test_other_data_on_mac(tmp_path):
 def test_copy_mac_settings():
     """The settings are copied as the system keeps them, without the folders and the ports of the other OpenLP"""
     other = {'core.has run wizard': True, 'advanced.data path': '/data', 'api.port': 4316, 'api.password': 'secret',
-             'core.old': b'@Variant\x00\x0ePyQt_PyObjectx'}
+             'core.old': b'@Variant\x00\x0ePyQt_PyObjectx',
+             'songs.status': b'@Variant(\x0ePyQt_PyObject' +
+             pickle.dumps(PluginStatus.Active, 4).decode('latin-1').encode()}
     exports = {'org.openlp.OpenLP': other, 'org.openlp.OpenLP Separato': {'core.new': 1}}
     imported = {}
 
@@ -130,14 +134,14 @@ def test_copy_mac_settings():
         return MagicMock(stdout=plistlib.dumps(exports[command[2]]))
 
     with patch.object(separatecopy, '_open_settings', side_effect=lambda name: MagicMock(
-            fileName=lambda: str(Path('Preferences') / f'org.openlp.{name}.plist'))), \
+            fileName=lambda: str(Path.home() / 'Library' / 'Preferences' / f'org.openlp.{name}.plist'))), \
             patch.object(separatecopy.subprocess, 'run', side_effect=run):
         copy_mac_settings('OpenLP Separato')
 
     # Only the ones of the copy are written
     assert imported == {'org.openlp.OpenLP Separato': {
         'core.new': 1, 'core.has run wizard': True, 'api.password': 'secret',
-        'core.old': b'@Variant\x00\tPyObjectx'}}
+        'core.old': b'@Variant\x00\tPyObjectx', 'songs.status': 1}}
 
 
 def test_set_ports(settings):

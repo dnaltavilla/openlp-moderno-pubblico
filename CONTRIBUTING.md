@@ -41,8 +41,8 @@ python run_openlp.py -p -P <an empty folder>
 **The version** comes from the tags of Git. If you downloaded a ZIP file, or your copy has no tags, set it by hand before starting, installing or building:
 
 ```
-$env:SETUPTOOLS_SCM_PRETEND_VERSION = '4.0rc3'      (PowerShell)
-export SETUPTOOLS_SCM_PRETEND_VERSION=4.0rc3        (macOS and Linux)
+$env:SETUPTOOLS_SCM_PRETEND_VERSION = '4.0rc4'      (PowerShell)
+export SETUPTOOLS_SCM_PRETEND_VERSION=4.0rc4        (macOS and Linux)
 ```
 
 ## Test it

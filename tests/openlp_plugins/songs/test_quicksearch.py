@@ -20,13 +20,15 @@
 """
 Test the search of the web remote
 """
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
+from openlp.core.common.enum import SongSearch
 from openlp.core.db.manager import DBManager
 from openlp.plugins.songs.lib import clean_song, quicksearch, upgrade
 from openlp.plugins.songs.lib.db import Author, Song, SongBook, init_schema
+from openlp.plugins.songs.lib.mediaitem import SongMediaItem
 from openlp.plugins.songs.lib.openlyricsxml import SongXML
 from openlp.plugins.songs.lib.quicksearch import find_songs, fold
 
@@ -159,3 +161,60 @@ def test_library_search_with_typing_errors(manager):
     assert find('cantto del matino', False, True) == []
     assert find('cantto del matino', True, False, Song.title == 'Pace') == []
     assert [song['title'] for song in find_songs(manager, 'sorgge il solle', 10)] == ['Canto del mattino']
+
+
+@pytest.mark.parametrize('search_type, text, titles', [
+    # What is written without accents, with them, with the wrong ones, or with an apostrophe instead
+    *((SongSearch.Entire, text, ['Gesù è la via', 'Canto del mattino']) for text in
+      ('gesu', 'Gesù', 'GESÙ', 'gesú', "gesu'")),
+    *((SongSearch.Entire, text, ['Gesù è la via']) for text in
+      ('gesu e la', 'Gesù e la', 'gesu è la', 'gesù é la')),
+    # An accent which is only in the search
+    (SongSearch.Entire, 'canto dèl mattinò', ['Canto del mattino']),
+    (SongSearch.Entire, 'la dove il', ["Dov'è l'amore"]),
+    (SongSearch.Titles, 'gesu e', ['Gesù è la via']),
+    (SongSearch.Titles, 'gesu', ['Gesù è la via']),
+    (SongSearch.Lyrics, 'gesu', ['Canto del mattino']),
+    # The name of a book, and its number as a whole
+    (SongSearch.Entire, 'libro di lode', ['Gesù è la via', 'Canto del mattino', "Dov'è l'amore"]),
+    (SongSearch.Entire, '7 libro', ["Dov'è l'amore"]),
+    (SongSearch.Entire, 'libro di lode e gioia 12', ['Gesù è la via']),
+    (SongSearch.Entire, 'gesu e il padre', [])])
+def test_library_search_without_accents(search_type, text, titles, manager):
+    """The accents do not matter in the library, and a song is there only once"""
+    book = manager.get_object_filtered(SongBook, SongBook.name == 'Libro')
+    book.name = 'Libro di lodè e gioia'
+    manager.save_object(book)
+    with patch('openlp.core.lib.mediamanageritem.MediaManagerItem._setup'):
+        item = SongMediaItem(None, MagicMock(manager=manager))
+    item.search_timer, item.favourite_toggle_button = MagicMock(), MagicMock(**{'isChecked.return_value': False})
+    item.search_text_edit = MagicMock(**{'displayText.return_value': text,
+                                         'current_search_type.return_value': search_type})
+    with patch.object(item, 'display_results_song') as mocked_display, \
+            patch.object(item, 'search_similar', return_value=[]):
+        item.on_search_text_button_clicked()
+    assert sorted(song.title for song in mocked_display.call_args.args[0]) == sorted(titles)
+
+
+@pytest.mark.parametrize('search_type, text, found', [
+    (SongSearch.Authors, 'niccolo', ['Niccolò']), (SongSearch.Authors, 'ànna', ['Anna Rossi']),
+    (SongSearch.Books, 'piu 12', ['Gesù è la via'])])
+def test_library_search_of_names_without_accents(search_type, text, found, manager):
+    """Nor do they matter in the names of authors and song books"""
+    manager.save_object(Author(display_name='Niccolò', first_name='', last_name='Niccolò'))
+    book = manager.get_object_filtered(SongBook, SongBook.name == 'Libro')
+    book.name = 'Più cantici'
+    manager.save_object(book)
+    with patch('openlp.core.lib.mediamanageritem.MediaManagerItem._setup'):
+        item = SongMediaItem(None, MagicMock(manager=manager))
+    item.search_timer, item.favourite_toggle_button = MagicMock(), MagicMock(**{'isChecked.return_value': False})
+    item.search_text_edit = MagicMock(**{'displayText.return_value': text,
+                                         'current_search_type.return_value': search_type})
+    with patch.object(item, 'display_results_author') as mocked_authors, \
+            patch.object(item, 'display_results_book') as mocked_books:
+        item.on_search_text_button_clicked()
+    if search_type == SongSearch.Authors:
+        assert [author.display_name for author in mocked_authors.call_args.args[0]] == found
+    else:
+        # The beginning of a number is enough
+        assert found[0] in [row[2] for row in mocked_books.call_args.args[0]]

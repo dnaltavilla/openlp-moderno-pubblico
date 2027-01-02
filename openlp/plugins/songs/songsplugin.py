@@ -154,7 +154,7 @@ class SongsPlugin(Plugin):
         super(SongsPlugin, self).initialise()
         self.songselect_form = SongSelectForm(Registry().get('main_window'), self, self.manager)
         self.songselect_form.initialise()
-        self.song_import_item.setVisible(True)
+        self.show_import_items(True)
         self.song_export_item.setVisible(True)
         self.song_tools_menu.menuAction().setVisible(True)
         action_list = ActionList.get_instance()
@@ -252,8 +252,19 @@ class SongsPlugin(Plugin):
             triggers=self.on_import_innari_collection_item_triggered
         )
         import_menu.addAction(self.import_innari_collection_item)
+        # They need the library of the songs, which is only there when the plugin is on
+        self.show_import_items(False)
+
+    def show_import_items(self, is_visible):
+        """
+        Show or hide what imports songs, as it can not work while the plugin is off
+
+        :param is_visible: Whether the plugin is on
+        """
+        for item in (self.song_import_item, self.import_songselect_item, self.import_song_text_item):
+            item.setVisible(is_visible)
         for item in (self.import_innari_item, self.import_innari_collection_item):
-            item.setVisible(innari.is_offered())
+            item.setVisible(is_visible and innari.is_offered())
 
     def add_export_menu_item(self, export_menu):
         """
@@ -528,7 +539,7 @@ class SongsPlugin(Plugin):
             self.innari_sync.finalise()
         # Clean up files and connections
         self.manager.finalise()
-        self.song_import_item.setVisible(False)
+        self.show_import_items(False)
         self.song_export_item.setVisible(False)
         action_list = ActionList.get_instance()
         action_list.remove_action(self.song_import_item, UiStrings().Import)

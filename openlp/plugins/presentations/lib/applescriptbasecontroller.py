@@ -134,7 +134,8 @@ class AppleScriptBaseDocument(PresentationDocument):
         super().__init__(controller, document_path)
         self.presentation_loaded = False
         self.is_blanked = False
-        self.slide_count = 0
+        # Whether it was opened to be shown. It is closed again after the export.
+        self.is_open = False
 
     def load_presentation(self):
         """
@@ -142,10 +143,12 @@ class AppleScriptBaseDocument(PresentationDocument):
         """
         log.debug('load_presentation')
         # check if there already exists thumbnails etc. If so skip loading the presentation.
-        files = self.get_thumbnail_folder().glob('*')
-        if len(list(files)) > 0:
+        if self.get_slide_count():
             self.presentation_loaded = True
             return self.presentation_loaded
+        # What is left by an attempt which did not succeed would only be in the way
+        for path in self.get_thumbnail_folder().glob('*'):
+            path.unlink()
         try:
             self.controller.applescript.call('create_thumbs', str(self.file_path), str(self.get_thumbnail_folder()))
             self.presentation_loaded = True
@@ -167,11 +170,13 @@ class AppleScriptBaseDocument(PresentationDocument):
         OpenLP being shut down.
         """
         log.debug('close_presentation')
-        if self.presentation_loaded:
+        if self.is_open:
+            # Otherwise this would close what the user has open in the other program
             try:
                 self.controller.applescript.call('close_presentation')
             except Exception:
                 log.exception('script execution failed')
+        self.is_open = False
         self.presentation_loaded = False
         self.controller.remove_doc(self)
 
@@ -234,6 +239,7 @@ class AppleScriptBaseDocument(PresentationDocument):
         """
         try:
             self.controller.applescript.call('stop_presentation')
+            self.is_open = False
         except Exception:
             log.exception('script execution failed')
 
@@ -245,6 +251,7 @@ class AppleScriptBaseDocument(PresentationDocument):
         try:
             fullscreen = (ScreenList().current.custom_geometry is None)
             size = ScreenList().current.display_geometry
+            self.is_open = True
             self.controller.applescript.call('start_presentation', str(self.file_path), size.top(), size.left(),
                                              size.width(), size.height(), fullscreen)
         except Exception:
@@ -267,7 +274,9 @@ class AppleScriptBaseDocument(PresentationDocument):
         Returns total number of slides.
         """
         log.debug('get_slide_count')
-        return self.slide_count
+        # The pictures are kept, so that a presentation which is opened again is not exported again
+        return len([path for path in self.get_thumbnail_folder().glob('slide*.png')
+                    if re.fullmatch(r'slide\d+', path.stem)])
 
     def goto_slide(self, slide_no):
         """

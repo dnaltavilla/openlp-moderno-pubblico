@@ -259,7 +259,6 @@ class KeynoteDocument(AppleScriptBaseDocument):
         log.debug('Init Presentation KeynoteDocument')
         super().__init__(controller, document_path)
         self.presentation_loaded = False
-        self.is_blank = False
 
     def load_presentation(self):
         ret = super().load_presentation()
@@ -269,7 +268,6 @@ class KeynoteDocument(AppleScriptBaseDocument):
             # if the convertion was already done, don't do it again
             if self.get_thumbnail_folder() / 'slide1.png' in old_images:
                 return True
-            self.slide_count = len(old_images)
             for old_image in old_images:
                 # get the image name in format 001.png
                 number_name = old_image.name.split('.', 1)[1]

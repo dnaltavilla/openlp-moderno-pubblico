@@ -22,12 +22,16 @@
 This class contains the core default settings.
 """
 import datetime
+import importlib
+import io
 import itertools
 import json
 import logging
-import plistlib
 import os
-from enum import IntEnum
+import pickle
+import plistlib
+import subprocess
+from enum import Enum, IntEnum
 from contextlib import suppress
 from pathlib import Path
 from tempfile import gettempdir
@@ -152,13 +156,93 @@ if is_win():
                 yield winreg.EnumValue(k, i)
 
 
+class _EnumUnpickler(pickle.Unpickler):
+    """
+    Reads a member of an enumeration of OpenLP, and nothing else
+    """
+    def find_class(self, module, name):
+        """
+        Only the enumerations of OpenLP can be used, as the settings may come from anywhere
+        """
+        if (module, name) == ('builtins', 'getattr'):
+            return self._get_member
+        found = getattr(importlib.import_module(module), name, None) if module.startswith('openlp.') else None
+        if isinstance(found, type) and issubclass(found, Enum):
+            return found
+        raise pickle.UnpicklingError(f'{module}.{name} is not expected here')
+
+    @staticmethod
+    def _get_member(group, name):
+        """
+        How Python 3.11 refers to a member
+        """
+        return group.__members__[name]
+
+
+def get_saved_member(value):
+    """
+    Read a value of macOS which is an object of Python for PyQt5 or PySide6
+
+    :param value: The value, as it is saved
+    :return: The member of an enumeration, or None for everything else
+    """
+    if not isinstance(value, (bytes, bytearray)) or not value.startswith(b'@Variant'):
+        return None
+    try:
+        content = value.decode('utf-8').encode('latin-1')
+        return _EnumUnpickler(io.BytesIO(content[content.index(b'\x80\x04'):])).load()
+    except Exception as error:
+        # It can be anything which was saved by another version
+        log.warning('A setting of an earlier version is not known: %s', error)
+    return None
+
+
 def migrate_plist_value(value):
     """
-    Change a value which was saved with PyQt5 on macOS, so that PySide6 can read it. The other ones stay as they are.
+    Change a value of macOS which is an object of Python, so that every version can read it. The number is enough for
+    the enumerations with numbers. The other values stay as they are.
     """
+    member = get_saved_member(value)
+    if isinstance(member, IntEnum):
+        return int(member)
     if isinstance(value, (bytes, bytearray)) and value.startswith(b'@Variant'):
         return value.replace(b'\x0ePyQt_PyObject', b'\tPyObject')
     return value
+
+
+def get_plist_values(file_name):
+    """
+    Read the settings of macOS as they are saved. The system keeps the ones of the applications in its memory, and
+    writes them in the files later, so that it has to be asked for them.
+
+    :param file_name: The name of the file, from the settings
+    :return: The values, with dots in the names instead of slashes
+    """
+    path = Path(file_name)
+    if path.parent == Path.home() / 'Library' / 'Preferences':
+        result = subprocess.run(['/usr/bin/defaults', 'export', path.stem, '-'], capture_output=True, check=True,
+                                timeout=20)
+        return plistlib.loads(result.stdout) if result.stdout else {}
+    return plistlib.loads(path.read_bytes()) if path.exists() else {}
+
+
+def repair_mac_settings(settings):
+    """
+    Save the values again which are objects of Python. The ones of PyQt5 can not be read, and a plugin without a status
+    would be off. This has to go through the settings: the system does not see what is written in the file.
+
+    :param settings: The settings
+    """
+    try:
+        values = get_plist_values(settings.fileName())
+    except (OSError, ValueError, subprocess.SubprocessError):
+        log.exception('The settings could not be checked')
+        return
+    for key, value in values.items():
+        member = get_saved_member(value)
+        if isinstance(member, IntEnum) or member is not None and b'PyQt_PyObject' in value:
+            settings.setValue(key.replace('.', '/'), member)
+    settings.sync()
 
 
 def check_for_variant_migration(settings):
@@ -166,6 +250,10 @@ def check_for_variant_migration(settings):
     Check if the settings loaded contains PyQt5 variants from before the PySide6 migration. If so, we need to do some
     manual conversion from PyQt5 variant to PySide6 variant.
     """
+    if is_macosx() and settings.format() != Settings.IniFormat:
+        # Whatever the version is, as the first ones with PySide6 left some of them
+        repair_mac_settings(settings)
+        return settings
     # Check for need to upgrade variants from PyQt5 to PySide6
     settings_version = Version(settings.value('core/application version'))
     # last version using PyQt5 was the 3.1.x series
@@ -202,23 +290,6 @@ def check_for_variant_migration(settings):
                                 winreg.SetValueEx(k, value[0], 0, winreg.REG_BINARY, migrated)
             # reload migrated settings
             settings = Settings()
-            return settings
-        elif is_macosx():
-            # get plist filename
-            settings_filename = settings.fileName()
-            if not Path(settings_filename).exists():
-                return settings
-            # load plist data
-            with open(settings_filename, 'rb') as plistfile:
-                plistdata = plistlib.load(plistfile)
-            # loop over plist entries, find variants and do a simple search/replace that allows
-            # # the PySide to load the PyQt5 variant
-            for key, value in plistdata.items():
-                plistdata[key] = migrate_plist_value(value)
-            with open(settings_filename, 'wb') as plistfile:
-                plistlib.dump(plistdata, plistfile, fmt=plistlib.FMT_BINARY)
-            # reload migrated settings
-            settings = Settings(settings_filename, QtCore.QSettings.NativeFormat)
             return settings
     # no conversion
     return settings
@@ -992,6 +1063,9 @@ class Settings(QtCore.QSettings):
         if is_serializable(value) or isinstance(value, dict) or \
                 (isinstance(value, list) and value and is_serializable(value[0])):
             value = json.dumps(value, cls=OpenLPJSONEncoder)
+        elif isinstance(value, IntEnum):
+            # Qt would save the object of Python, which another version of Qt for Python can not read
+            value = int(value)
         super().setValue(key, value)
 
     def _convert_value(self, setting, default_value):

@@ -23,6 +23,7 @@ Package to test the openlp.core.display.window package.
 """
 import sys
 import time
+from types import SimpleNamespace
 import pytest
 from pathlib import Path
 
@@ -34,7 +35,8 @@ from openlp.core.common.enum import ServiceItemType
 from openlp.core.common.platform import is_win
 from openlp.core.common.registry import Registry
 from openlp.core.display.screens import Screen
-from openlp.core.display.window import TRANSITION_END_EVENT_NAME, DisplayWindow, DisplayWatcher
+from openlp.core.display.window import ABOVE_MENU_BAR, TRANSITION_END_EVENT_NAME, DisplayWindow, DisplayWatcher, \
+    raise_above_menu_bar
 from openlp.core.lib.theme import Theme
 from openlp.core.ui import HideMode
 
@@ -1177,3 +1179,31 @@ def test_run_in_display_is_sync_while_the_page_loads(mocked_wait_for, display_wi
     # THEN: The answer is there
     assert result == 5
     mocked_wait_for.assert_called_once()
+
+
+def test_mac_without_full_screen():
+    """
+    On macOS the full screen mode would leave a black screen when the window is hidden
+    """
+    window = SimpleNamespace(show=MagicMock(), showFullScreen=MagicMock())
+    for is_mac, has_custom_geometry, name in ((True, False, 'show'), (True, True, 'show'),
+                                              (False, False, 'showFullScreen'), (False, True, 'show')):
+        window.show.reset_mock()
+        window.showFullScreen.reset_mock()
+        with patch('openlp.core.display.window.is_macosx', return_value=is_mac):
+            DisplayWindow.auto_show(window, has_custom_geometry)
+        assert window.show.called == (name == 'show') and window.showFullScreen.called == (name == 'showFullScreen')
+
+
+def test_mac_above_menu_bar():
+    """
+    The window covers the menu bar of macOS, and OpenLP goes on when that is not possible
+    """
+    objc = MagicMock()
+    widget = MagicMock(**{'winId.return_value': 7})
+    with patch.dict('sys.modules', {'objc': objc}):
+        raise_above_menu_bar(widget)
+    objc.objc_object.assert_called_once_with(c_void_p=7)
+    objc.objc_object.return_value.window.return_value.setLevel_.assert_called_once_with(ABOVE_MENU_BAR)
+    with patch.dict('sys.modules', {'objc': None}):
+        raise_above_menu_bar(widget)

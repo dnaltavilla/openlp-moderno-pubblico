@@ -169,6 +169,22 @@ def get_corners(image):
     return names
 
 
+def get_alike(image, other):
+    """
+    Compare two pictures of the monitor
+
+    :return: How much is alike, from 0 to 1: of the whole picture, and of the line with the menu bar
+    """
+    rows = []
+    for y in range(40):
+        pairs = [(image.pixelColor(int(image.width() * (x + .5) / 64), int(image.height() * (y + .5) / 40)),
+                  other.pixelColor(int(other.width() * (x + .5) / 64), int(other.height() * (y + .5) / 40)))
+                 for x in range(64)]
+        rows.append(sum(sum(abs(a - b) for a, b in zip(one.getRgb()[:3], two.getRgb()[:3])) < 90
+                        for one, two in pairs) / 64)
+    return sum(rows) / 40, rows[0]
+
+
 def wait_until(test, seconds=WAIT_TIME):
     """
     :param test: What has to become true
@@ -223,6 +239,14 @@ def main():
         took = wait_until(lambda: remote.ask('GET', 'core/system'), 150)
         check('it starts', took is not None, f'{took or 0:.0f} s')
         remote.token = remote.ask('POST', 'core/login', {'username': 'openlp', 'password': password})['token']
+
+        def take(name):
+            path = folder / f'{name}.png'
+            subprocess.run(['screencapture', '-x', str(path)], check=False)
+            return QtGui.QImage(str(path))
+        if args.screen:
+            time.sleep(5)
+            before = take('before')
         item = remote.ask('POST', 'presenter/', file=folder / 'corners.pdf')
         remote.ask('POST', f'presenter/{item["id"]}/live')
         threading.Thread(target=remote.watch, daemon=True).start()
@@ -233,11 +257,19 @@ def main():
         check('the slide is drawn', took is not None, f'{took or 0:.1f} s {get_corners(picture)}')
         if args.screen:
             def look():
-                subprocess.run(['screencapture', '-x', str(folder / 'screen.png')], check=False)
-                return get_corners(QtGui.QImage(str(folder / 'screen.png')))
+                return get_corners(take('screen'))
             # The system may not allow to take a picture of the monitor, so that this is only told
             is_seen = wait_until(lambda: look() == whole, 20) is not None
             print('PASS' if is_seen else 'NOTE', 'it is on the monitor', look(), flush=True)
+            if is_seen:
+                check('it covers the menu bar', get_alike(before, take('live'))[1] < .3)
+                for number in range(2):
+                    remote.ask('POST', 'core/display', {'display': 'desktop'})
+                    time.sleep(4)
+                    alike = get_alike(before, take(f'desktop-{number}'))
+                    check('the desktop is shown again', alike[0] > .5 and alike[1] > .7, alike)
+                    remote.ask('POST', 'core/display', {'display': 'show'})
+                    check('the slide comes back', wait_until(lambda: look() == whole, 20) is not None, look())
         remote.ask('POST', 'presenter/zoom', {'factor': 2.2, 'x': .25, 'y': .25})
         took = wait_until(lambda: get_corners(remote.get_picture()) == ['red'] * 4, 20)
         check('a part of it is made bigger', took is not None, get_corners(remote.get_picture()))

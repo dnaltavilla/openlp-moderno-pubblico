@@ -47,6 +47,26 @@ from openlp.core.ui import HideMode
 FONT_FOUNDRY = re.compile(r'(.*?) \[(.*?)\]')
 TRANSITION_END_EVENT_NAME = 'transparent_transition_end'
 log = logging.getLogger(__name__)
+# From AppKit: one more than NSStatusWindowLevel, where the icons of the menu bar are
+ABOVE_MENU_BAR = 26
+# CanJoinAllSpaces, Stationary and FullScreenAuxiliary: the audience sees the window whatever the operator does with the
+# other ones
+IN_EVERY_SPACE = 1 | 16 | 256
+
+
+def raise_above_menu_bar(widget):
+    """
+    Let a window of macOS cover the whole screen without the full screen mode of the system
+
+    :param widget: The window, which is already visible
+    """
+    try:
+        import objc
+        window = objc.objc_object(c_void_p=int(widget.winId())).window()
+        window.setLevel_(ABOVE_MENU_BAR)
+        window.setCollectionBehavior_(IN_EVERY_SPACE)
+    except Exception:
+        log.exception('The menu bar stays visible')
 
 
 class DisplayWatcher(QtCore.QObject):
@@ -311,10 +331,20 @@ class DisplayWindow(QtWidgets.QWidget, RegistryProperties, LogMixin):
         :param bool has_custom_geometry: Whether the display a custom geometry
         """
 
-        if has_custom_geometry:
+        if has_custom_geometry or is_macosx():
+            # On macOS a window in full screen mode has a space of its own, which stays there, black, when the window is
+            # hidden. The window covers the screen without it, see showEvent.
             self.show()
         else:
             self.showFullScreen()
+
+    def showEvent(self, event):
+        """
+        On macOS the window has to be above the menu bar and the Dock, as the geometry alone leaves them visible
+        """
+        super().showEvent(event)
+        if self.is_display and is_macosx() and not self.is_unseen:
+            raise_above_menu_bar(self)
 
     def set_background_image(self, image_path):
         image_uri = image_path.as_uri()

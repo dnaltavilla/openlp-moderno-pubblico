@@ -271,9 +271,12 @@ def test_on_search_text_button_clicked_titles(MockSong: MagicMock, fav_filter: b
     media_item.search_text_edit.current_search_type.return_value = SongSearch.Titles
     media_item.favourite_toggle_button = MagicMock()
     media_item.favourite_toggle_button.isChecked.return_value = fav_filter
+    amazing_grace, other = MagicMock(id=1), MagicMock(id=2)
     with patch.object(media_item.plugin.manager, 'get_all_objects') as mocked_get_all_objects, \
+            patch('openlp.plugins.songs.lib.mediaitem.find_folded_songs') as mocked_find, \
             patch.object(media_item, 'display_results_song') as mocked_display_results:
-        mocked_get_all_objects.return_value = ['Amazing Grace']
+        mocked_get_all_objects.return_value = [amazing_grace]
+        mocked_find.return_value = [other, amazing_grace]
 
         # WHEN: on_search_text_button_clicked() is called
         media_item.on_search_text_button_clicked()
@@ -283,7 +286,9 @@ def test_on_search_text_button_clicked_titles(MockSong: MagicMock, fav_filter: b
         mocked_get_all_objects.assert_called_once_with(MockSong, ['is_true', 'like Amazing Grace'])
     else:
         mocked_get_all_objects.assert_called_once_with(MockSong, ['like Amazing Grace'])
-    mocked_display_results.assert_called_once_with(['Amazing Grace'])
+    clauses = ['is_true'] if fav_filter else []
+    mocked_find.assert_called_once_with(media_item.plugin.manager, 'Amazing grace', True, False, *clauses)
+    mocked_display_results.assert_called_once_with([amazing_grace, other])
 
 
 @pytest.mark.parametrize('fav_filter', (False, True))
@@ -298,9 +303,12 @@ def test_on_search_text_button_clicked_lyrics(MockSong: MagicMock, fav_filter: b
     media_item.search_text_edit.current_search_type.return_value = SongSearch.Lyrics
     media_item.favourite_toggle_button = MagicMock()
     media_item.favourite_toggle_button.isChecked.return_value = fav_filter
+    amazing_grace, other = MagicMock(id=1), MagicMock(id=2)
     with patch.object(media_item.plugin.manager, 'get_all_objects') as mocked_get_all_objects, \
+            patch('openlp.plugins.songs.lib.mediaitem.find_folded_songs') as mocked_find, \
             patch.object(media_item, 'display_results_song') as mocked_display_results:
-        mocked_get_all_objects.return_value = ['Amazing Grace']
+        mocked_get_all_objects.return_value = [amazing_grace]
+        mocked_find.return_value = [other, amazing_grace]
 
         # WHEN: on_search_text_button_clicked() is called
         media_item.on_search_text_button_clicked()
@@ -310,7 +318,9 @@ def test_on_search_text_button_clicked_lyrics(MockSong: MagicMock, fav_filter: b
         mocked_get_all_objects.assert_called_once_with(MockSong, ['is_true', 'lyrics Amazing Grace'])
     else:
         mocked_get_all_objects.assert_called_once_with(MockSong, ['lyrics Amazing Grace'])
-    mocked_display_results.assert_called_once_with(['Amazing Grace'])
+    clauses = ['is_true'] if fav_filter else []
+    mocked_find.assert_called_once_with(media_item.plugin.manager, 'Amazing grace', False, True, *clauses)
+    mocked_display_results.assert_called_once_with([amazing_grace, other])
 
 
 @pytest.mark.parametrize('fav_filter', (False, True))
@@ -319,7 +329,8 @@ def test_on_search_text_button_clicked_authors(MockAuthor: MagicMock, fav_filter
                                                media_item: SongMediaItem):
     """Test the search button handler"""
     # GIVEN: A media item with some mocked stuff
-    MockAuthor.display_name.like.return_value = 'like John Newton'
+    found = MagicMock(display_name='John Newton')
+    other = MagicMock(display_name='Somebody')
     media_item.search_text_edit = MagicMock()
     media_item.search_text_edit.displayText.return_value = 'John Newton'
     media_item.search_text_edit.current_search_type.return_value = SongSearch.Authors
@@ -327,14 +338,14 @@ def test_on_search_text_button_clicked_authors(MockAuthor: MagicMock, fav_filter
     media_item.favourite_toggle_button.isChecked.return_value = fav_filter
     with patch.object(media_item.plugin.manager, 'get_all_objects') as mocked_get_all_objects, \
             patch.object(media_item, 'display_results_author') as mocked_display_results:
-        mocked_get_all_objects.return_value = ['Amazing Grace']
+        mocked_get_all_objects.return_value = [found, other]
 
         # WHEN: on_search_text_button_clicked() is called
         media_item.on_search_text_button_clicked()
 
     # THEN: The correct calls should have been made
-    mocked_get_all_objects.assert_called_once_with(MockAuthor, 'like John Newton')
-    mocked_display_results.assert_called_once_with(['Amazing Grace'], fav_filter)
+    mocked_get_all_objects.assert_called_once_with(MockAuthor)
+    mocked_display_results.assert_called_once_with([found], fav_filter)
 
 
 @pytest.mark.parametrize('fav_filter', (False, True))
@@ -343,7 +354,9 @@ def test_on_search_text_button_clicked_topics(MockTopic: MagicMock, fav_filter: 
                                               media_item: SongMediaItem):
     """Test the search button handler"""
     # GIVEN: A media item with some mocked stuff
-    MockTopic.name.like.return_value = 'like Salvation'
+    found = MagicMock()
+    other = MagicMock()
+    found.name, other.name = 'Salvation', 'Something'
     media_item.search_text_edit = MagicMock()
     media_item.search_text_edit.displayText.return_value = 'Salvation'
     media_item.search_text_edit.current_search_type.return_value = SongSearch.Topics
@@ -351,14 +364,14 @@ def test_on_search_text_button_clicked_topics(MockTopic: MagicMock, fav_filter: 
     media_item.favourite_toggle_button.isChecked.return_value = fav_filter
     with patch.object(media_item.plugin.manager, 'get_all_objects') as mocked_get_all_objects, \
             patch.object(media_item, 'display_results_topic') as mocked_display_results:
-        mocked_get_all_objects.return_value = ['Amazing Grace']
+        mocked_get_all_objects.return_value = [found, other]
 
         # WHEN: on_search_text_button_clicked() is called
         media_item.on_search_text_button_clicked()
 
     # THEN: The correct calls should have been made
-    mocked_get_all_objects.assert_called_once_with(MockTopic, 'like Salvation')
-    mocked_display_results.assert_called_once_with(['Amazing Grace'], fav_filter)
+    mocked_get_all_objects.assert_called_once_with(MockTopic)
+    mocked_display_results.assert_called_once_with([found], fav_filter)
 
 
 @pytest.mark.parametrize('fav_filter', (False, True))
@@ -371,15 +384,18 @@ def test_on_search_text_button_clicked_songbooks(MockSong: MagicMock, MockSongBo
     """Test the search button handler"""
     # GIVEN: A media item with some mocked stuff
     MockSong.is_favourite.is_.return_value = 'is_true'
-    MockSongBook.name.like.return_value = 'like Trinity Hymnal'
+    MockSongBook.id.in_.side_effect = lambda ids: f'books {ids}'
+    books = [MagicMock(id=3), MagicMock(id=4)]
+    books[0].name, books[1].name = 'Trinity Hymnal', 'Libro'
     MockSongBookEntry.entry.like.return_value = 'like 451'
     MockSong.temporary.is_.return_value = 'is False'
     media_item.search_text_edit = MagicMock()
-    media_item.search_text_edit.displayText.return_value = 'Salvation'
+    media_item.search_text_edit.displayText.return_value = 'trinity hymnal 451'
     media_item.search_text_edit.current_search_type.return_value = SongSearch.Books
     media_item.favourite_toggle_button = MagicMock()
     media_item.favourite_toggle_button.isChecked.return_value = fav_filter
     with patch.object(media_item.plugin.manager.session, 'query') as mocked_query, \
+            patch.object(media_item.plugin.manager, 'get_all_objects', return_value=books), \
             patch.object(media_item, 'display_results_book') as mocked_display_results:
         mocked_song_join = MagicMock()
         mocked_songbook_join = MagicMock()
@@ -399,9 +415,9 @@ def test_on_search_text_button_clicked_songbooks(MockSong: MagicMock, MockSongBo
     assert mocked_song_join.join.call_args_list[0] == call(MockSong)
     mocked_songbook_join.join.assert_called_once_with(MockSongBook)
     if fav_filter:
-        mocked_filter.filter.assert_called_once_with('is_true', 'like Trinity Hymnal', 'like 451', 'is False')
+        mocked_filter.filter.assert_called_once_with('is_true', 'books [3]', 'like 451', 'is False')
     else:
-        mocked_filter.filter.assert_called_once_with('like Trinity Hymnal', 'like 451', 'is False')
+        mocked_filter.filter.assert_called_once_with('books [3]', 'like 451', 'is False')
     mocked_display_results.assert_called_once_with([('451', 'Trinity Hymnal', 'Amazing Grace \u2013 Short', 7)])
 
 
@@ -987,7 +1003,8 @@ def test_entire_song_search(mocked_or: MagicMock, MockedSong: MagicMock, MockedS
     MockedSongBookEntry.entry.like.assert_called_once_with('%jesus%')
     MockedBook.name.like.assert_called_once_with('%jesus%')
     mocked_or.assert_called_once_with(*['%jesus%'] * 7)
-    media_item.plugin.manager.session.query.assert_called_once_with(MockedSong)
+    # The next ones look for other accents
+    assert media_item.plugin.manager.session.query.call_args_list[0] == call(MockedSong)
 
     assert media_item.plugin.manager.session.query.mock_calls[4][0] == '().join().join().filter().all'
 

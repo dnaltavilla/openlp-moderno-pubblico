@@ -21,6 +21,8 @@
 """
 Package to test the openlp.core.lib.settings package.
 """
+import pickle
+import plistlib
 import pytest
 import shutil
 import subprocess
@@ -372,6 +374,59 @@ def test_settings_pyqt5_pyside6_migration_ini():
         # THEN: The migration of Variant based entries should be converted correctly (mostly enums)
         value = settings.value('custom/status')
         assert value == PluginStatus.Active
+
+
+def _get_plist():
+    """The settings of OpenLP 3.1.3 on a Mac, and what PySide6 saved for the same value"""
+    values = plistlib.loads((RESOURCE_PATH / 'settings' / 'org.openlp.OpenLP-3-1-3.plist').read_bytes())
+    content = pickle.dumps(PluginStatus.Active, 4).decode('latin-1').encode('utf-8')
+    values['songs.status'] = b'@Variant(\x00\x00\x00\x7f\x00\x00\x00\x18PySide::PyObjectWrapper\x00\x00\x00\x00=' + \
+        content + b')'
+    return values
+
+
+def test_enum_is_saved_as_number(tmp_path):
+    """An object of Python could not be read by another version of Qt for Python"""
+    settings = Settings(str(tmp_path / 'OpenLP.ini'), QtCore.QSettings.Format.IniFormat)
+    settings.setValue('songs/status', PluginStatus.Active)
+    settings.setValue('bibles/status', PluginStatus.Disabled)
+    settings.sync()
+    text = (tmp_path / 'OpenLP.ini').read_text()
+    assert '@Variant' not in text and 'status=1' in text and 'status=-1' in text
+    assert settings.value('songs/status') == PluginStatus.Active
+
+
+def test_repair_mac_settings(tmp_path):
+    """The plugins are on again, whichever version saved it, and the other settings stay as they are"""
+    settings = Settings(str(tmp_path / 'OpenLP.ini'), QtCore.QSettings.Format.IniFormat)
+    settings.setValue('core/language', 'it')
+    values = _get_plist()
+    values['advanced.other'] = b'@Variant(\x00\x00\x00\x7f\x80\x04cos\nsystem\n.)'
+    with patch.object(modsettings, 'get_plist_values', return_value=values):
+        modsettings.repair_mac_settings(settings)
+    for plugin in ('songs', 'bibles', 'presentations', 'images', 'media', 'custom'):
+        assert settings.value(f'{plugin}/status') == PluginStatus.Active, plugin
+    assert settings.value('core/language') == 'it' and not settings.contains('advanced/other')
+
+
+def test_repair_mac_settings_without_answer(tmp_path):
+    """OpenLP starts although the settings can not be checked"""
+    settings = Settings(str(tmp_path / 'OpenLP.ini'), QtCore.QSettings.Format.IniFormat)
+    with patch.object(modsettings, 'get_plist_values', side_effect=subprocess.TimeoutExpired('defaults', 20)):
+        modsettings.repair_mac_settings(settings)
+
+
+def test_get_plist_values(tmp_path):
+    """The system is asked for the settings of the applications, as the file can be an older one"""
+    values = {'songs.status': 1}
+    with patch.object(modsettings.subprocess, 'run') as mocked_run:
+        mocked_run.return_value.stdout = plistlib.dumps(values)
+        name = str(Path.home() / 'Library' / 'Preferences' / 'org.openlp.OpenLP Separato.plist')
+        assert modsettings.get_plist_values(name) == values
+    assert mocked_run.call_args.args[0][1:] == ['export', 'org.openlp.OpenLP Separato', '-']
+    (tmp_path / 'a.plist').write_bytes(plistlib.dumps(values))
+    assert modsettings.get_plist_values(str(tmp_path / 'a.plist')) == values
+    assert modsettings.get_plist_values(str(tmp_path / 'b.plist')) == {}
 
 
 @pytest.mark.skipif(not is_macosx(), reason='This test only works on macOs')

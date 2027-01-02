@@ -30,12 +30,9 @@ except ImportError:
 from openlp.plugins.presentations.lib.applescriptbasecontroller import AppleScriptBaseController, \
     AppleScriptBaseDocument, get_application_version
 
-from PySide6 import QtWidgets
 from PySide6.QtPdf import QPdfDocument
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor, QImage, QPainter
-
-from openlp.core.common.registry import Registry
+from PySide6.QtGui import QImage, QPainter
 
 log = logging.getLogger(__name__)
 
@@ -302,7 +299,6 @@ class PowerPointMacDocument(AppleScriptBaseDocument):
         log.debug('Init Presentation Applescript')
         super().__init__(controller, document_path)
         self.presentation_loaded = False
-        self.is_blank = False
 
     def load_presentation(self):
         ret = super().load_presentation()
@@ -312,27 +308,35 @@ class PowerPointMacDocument(AppleScriptBaseDocument):
             # if the pdf file does not exists anymore it is assume the convertion has been done
             if not pdf_file.exists():
                 return True
-            log.debug('converting pdf to png thumbnails using QPdf')
-            pdf_doc = QPdfDocument(Registry().get('application'))
-            pdf_doc.load(str(pdf_file))
-            # wait for loading to complete
-            while pdf_doc.status() != QPdfDocument.Status.Ready:
-                QtWidgets.QApplication.processEvents()
-            # Generate images from PDF
-            log.debug('loading presentation using QPdfDocument')
-            painter = QPainter()
-            for i in range(0, pdf_doc.pageCount()):
-                page_size = pdf_doc.pagePointSize(i).toSize()
-                scaled_page_size = page_size.scaled(640, 480, Qt.AspectRatioMode.KeepAspectRatio)
-                image = pdf_doc.render(i, scaled_page_size)
-                png_filename = str(self.get_thumbnail_folder() / 'slide{num}.png'.format(num=i + 1))
-                # due to the background not being set to white by default, it needs to be done manually
-                image_redraw = QImage(image.size(), QImage.Format_ARGB32)
-                image_redraw.fill(QColor(Qt.white).rgb())
-                painter.begin(image_redraw)
-                painter.drawImage(0, 0, image)
-                image_redraw.save(png_filename, 'png')
-                painter.end()
-            # delete pdf
+            self.presentation_loaded = self._save_pages(pdf_file)
             pdf_file.unlink()
+            return self.presentation_loaded
         return ret
+
+    def _save_pages(self, pdf_file):
+        """
+        Make the pictures of the slides, which are also the ones for the audience when another device presents them
+
+        :param pdf_file: The PDF file which PowerPoint saved
+        :return: Whether there are slides
+        """
+        log.debug('converting pdf to png thumbnails using QPdf')
+        pdf_doc = QPdfDocument(None)
+        # The file is empty when PowerPoint was not allowed to write it
+        error = pdf_doc.load(str(pdf_file))
+        if error != QPdfDocument.Error.None_:
+            log.error('The file of PowerPoint can not be read: %s', error)
+            return False
+        for number in range(pdf_doc.pageCount()):
+            size = pdf_doc.pagePointSize(number).scaled(1280, 1280, Qt.AspectRatioMode.KeepAspectRatio).toSize()
+            picture = pdf_doc.render(number, size)
+            # The background is transparent where the page is white
+            image = QImage(picture.size(), QImage.Format.Format_RGB32)
+            image.fill(Qt.GlobalColor.white)
+            painter = QPainter(image)
+            painter.drawImage(0, 0, picture)
+            painter.end()
+            image.save(str(self.get_thumbnail_path(number + 1)), 'PNG')
+        count = pdf_doc.pageCount()
+        pdf_doc.close()
+        return count > 0

@@ -59,7 +59,8 @@ from openlp.plugins.songs.lib.db import Author, AuthorType, SongBook, MediaFile,
 from openlp.plugins.songs.lib.hiddenbooks import get_hidden_songs
 from openlp.plugins.songs.lib.mergerules import MergedSongs, MergeRules, has_innari_title, separate_song
 from openlp.plugins.songs.lib.openlyricsxml import OpenLyrics, SongXML
-from openlp.plugins.songs.lib.quicksearch import find_similar_songs, find_songs, is_really_found
+from openlp.plugins.songs.lib.quicksearch import find_folded_songs, find_similar_songs, find_songs, \
+    find_songs_of_book, fold, is_really_found
 from openlp.plugins.songs.lib.songfinder import SongFinder
 from openlp.plugins.songs.lib.songstore import save_song, song_to_dict
 from openlp.plugins.songs.lib.ui import SongStrings
@@ -279,6 +280,7 @@ class SongMediaItem(MediaManagerItem):
             search_string = '%{text}%'.format(text=clean_string(search_keywords))
             search_results = self.plugin.manager.get_all_objects(
                 Song, [*filter_clauses, Song.search_title.like(search_string)])
+            search_results = self._add_folded(search_results, search_keywords, True, False, *filter_clauses)
             self.display_results_song(search_results or self.search_similar(
                 search_keywords, *filter_clauses, has_lyrics=False))
         elif search_type == SongSearch.Lyrics:
@@ -286,25 +288,28 @@ class SongMediaItem(MediaManagerItem):
             search_string = '%{text}%'.format(text=clean_string(search_keywords))
             search_results = self.plugin.manager.get_all_objects(
                 Song, [*filter_clauses, Song.search_lyrics.like(search_string)])
+            search_results = self._add_folded(search_results, search_keywords, False, True, *filter_clauses)
             self.display_results_song(search_results or self.search_similar(
                 search_keywords, *filter_clauses, has_titles=False))
         elif search_type == SongSearch.Authors:
             log.debug('Authors Search')
-            search_string = '%{text}%'.format(text=search_keywords)
-            search_results = self.plugin.manager.get_all_objects(Author, Author.display_name.like(search_string))
+            search_results = [author for author in self.plugin.manager.get_all_objects(Author)
+                              if fold(search_keywords) in fold(author.display_name)]
             self.display_results_author(search_results, is_fav)
         elif search_type == SongSearch.Topics:
             log.debug('Topics Search')
-            search_string = '%{text}%'.format(text=search_keywords)
-            search_results = self.plugin.manager.get_all_objects(Topic, Topic.name.like(search_string))
+            search_results = [topic for topic in self.plugin.manager.get_all_objects(Topic)
+                              if fold(search_keywords) in fold(topic.name)]
             self.display_results_topic(search_results, is_fav)
         elif search_type == SongSearch.Books:
             log.debug('Songbook Search')
             search_keywords = search_keywords.rpartition(' ')
-            search_book = '{text}%'.format(text=search_keywords[0])
+            search_book = fold(search_keywords[0])
+            book_ids = [book.id for book in self.plugin.manager.get_all_objects(SongBook)
+                        if fold(book.name).startswith(search_book)]
             search_entry = '{text}%'.format(text=search_keywords[2])
             filter_clauses.extend([
-                SongBook.name.like(search_book),
+                SongBook.id.in_(book_ids),
                 SongBookEntry.entry.like(search_entry),
                 Song.temporary.is_(False)
             ])
@@ -346,7 +351,29 @@ class SongMediaItem(MediaManagerItem):
             search_results = self.plugin.manager.get_all_objects(Song, filter_clauses)
             self.display_results_cclinumber(search_results)
 
+    def _add_folded(self, songs, search_keywords: str, has_titles: bool, has_lyrics: bool, *filter_clauses):
+        """
+        Add the songs which have the text with other accents
+
+        :param songs: The songs which the database has found
+        :param search_keywords: What is searched
+        :param has_titles: Search in the titles
+        :param has_lyrics: Search in the words of the songs
+        :param filter_clauses: What the songs also have to be
+        """
+        folded = find_folded_songs(self.plugin.manager, search_keywords, has_titles, has_lyrics, *filter_clauses)
+        return self._join(songs, folded)
+
+    @staticmethod
+    def _join(songs, others):
+        """
+        Join two lists of songs. Each song is there only once.
+        """
+        ids = {song.id for song in songs}
+        return [*songs, *(song for song in others if song.id not in ids)]
+
     def search_entire(self, search_keywords: str, *filter_clauses):
+        song_clauses = filter_clauses
         search_string = '%{text}%'.format(text=clean_string(search_keywords))
         filter_clauses = list(filter_clauses)
         filter_clauses.append(
@@ -365,7 +392,9 @@ class SongMediaItem(MediaManagerItem):
             .join(SongBook, isouter=True) \
             .filter(*filter_clauses) \
             .all()
-        return [song for song in songs if is_really_found(song, clean_string(search_keywords))]
+        songs = [song for song in songs if is_really_found(song, clean_string(search_keywords))]
+        songs = self._add_folded(songs, search_keywords, True, True, *song_clauses)
+        return self._join(songs, find_songs_of_book(self.plugin.manager, search_keywords, *song_clauses))
 
     def search_similar(self, search_keywords: str, *filter_clauses, **parts):
         """

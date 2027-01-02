@@ -41,7 +41,7 @@ from openlp.core.common.applocation import AppLocation, get_separate_name
 from openlp.core.common.i18n import LanguageManager, translate
 from openlp.core.common.json import OpenLPJSONDecoder
 from openlp.core.common.platform import is_macosx, is_win
-from openlp.core.common.settings import migrate_plist_value
+from openlp.core.common.settings import get_plist_values, migrate_plist_value
 
 if is_win():
     import winreg
@@ -243,15 +243,12 @@ def copy_mac_settings(name):
 
     :param name: The name of this OpenLP
     """
-    def get_values(domain):
-        result = subprocess.run(['/usr/bin/defaults', 'export', domain, '-'], capture_output=True, check=True)
-        return plistlib.loads(result.stdout) if result.stdout else {}
-    domain, new_domain = (Path(_open_settings(other).fileName()).stem for other in ('OpenLP', name))
+    file_name, new_file_name = (_open_settings(other).fileName() for other in ('OpenLP', name))
     # The system has dots where the settings have slashes
-    values = {key: migrate_plist_value(value) for key, value in get_values(domain).items()
+    values = {key: migrate_plist_value(value) for key, value in get_plist_values(file_name).items()
               if key.replace('.', '/') not in NOT_COPIED}
-    subprocess.run(['/usr/bin/defaults', 'import', new_domain, '-'], check=True, capture_output=True,
-                   input=plistlib.dumps({**get_values(new_domain), **values}))
+    subprocess.run(['/usr/bin/defaults', 'import', Path(new_file_name).stem, '-'], check=True,
+                   capture_output=True, input=plistlib.dumps({**get_plist_values(new_file_name), **values}))
 
 
 def offer_copy(settings):
