@@ -1,106 +1,93 @@
 name: mac-diagnosis
 on:
   push:
-    branches: [mac-diagnosis]
+    branches: [mac-diagnosis, mac-diagnosis-2]
 permissions: {contents: read}
 jobs:
   look:
     strategy:
       fail-fast: false
-      matrix: {system: [macos-15, macos-14]}
-    runs-on: ${{ matrix.system }}
-    timeout-minutes: 30
+      matrix: {what: [main, separate, desktop]}
+    runs-on: macos-15
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: python -m pip install -q PySide6==6.10.3 PyQt5 websockets
+      - run: python -m pip install -q PySide6==6.10.3 websockets
       - name: Write the scripts
         run: |
-          cat > store.py <<'EOF_store'
-          import sys, enum
-          sys.path.insert(0, '.')
-          kind = sys.argv[1]
-          if kind == 'pyqt':
-              from PyQt5 import QtCore
-          else:
-              from PySide6 import QtCore
-          import importlib.util, types
-          for n in ('openlp', 'openlp.core', 'openlp.core.common'): sys.modules[n] = types.ModuleType(n)
-          spec = importlib.util.spec_from_file_location('openlp.core.common.enum', 'openlp/core/common/enum.py')
-          mod = importlib.util.module_from_spec(spec); sys.modules['openlp.core.common.enum'] = mod; spec.loader.exec_module(mod)
-          sys.modules['openlp.core.common'].enum = mod
-          PluginStatus = mod.PluginStatus
-          s = QtCore.QSettings(QtCore.QSettings.NativeFormat, QtCore.QSettings.UserScope, 'openlp.org', sys.argv[2])
-          if sys.argv[3] == 'write':
-              for p in ('songs', 'bibles', 'images', 'media', 'custom', 'presentations'):
-                  s.setValue(p + '/status', PluginStatus.Active)
-              s.sync()
-          try:
-              v = s.value('songs/status', 'DEFAULT')
-              print(kind, sys.argv[3], 'read back', type(v), repr(v), 'contains', s.contains('songs/status'))
-          except Exception as e:
-              print(kind, 'read error', repr(e))
-          EOF_store
-          cat > diag.py <<'EOF_diag'
-          import json, plistlib, subprocess, sys, time, urllib.request, secrets
+          cat > diag2.py <<'EOF_diag2'
+          import base64, plistlib, subprocess, sys, time, secrets, shutil
           from pathlib import Path
-          from PySide6 import QtGui
           sys.path.insert(0, 'scripts')
           import check_projection as cp
-          D = 'org.openlp.'
-          app = Path(sys.argv[1]) / 'Contents/MacOS/OpenLP'
-          out = Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
           say = lambda *a: print('DIAG', *a, flush=True)
+          SUP = Path.home() / 'Library/Application Support'
           def raw(n):
-              r = subprocess.run(['defaults', 'export', D + n, '-'], capture_output=True)
+              r = subprocess.run(['defaults', 'export', 'org.openlp.' + n, '-'], capture_output=True)
               return plistlib.loads(r.stdout) if r.stdout else {}
-          def shot(n):
-              f = out / (n + '.png'); subprocess.run(['screencapture', '-x', str(f)])
-              i = QtGui.QImage(str(f))
-              say('SCREEN', n, cp.get_corners(i), [i.pixelColor(int(i.width()*x), int(i.height()*y)).name() for x in (.1,.5,.9) for y in (.02,.5,.98)], i.size().toTuple())
-          def scenario(name, kind, version, remove=True):
-              say('=====', name)
-              subprocess.run(['defaults', 'delete', D + 'OpenLP'], capture_output=True)
-              pw = secrets.token_hex(8)
-              for k, v in {'core.has run wizard': 'true', 'core.application version': version, 'core.update check': 'false', 'core.show splash': 'false',
-                           'core.tour version': '99', 'api.password': pw, 'api.update check': 'false', 'settings.version': '4' if kind != 'pyqt' else '2', 'core.language': 'it', 'core.display on monitor': 'true'}.items():
-                  subprocess.run(['defaults', 'write', D + 'OpenLP', k, '-string', v], check=True)
-              say(subprocess.run([sys.executable, 'store.py', kind, 'OpenLP', 'write'], capture_output=True, text=True))
-              say('raw', type(raw('OpenLP').get('songs.status')), raw('OpenLP').get('songs.status'))
-              say(subprocess.run([sys.executable, 'store.py', 'pyside', 'OpenLP', 'read'], capture_output=True, text=True))
-              log = Path.home() / 'Library/Application Support/openlp/openlp.log'
-              log.unlink(missing_ok=True)
-              o = open(out / (name + '.txt'), 'wb')
-              p = subprocess.Popen([str(app), '-l', 'info'], stdout=o, stderr=o)
-              cp.URL = 'http://127.0.0.1:4316'
-              r = cp.Remote()
+          def osa(*l):
               try:
-                  say('started', cp.wait_until(lambda: r.ask('GET', 'core/system'), 120))
-                  time.sleep(8)
-                  shot(name + '-main')
-                  r.token = r.ask('POST', 'core/login', {'username': 'openlp', 'password': pw})['token']
-                  say('plugins', r.ask('GET', 'core/plugins'))
-                  if kind == 'pyside':
-                      f = out / 'c.pdf'; cp.write_pdf(f)
-                      i = r.ask('POST', 'presenter/', file=f); r.ask('POST', f'presenter/{i["id"]}/live'); time.sleep(8); shot(name + '-live')
-                      for d in ('desktop', 'show', 'blank', 'desktop'):
-                          r.ask('POST', 'core/display', {'display': d}); time.sleep(5); shot(name + '-' + d)
-              except Exception as e:
-                  say('error', repr(e))
-              p.terminate()
-              try: p.wait(15)
-              except Exception: p.kill()
+                  r = subprocess.run(['osascript', '-e', '\n'.join(l)], capture_output=True, text=True, timeout=20)
+                  return (r.stdout + r.stderr).strip()
+              except Exception as e: return repr(e)
+          def shot(n, width='500'):
+              f = Path(n + '.png'); subprocess.run(['screencapture', '-x', str(f)])
+              subprocess.run(['sips', '-Z', width, '-s', 'format', 'jpeg', '-s', 'formatOptions', '35', str(f), '--out', n + '.jpg'], capture_output=True)
+              b = base64.b64encode(Path(n + '.jpg').read_bytes()).decode()
+              for i in range(0, len(b), 3000): print('PIC', n, b[i:i + 3000], flush=True)
+          def run(app, port, tag, log):
+              log.unlink(missing_ok=True)
+              p = subprocess.Popen([str(app / 'Contents/MacOS/OpenLP'), '-l', 'info'], stdout=open(tag + '.txt', 'wb'), stderr=subprocess.STDOUT)
+              cp.URL = f'http://127.0.0.1:{port}'; r = cp.Remote(); begin = time.time(); ok = False
+              while time.time() - begin < 110 and p.poll() is None:
+                  try: r.ask('GET', 'core/system'); ok = True; break
+                  except Exception: pass
+                  time.sleep(5)
+                  w = osa(f'tell application "System Events" to return name of every window of (first process whose unix id is {p.pid})')
+                  if w: say(tag, 'windows', w, osa(f'tell application "System Events" to set frontmost of (first process whose unix id is {p.pid}) to true'), osa('tell application "System Events" to keystroke return'))
+              time.sleep(6)
+              say(tag, 'started', ok, 'poll', p.poll())
               t = log.read_text(errors='replace') if log.exists() else 'NO LOG'
               for l in t.splitlines():
-                  if 'initialising plugins' in l or 'nable to init' in l: say(l)
-              if 'Traceback' in t: say(t[t.index('Traceback') - 300:][:5000])
-              say('raw after', raw('OpenLP').get('songs.status'), raw('OpenLP').get('core.application version'))
-          ver = next(app.parents[1].rglob('.version')).read_text().strip()
-          for a in (('pyside', 'pyside', ver), ('pyqt31', 'pyqt', '3.1.2')):
-              try: scenario(*a)
-              except Exception as e: say('scenario', repr(e))
-          EOF_diag
+                  if 'initialising plugins' in l or 'nable to init' in l: say(tag, l.split('INFO')[-1].strip())
+              if 'Traceback' in t: say(t[max(0, t.index('Traceback') - 300):][:3000])
+              return p
+          def stop(p, name):
+              p.terminate()
+              try: p.wait(15)
+              except Exception: p.kill(); p.wait()
+              d = raw(name); say('raw', name, d.get('songs.status'), d.get('core.application version'), d.get('settings.version'))
+          plist = Path('tests/resources/settings/org.openlp.OpenLP-3-1-3.plist')
+          main, sep = Path(sys.argv[1]), Path(sys.argv[2])
+          v = plistlib.loads(plist.read_bytes()); v['core.show splash'] = 'false'; v['core.tour version'] = '99'; v.pop('advanced.data path', None)
+          v['core.display on monitor'] = 'true'
+          subprocess.run(['defaults', 'import', 'org.openlp.OpenLP', '-'], input=plistlib.dumps(v), check=True)
+          (SUP / 'openlp/Data/songs').mkdir(parents=True, exist_ok=True)
+          if sys.argv[3] == 'main':
+              l = SUP / 'openlp/openlp.log'
+              for n in ('first', 'second', 'third'):
+                  p = run(main, raw('OpenLP').get('api.port') or 4316, n, l); shot(n); stop(p, 'OpenLP')
+          else:
+              l = SUP / 'OpenLP Separato/openlp.log'
+              for n in ('sep-first', 'sep-second'):
+                  p = run(sep, 4326, n, l); shot(n); stop(p, 'OpenLP Separato')
+          EOF_diag2
+          cat > desk.py <<'EOF_desk'
+          import sys, time, secrets, subprocess
+          sys.argv += ['x', 'x', 'none']
+          src = open('diag2.py').read().split("plist = Path(")[0]; exec(src)
+          app = Path(sys.argv[1]); d = Path('desk').resolve(); (d / 'Data').mkdir(parents=True)
+          pw = secrets.token_hex(8); ver = next((app / 'Contents').rglob('.version')).read_text().strip()
+          cp.write_settings(d / 'Data/OpenLP.ini', ver, pw, True); cp.write_pdf(d / 'c.pdf')
+          p = subprocess.Popen([str(app / 'Contents/MacOS/OpenLP'), '-p', '-P', str(d)], stdout=open('d.txt', 'wb'), stderr=subprocess.STDOUT)
+          r = cp.Remote(); say(cp.wait_until(lambda: r.ask('GET', 'core/system'), 100)); time.sleep(5); shot('d0')
+          r.token = r.ask('POST', 'core/login', {'username': 'openlp', 'password': pw})['token']
+          i = r.ask('POST', 'presenter/', file=d / 'c.pdf'); r.ask('POST', f'presenter/{i["id"]}/live'); time.sleep(7); shot('d1live')
+          r.ask('POST', 'core/display', {'display': 'desktop'}); time.sleep(5); shot('d2desktop')
+          p.kill()
+          EOF_desk
           cat > win.py <<'EOF_win'
           import subprocess, sys
           from PySide6 import QtCore, QtGui, QtWidgets
@@ -121,13 +108,11 @@ jobs:
           w = make(); w.showFullScreen(); wait(); shot('full'); w.setVisible(False); wait(); shot('full-hidden'); w.setVisible(True); wait(); shot('full-again'); w.showNormal(); w.hide(); wait(); shot('normal-hidden'); w.deleteLater(); wait(1)
           w = make(); w.show(); wait(); shot('geometry'); w.hide(); wait(); shot('geometry-hidden'); w.show(); wait(); shot('geometry-again'); w.hide()
           EOF_win
-      - name: Windows
-        run: python win.py
       - name: The published program
         run: |
-          curl -sSfL -o o.dmg "https://github.com/$GITHUB_REPOSITORY/releases/download/4.0rc3/OpenLP-4.0rc3-Darwin-arm64.dmg"
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/4.0rc3/OpenLP-4.0rc3-Darwin-arm64"
+          curl -sSfL -o o.dmg "$url.dmg"; curl -sSfL -o s.dmg "$url-Separato.dmg"
           hdiutil attach -quiet -nobrowse -mountpoint "$RUNNER_TEMP/image" o.dmg
-          python diag.py "$RUNNER_TEMP/image/OpenLP.app" "$RUNNER_TEMP/out"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: 'diag-${{ matrix.system }}', path: '${{ runner.temp }}/out', retention-days: 3}
+          hdiutil attach -quiet -nobrowse -mountpoint "$RUNNER_TEMP/separate" s.dmg
+          if [ "${{ matrix.what }}" = desktop ]; then python win.py; python desk.py "$RUNNER_TEMP/image/OpenLP.app"; else
+          python diag2.py "$RUNNER_TEMP/image/OpenLP.app" "$RUNNER_TEMP/separate/OpenLP Separato.app" "${{ matrix.what }}"; fi
