@@ -1,0 +1,24 @@
+name: unpack
+# Used once: the changes of 4.0 RC4
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Change the files
+        run: |
+          echo "003c31a2d5b13bdb4c48072a0d01c6ab0efd52a1396f558f07975c2e1b33decd  update.tar.xz" | sha256sum --check
+          mv update.tar.xz "$RUNNER_TEMP/"
+          tar xf "$RUNNER_TEMP/update.tar.xz"
+          git rm -q --cached update.tar.xz
+          git add -A .
+          git diff --cached --stat
+          test "$(git ls-files | grep -vc '^\.github/')" = "1405"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "OpenLP 4.0 RC4: corrections for macOS, and a song search without accents"
+          git push
